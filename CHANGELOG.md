@@ -7,7 +7,26 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
-## [Unreleased]
+## [2026.1129_002] — 2026-11-29
+
+Ask The Crab can identify the language on the receiver, and the new Receiver
+Transcription window turns a short capture into text in the original language.
+This release also includes rezolytics’ NAVTEX and Airspy improvements,
+interactive TX Audio Chain tiles, and fixes for scrolling and archived CHU
+recordings.
+
+### Added
+
+- **Receiver Transcription** (`Decode ▸ Text & Messaging`): capture 15 seconds of main receiver audio and transcribe it in the original language. Ask The Crab can open the window on request. OpenAI and Gemini use their saved keys. With Claude selected, language identification runs on the Mac, and macOS 26 or later can transcribe languages supported by Apple’s on-device speech models. Soniox and ElevenLabs Scribe are optional speech-only providers with separate Keychain keys.
+- **Airspy R2 native 10 MHz receive** and **Airspy R2 / Mini ADS-B** (rezolytics, #555): full-width spectrum, vectorized conversion and a pre-decimation 1090 MHz raw IQ feed. R2 10 MHz receive was checked on hardware. The Airspy ADS-B feed has been checked with synthetic frames.
+- **TX Audio Chain and window scrolling** (#548, #549): every chain tile opens its editor, with inline controls and an always-visible position strip. App-wide scroll-bar visibility and shared scroll containers help keep controls reachable in small windows.
+
+### Fixed
+
+- Ask The Crab can identify the spoken language on the main receiver when using the OpenAI API. A direct request such as “What language am I hearing here?” sends one short receiver sample to OpenAI using the saved key. OpenAI chat models that reject function tools with default reasoning now retry with reasoning disabled for Chat Completions.
+- **NAVTEX / SITOR bit order** (rezolytics, #553): read CCIR 476 characters in the published transmission order, and resolve tied ARQ alignments against the end of the burst.
+- **Airspy R2 / Mini spectrum orientation** (rezolytics, #554): correct inverted frequencies and sideband sense caused by high-side LO injection. Confirmed on a physical R2. The Mini shares the corrected conversion and still needs a hardware check.
+- **CHU recordings from before 2000** (#509): read the four-digit archived year from second 31. Checked against the ITU reference frame and synthesized audio.
 
 ## [2026.1129_001] — 2026-11-29
 

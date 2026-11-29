@@ -16,9 +16,9 @@ three minutes: about one second in eight read wrongly, and a WWV minute
 was then accepted only if all 60 seconds were right. The decoder now
 combines minutes (see *Combining minutes* below); that change has been
 tested on generated signals only and has not yet been tried on the air.
-CHU is off the air at the development station, so CHU has only ever been
-tested on generated signals. Treat a first real decode as a test of the
-decoder, not of your clock, and please report what you see.
+The NRC ended CHU shortwave broadcasts on June 22, 2026. The CHU decoder
+is available for recordings and has been tested with published frames and
+generated audio. [NRC statement on CHU](https://www.arrl.org/arrlletterissue?issue=2026-06-04)
 
 ## Where
 
@@ -39,7 +39,7 @@ decoder, not of your clock, and please report what you see.
 | Station | Agency | Frequencies | Preset tunes | What is read |
 | --- | --- | --- | --- | --- |
 | WWV / WWVH | NIST, USA | 2.5, 5, 10, 15, 20, 25 MHz | AM on the carrier | 100 Hz sub-carrier time code; the 5 ms seconds tick (1000 Hz = WWV, 1200 Hz = WWVH) for which station it is and for timing |
-| CHU | NRC, Canada | 3330, 7850, 14670 kHz | USB on the carrier | The 300 Bd bursts in seconds 31–39 |
+| CHU (recordings) | NRC, Canada | 3330, 7850, 14670 kHz | USB on the carrier | The 300 Bd bursts in seconds 31–39 |
 | DCF77 | PTB, Germany | 77.5 kHz | USB, dial 1 kHz below | 0.1 s / 0.2 s carrier reductions |
 | WWVB | NIST, USA | 60 kHz | USB, dial 1 kHz below | 0.2 / 0.5 / 0.8 s power drops (the amplitude code, not the phase code) |
 | MSF | NPL, United Kingdom | 60 kHz | USB, dial 1 kHz below | On-off keyed A and B bits |
@@ -270,7 +270,7 @@ like live audio, again without the clock comparison.
 
 ## Limits
 
-- Not yet decoded from a real signal; CHU cannot be tried here at all.
+- CHU tests use reference bytes and generated audio. A broadcast recording has yet to be checked.
 - Voice announcements and the 440 / 500 / 600 Hz tones on WWV / WWVH share
   the audio with the 100 Hz code. Seconds under heavy speech may be
   unreadable; combining minutes is meant to cover that, but if the same
@@ -285,13 +285,13 @@ like live audio, again without the clock comparison.
   be refused until the decoder is updated.
 - Two-digit years are read as 2000–2099.
 - WWVB's phase-modulated code and DCF77's phase noise code are not decoded.
-- CHU sends its year only in second 31. If that burst is missed the year
-  is taken from the Mac's calendar and the window says "year assumed".
+- CHU carries its four-digit year in second 31, including in recordings
+  from before 2000. If that burst is missed and no recent metadata is
+  available, the decoder assumes the year and labels the reading accordingly.
 
 ## Sources
 
-Frame formats were taken from the operating agencies' own publications and
-the decoders were written for HermitSDR from them:
+The frame decoders follow these references:
 
 - **WWV / WWVH, WWVB** — NIST Special Publication 432, *NIST Time and
   Frequency Services* (Table 3.13 and Figure 3.10 for WWV / WWVH; chapter 2
@@ -302,23 +302,6 @@ the decoders were written for HermitSDR from them:
   (March 2019).
 - **JJY** — NICT Japan Standard Time Group, "Time code" diagrams and the
   standard-frequency transmission specification.
-- **CHU** — NRC, "CHU broadcast codes". The NRC site refused automated
-  reading while this was written, so the CHU layout (tones, 300 Bd, ten
-  characters ending 500 ms into the second, the two frame kinds) was
-  written from memory of that page and has not been re-read against it.
-  A second attempt on 2026-11-17 was refused the same way (HTTP 403 from
-  both `nrc.canada.ca` and `cnrc.canada.ca`), so the layout is unchanged
-  and still unchecked against NRC's text. A search engine's summary of the
-  page agrees with what is implemented as far as it goes — Bell 103 at
-  300 Bd in seconds 31–39, one start, eight data and two stop bits, five
-  data bytes then five redundancy bytes, digits nibble-reversed, and for
-  second 31 the fields |DUT1| in tenths, four-digit year, TAI−UTC and the
-  daylight-time pattern number in that order — but a summary is not the
-  page: the meaning of each bit of the leading digit and the 500 ms end of
-  the last stop bit remain from memory. A third attempt on 2026-11-22 got
-  HTTP 403 from both addresses again. A search summary that day gave the
-  leading digit's bits as 1 = DUT1 negative, 2 = a second will be added,
-  4 = a second will be subtracted, 8 = even parity of the digit, and the
-  FSK as present from 10 ms to 510 ms after the second — both as
-  implemented — but it took them from descriptions of other receivers,
-  not from NRC's page, so the note stands.
+- **CHU** — Figure 10 verifies the Bell 103 tones, character timing,
+  field order, redundancy and status bits. The two example bursts from
+  January 1993 are regression fixtures. [ITU-R TF.583-4](https://www.itu.int/dms_pubrec/itu-r/rec/tf/R-REC-TF.583-4-199706-S%21%21PDF-E.pdf)

@@ -15,7 +15,7 @@ drive controls remain closed.
 | Model | USB VID:PID | Tuning Range | Chain Sample Rates | Hardware Validation |
 | --- | --- | --- | --- | --- |
 | Airspy HF+ / HF+ Discovery | `0x03EB:0x800C` | 9 kHz – 31 MHz and 64 – 260 MHz on HF+ Discovery | 48, 96, 192, 384, 768 kS/s | **Live-validated** (`hardwareValidated`) on Airspy HF+ Discovery (`R3.0.2-BB`, `SN:C8524E5D8B224A3B`) — see measured results below |
-| Airspy R2 | `0x1D50:0x60A1` | 24 MHz – 1.7 GHz | 48, 96, 192, 384, 768, 1536, 3072, 6144 kS/s | Unvalidated (`conservativeUnknown`) — implemented from BSD-3-Clause wire protocol + clean-room Fs/4 DSP |
+| Airspy R2 | `0x1D50:0x60A1` | 24 MHz – 1.7 GHz | 48, 96, 192, 384, 768, 1536, 3072, 6144 kS/s, 10 MS/s | Partially live-checked (`SN:637862DC2E8597D7`, firmware `rc10`, 2026-11-28) — `Fs/4` I/Q orientation verified against Boston FM, NOAA `162.475 MHz`, and 2 m APRS `144.390 MHz` (`invertSpectrum = true`); native `10 MS/s` live-streamed (`0` drops, `14.5%` Release CPU) across full `98–108 MHz` FM band + NOAA `+2.475 MHz` |
 | Airspy Mini | `0x1D50:0x60A1` | 24 MHz – 1.7 GHz | 48, 96, 192, 384, 768, 1536, 3072 kS/s | Unvalidated (`conservativeUnknown`) — implemented from BSD-3-Clause wire protocol + clean-room Fs/4 DSP |
 
 ## Live Hardware Validation (Airspy HF+ Discovery, 2026-11-23)
@@ -61,12 +61,21 @@ The hardware measurements here were taken on the Discovery.
    - Zero-IF (`768 kS/s`) offsets the hardware LO `+5 kHz` when DSP shift is
      enabled and removes it digitally to keep DC spike feedthrough away from
      the dial centre.
-4. **R2 / Mini Link (`AirspyOneIQConverter` + `ComplexRationalResampler`)**:
-   - Uses a clean-room original Accelerate/Swift DC blocker + `Fs_adc / 4`
-     43-tap Blackman half-band FIR converter emitting complex I/Q at
-     `Fs_iq = 2.5 MS/s` (R2) or `3.0 MS/s` (Mini), followed by half-band
-     `ComplexDecimator` stages and HermitSDR's polyphase `ComplexRationalResampler`
-     (`384/625` on R2, `64/125` on Mini) into fixed 256-sample frames.
+4. **R2 / Mini Link (`AirspyOneIQConverter` + `RXChain` / `ComplexRationalResampler`)**:
+   - Uses a clean-room vectorized Accelerate (`vDSP`) DC blocker (`vDSP_deq22`)
+     + `Fs_adc / 4` 43-tap Blackman half-band FIR (`vDSP_conv`) converter
+     emitting complex I/Q at `Fs_iq = 10 MS/s` or `2.5 MS/s` (R2) and `6 MS/s`
+     or `3 MS/s` (Mini).
+   - At native `10 MS/s` on R2, `AirspyLink` streams raw `10 MS/s` complex I/Q
+     straight into `RXChain` with `256 KiB` USB bulk transfers and `4096`-sample
+     frames (no full-span `384/625` resampler). `SpectrumAnalyzer` sees the full
+     10 MHz span while `RXChain`'s tuned channel path mixes at 10 MHz, decimates
+     `÷16` to `625 kHz`, and runs a single `384/625` polyphase resampler into the
+     standard `384 kHz` WFM / `24 kHz` FM / `12 kHz` audio cascade.
+   - At `48–6144 kS/s`, `AirspyLink` applies half-band `ComplexDecimator` stages
+     and HermitSDR's polyphase `ComplexRationalResampler` (`384/625` on R2,
+     `64/125` on Mini) before delivering frames to `RXChain`.
+   - **1090 MHz ADS-B (`WidebandRawIQSource`)**: On R2 and Mini (`supportsWidebandRawIQ == true`), `AirspyLink` exposes the pre-decimation `2.5 / 10.0 MS/s` (R2) or `3.0 / 6.0 MS/s` (Mini) complex I/Q tap directly to `ADSBEngine` without changing the host sample rate or restarting USB streaming (verified on synthetic Mode S fixtures). Airspy HF+ / Discovery report `supportsWidebandRawIQ == false`.
    - Supports 22-step **Linearity** and **Sensitivity** gain tables as well as
      **Manual** LNA / Mixer / VGA sliders and LNA/Mixer AGC toggles.
      HermitSDR can estimate manual front-end gain for the S-meter display.

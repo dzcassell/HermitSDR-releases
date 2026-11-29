@@ -13,8 +13,9 @@ can arm or key the radio.
 | Backend | What it needs | What leaves the Mac |
 | --- | --- | --- |
 | On this Mac (private) | Apple Intelligence on a supported Mac | Nothing you ask. |
-| Claude | An Anthropic API key | Your question, the one-line "Radio now" status and tool results go to Anthropic (api.anthropic.com) over HTTPS. |
-| OpenAI | An OpenAI API key | The same text goes to OpenAI (api.openai.com) over HTTPS, or to the compatible server you enter. |
+| Claude | An Anthropic API key | Your chat question, "Radio now" status and tool results go to Anthropic. Receiver speech is handled on this Mac. |
+| OpenAI | An OpenAI API key | The same text goes to OpenAI (api.openai.com) over HTTPS, or to the compatible server you enter. An explicit language-identification request sends one short main receiver audio sample to OpenAI. |
+| Gemini | A Gemini API key | Chat goes to Google's Gemini API. A language check or transcription capture sends one main receiver sample to Gemini. |
 | Ollama | Ollama running on this Mac or on your network, with a tool-capable model | On this Mac: nothing. On another machine: the same text goes to that machine unencrypted over the local network. |
 
 API keys are stored in the macOS Keychain. They are not written to the
@@ -33,6 +34,32 @@ model names change. Leave Server at `https://api.openai.com`, or enter another
 server that speaks the same Chat Completions API. A custom server must use
 `https://` unless it is on this Mac or your local network. The saved key is
 sent to whichever server is entered.
+
+**Identify a language.** Tune to spoken audio and ask “What language am I
+hearing here?” The crab samples up to eight seconds of the main receiver
+after you ask and reports the detected languages or an inconclusive result.
+The speech service follows the selected chat provider by default. OpenAI
+requires `api.openai.com`; Gemini uses its selected audio-capable model;
+Claude mode runs a bundled multilingual Whisper tiny classifier locally.
+
+**Transcribe the receiver.** Open **Decode → Text & Messaging → Receiver
+Transcription**, or ask the crab “Transcribe what I'm hearing.” Then press
+**Transcribe 15 Seconds**. The button starts a new capture. Each result shows
+its time, detected languages when available, and selectable speech text
+in the original language. Cancel discards the pending result, and Clear
+empties the in-memory transcript list. The microphone, media pads, and
+other sources mixed into the speakers stay out of the sample.
+
+**Speech Service** can follow the chat provider or use **Soniox** or
+**ElevenLabs Scribe** exclusively for audio. Save the service's own key
+in the Receiver Transcription window. The same choice applies to the
+crab's language check. Soniox receives the single sample over its speech
+WebSocket and ElevenLabs receives it through the Scribe speech-to-text API.
+With Claude selected and Follow Ask The Crab, macOS 26 or later transcribes
+on the Mac when an Apple model supports the detected language. The first
+use for a language may download Apple's speech model. No receiver sample
+goes to Anthropic or to viewer chat. Custom OpenAI-compatible servers
+remain text-chat destinations.
 
 **Ollama.** No key. Server defaults to `http://127.0.0.1:11434`, which is
 Ollama on this Mac. To use another machine, enter its address, such as
