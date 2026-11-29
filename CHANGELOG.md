@@ -7,6 +7,26 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [Unreleased]
+
+## [2026.1129_001] — 2026-11-29
+
+A pilot client for the HermitSDR Cloud Router: share a station, or listen to
+one, without port forwarding. It is off by default, receive only, and has
+been tested on one Mac against local router builds with a generated
+receiver; not yet between two Macs on separate networks or with a radio.
+Also a fix for the Hermit Remote server and Control API failing to start on
+macOS 27. Nothing changes what is transmitted.
+
+### Added
+
+- **Cloud Router client, pilot** (`Station ▸ Cloud Router…`, #181, [docs](docs/CloudRouter.md)): register this station with a HermitSDR Cloud Router and share it without port forwarding, dynamic DNS or a public address. While a radio is connected the Mac reports to the router over an outbound connection; an admitted remote HermitSDR is relayed to the Hermit Remote server on this Mac. From another network, the same window connects to a shared station and listens with its own waterfall, DSP and decoders. The router forwards encrypted bytes only: the shack's pairing code and pinned certificate still authenticate every session, and the path is receive only. One station and one session per pilot router, relayed TCP only, admitted by a station credential on the shack Mac and a separate operator credential on the remote Mac (never the router administrator's sign-in). Off by default. Tested against an in-process router and a local build of the router service; not yet between two Macs on separate networks or with a radio.
+
+### Fixed
+
+- **Hermit Remote server and Control API could not start on a Mac without an existing TLS identity (macOS 27)**: storing the private key failed with a missing-entitlement error, the server reported "Could not create or load the Remote Access TLS identity", and each attempt left a certificate without a key in the login keychain. The key is now imported into the login keychain when the first method is refused, and the identity is found from its exact certificate rather than by label. Found while testing the Cloud Router client; verified by starting the server in a Debug build and completing a paired session.
+- **Hermit Remote server kept running when Bonjour advertising is refused**: with Local Network permission denied or unanswered the whole listener failed. It now listens without the advertisement, so manual-address and Cloud Router connections still work.
+
 ## [2026.1128_001] — 2026-11-28
 
 Hover help on every control, a fix for the freeze when connecting with a
