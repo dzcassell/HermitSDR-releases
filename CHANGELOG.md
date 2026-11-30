@@ -7,6 +7,24 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1129_003] — 2026-11-29
+
+HermitSDR adds Japanese, German and Spanish interface translations, including
+hover help and privacy prompts. The release also makes hover help available
+as an accessibility hint in VoiceOver.
+
+### Added
+
+- **Japanese, German and Spanish interface** (#557, [docs](docs/Localization.md)): menus, window titles, buttons, switches, status lines, alerts, the macOS privacy prompts and the hover help are translated, about 7,500 strings in each language. Choose the language under **System Settings → General → Language & Region → Applications**. The translations are machine-produced against a ham-radio glossary and have not yet been read by an operator who speaks the language; front-panel names, mode names and Q-codes stay as they are. Text supplied by decoders, radios and services, some assembled status lines, the spoken status and the operator guides are still English. The main menus and minimum-size Feedback window were checked in Demo Mode in all three languages.
+
+### Changed
+
+- **Hover help is available to VoiceOver.** In windows that draw the app's own help bubble, the text was shown on pointer hover only; it is now also the control's accessibility hint. German Demo Mode checks covered frequency entry, mode selection, filter adjustment and the S-meter.
+
+### Fixed
+
+- Stabilized the KiwiSDR session-reason tests by letting the client process a server message and close the session. A separate test covers an abrupt disconnect.
+
 ## [2026.1129_002] — 2026-11-29
 
 Ask The Crab can identify the language on the receiver, and the new Receiver

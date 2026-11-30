@@ -31,7 +31,13 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1129_002** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1129_003** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1129_003
+
+- **Japanese, German and Spanish interface** (#557, [docs](docs/Localization.md)): menus, window titles, buttons, switches, status lines, alerts, the macOS privacy prompts and the hover help are translated, about 7,500 strings in each language. Choose the language under **System Settings → General → Language & Region → Applications**. The translations are machine-produced against a ham-radio glossary and have not yet been read by an operator who speaks the language; front-panel names, mode names and Q-codes stay as they are. Text supplied by decoders, radios and services, some assembled status lines, the spoken status and the operator guides are still English. The main menus and minimum-size Feedback window were checked in Demo Mode in all three languages.
+- **Hover help is available to VoiceOver.** In windows that draw the app's own help bubble, the text was shown on pointer hover only; it is now also the control's accessibility hint. German Demo Mode checks covered frequency entry, mode selection, filter adjustment and the S-meter.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/72 detections for the DMG, SHA-256 `31ec91c23aa4d0cb9e395ac6334b7add5457aeae9ff36216a1d64afe48f43b63`.
 
 ## New in 2026.1129_002
 
