@@ -64,8 +64,20 @@ iCalendar:
   `Mode: CW`, `Bands: 80, 40, 20`, `Exchange: RST + serial`, or from
   `X-HERMITSDR-MODES`, `-BANDS`, `-EXCHANGE`, `-SPONSOR` properties. The
   rules link is the event's `URL`, or the first link in the description.
-- Recurring events (`RRULE`), cancelled events and events without an end are
-  skipped and counted, never guessed.
+- Recurring events (`RRULE`): daily, weekly, monthly and yearly rules with
+  `INTERVAL`, `COUNT` or `UNTIL`, `BYDAY` (including "second Saturday" and
+  "last Sunday" forms), `BYMONTHDAY`, `BYMONTH` and `WKST`, with `EXDATE`
+  exclusions. Each occurrence from two days back to 400 days ahead is listed
+  as its own entry (at most 120 per event), so each can have its own
+  reminder; daily repeats join into one contest with several periods. An
+  event with a `TZID` keeps its local clock time across a daylight-saving
+  change. A monthly rule on the 31st has no occurrence in shorter months.
+- A rule with any other part (`BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`,
+  hourly or faster repeats, both `COUNT` and `UNTIL`) is skipped and counted,
+  never approximated. So are cancelled events and events without an end.
+  An occurrence replaced by another event (`RECURRENCE-ID`, one week moved
+  or cancelled) is taken out of the series and the replacement is listed in
+  its place; a "this and all later" replacement (`RANGE`) skips the series.
 
 JSON (`schemaVersion` 1; times are ISO 8601):
 

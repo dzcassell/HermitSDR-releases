@@ -77,13 +77,13 @@ Modes that are published today:
 
 | `<mode>` | Source |
 |---|---|
-| `ft8`, `ft4` | The FT8 / FT4 decode panel of the main receiver. |
+| `ft8`, `ft4` | The FT8 / FT4 decode panel of the main receiver. `ft8` also carries the Super Skimmer monitors' decodes from other bands, marked `extra.source` = `super_skimmer` with `extra.monitor_band` (for example `20m`). |
 | `js8`, `wspr`, `jt65`, `jt9`, `q65` | The Digital Modes window. |
 | `selcal`, `dtmf`, `same` | Tone signalling in the Digital Modes window. |
 | `dsc` | GMDSS DSC calls (including ones whose check character failed; see `extra.ecc`). |
 | `navtex` | Each completed NAVTEX / SITOR-B message. |
 | `aprs` | APRS packets heard on the air by the packet decoder. |
-| `ale` | Each 2G-ALE address word (TIS, TWAS, TO, …). |
+| `ale` | Each 2G-ALE address word (TIS, TWAS, TO, …) from the single-channel decoder, and each address group from the ALE Skimmer (every channel in the sampled span), marked `extra.source` = `ale_skimmer` with `extra.repeats`. With both running, a station on the tuned channel is published by each. |
 | `rtty` | The RTTY decoder's print, one message per line (see below). |
 | `cw_skimmer` | The CW skimmer's rows (SKIM), one message per row as its text changes (see below). |
 | `rds` | The broadcast-FM station's RDS name and text, when they change. |
@@ -119,9 +119,9 @@ into messages by a rule:
   callsign derived from a North American PI code; `extra` has `pi` (four hex
   digits), `ps`, `pty`, `pty_name` and `tp`.
 
-**Not published yet:** Super Skimmer monitor decodes from other bands, the
-ALE whole-passband skimmer, and APRS packets that arrive from APRS-IS rather
-than from the air. The radio's supply voltage is also not in `telemetry` yet.
+**Not published:** APRS packets that arrive from APRS-IS rather than from
+the air (they are not this station's reception), and changes to or deletions
+of a logged contact. The radio's supply voltage is not in `telemetry` yet.
 
 ### What each topic contains — and whose data it is
 

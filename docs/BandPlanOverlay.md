@@ -34,9 +34,10 @@ decide that.
   20, 15 and 10 m. Nothing is shown from a calendar older than 35 days, and
   the calendar is whatever you imported: nothing is fetched for this.
 - **Spot frequencies.** Small ticks mark FT8, FT4, WSPR, JS8, SSTV and QRP
-  frequencies. Click a label to tune there in its usual mode (USB for the
+  frequencies. Click a tick or its label to tune there in its usual mode (USB for the
   digital modes, LSB or USB for SSTV and QRP SSB, CW for QRP CW). When labels
-  would overlap, only the first is shown; zoom in to see the rest.
+  would overlap, only the first is shown; the other ticks still tune when
+  clicked, and the pointer readout names the one under the pointer.
 - **VoiceOver** reads the segment under the VFO as "Band plan at the VFO".
   **Speak full status** adds "in the CW segment" (or data, phone, beacon,
   satellite, a broadcast band) after the frequency.
@@ -136,7 +137,8 @@ conventions for the US plan).
   ranges, so the strip, Ask The Crab's band-plan answer and the policy agree
   on every frequency.
 - With a transverter, the strip follows the RF on the dial. With an inverting
-  transverter the strip is not drawn.
+  transverter the frequency axis runs high to low, and the strip is drawn
+  mirrored to match.
 - The strip is laid out again only when you tune, zoom, resize or change a
   setting; it adds nothing to the per-frame drawing.
 - The US plan shows no maximum bandwidth. Its table is the licence-class

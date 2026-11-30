@@ -31,7 +31,49 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1130_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1130_002** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1130_002
+
+- Ask The Crab can read and set the three broadcast-FM speaker choices:
+  stereo at the speakers, 15 kHz audio, and 75 / 50 µs de-emphasis
+  (`rx.wfmStereoSpeakers`, `rx.wfmFullBandwidth`, `rx.wfmDeemphasis`) (#453).
+- External transceiver follow, Icom CI-V: older rigs that send the frequency
+  in four bytes instead of five (the IC-735) are now followed, and are tuned
+  with four-byte frames once the rig has shown that it uses them. Not tried
+  on a rig (#453).
+- **Contest call history: one file serves CQ WW SSB and CQ WW CW** (#448). A contest without a call-history file of its own now uses the file loaded for a contest that receives the same exchange, so the zone file you loaded for CQ WW SSB pre-fills CQ WW CW as well (and the other way round). The Call history menu shows it as "shared from …"; load a file in that contest to give it its own. Field Day, with a different exchange, never borrows a zone file.
+- **MQTT publishing: Super Skimmer monitors and the ALE Skimmer are published** (#448). FT8 decodes from the Super Skimmer's other-band monitors go to `decode/ft8` marked `extra.source` = `super_skimmer` with the monitor's band, and the ALE Skimmer's address groups go to `decode/ale` marked `extra.source` = `ale_skimmer`. Live reception only, under the same rate cap as the other decodes. Tested against the built-in broker simulator's payload checks only; not run in the app against a broker.
+- **Contest Calendar reads recurring events** (#444, [docs](docs/ContestCalendar.md)): an iCalendar event with a repeat rule used to be skipped. Daily, weekly, monthly and yearly rules are now expanded (interval, count or end date, weekdays including "last Saturday of October", days of the month, excluded dates), from two days back to 400 days ahead, one entry per occurrence. An event given in a named time zone keeps its local time across a clock change. Rules with parts the reader does not handle are still skipped and counted, never approximated.
+- **Band plan spot ticks tune on click** (#444): a tick whose label was dropped for crowding (JS8 and FT4 beside FT8 at wide spans, for example) now tunes when clicked, like a labelled one, and VoiceOver offers it as a button.
+- **More DX cluster filters** (#539): the DX Clusters window (Log menu) has a second filter row. Choose one kind of mode (CW, Phone or Digital), spotters on one continent, spots from the last 5, 15, 30 or 60 minutes, and type DX-call prefixes to show only or to hide (for example `JA, VK9`). Like the band and "Humans only" filters they apply to the list, the waterfall labels and the ticker, start switched off, and are not kept between launches. The mode comes from the spot's comment; a spot without a mode word counts as digital on an FT8 or FT4 channel, as CW in the CW part of the band and as phone elsewhere. With a continent chosen, spotters the country file cannot place are hidden.
+- **Peak label spacing and sensitivity** (#539): the Peaks menu in the status bar gains **Spacing** (Tight, Normal, Wide) and **Above the noise by** (6, 10, 15, 20 or 30 dB). Normal and 10 dB are the values the labels always used, so nothing changes until you pick another.
+- **Keys that move VFO B by ten steps** (#539): two new actions in the keyboard shortcuts window, "VFO B up 10 steps" and "VFO B down 10 steps", move VFO B by ten of the current tuning steps while you stay on VFO A, for setting a split offset. They have no key until you assign one, obey the dial lock and VFO link like every other VFO B change, and do nothing while the transmitter is keyed.
+- **Noise blanker lag time.** A new "NB lag" slider (DSP popover, under
+  NB level) keeps blanking for up to 500 µs after each impulse, to
+  cover the ringing a click leaves behind in the radio's filters. At 0, the
+  default, the blanker behaves exactly as before. Works with NB and NB2 and
+  adds no delay (#538).
+- **Auto-notch speed.** The auto-notch can now be set to Slow, Normal or
+  Fast. Normal is the behaviour it always had; Fast catches a new carrier in
+  about 10 ms instead of 25 and follows one that drifts, Slow is gentler on
+  voices (#538).
+- **Gain for AGC Off.** With AGC Off the receiver used a fixed gain of
+  49.5 dB. An "Off gain" slider (0 to 80 dB) now sets it, for matching the
+  level a digital-mode program wants. The default is unchanged (#538).
+- **Japanese, German and Spanish** (#557): about 1,100 more strings are translated in each language. The transmit settings now show their choices in the chosen language: audio source, keyer mode, equalizer kind and band type, voice effect, roger beep and rack units, in the console's TX settings, TX Controls and the TX Audio Chain window, whose tile names, readouts and stage panels are translated too. The help that appears when the pointer rests on one choice of a segmented control or an open menu is translated in about fifty places, among them AGC speed, receive mode, antenna, waterfall view, peak decay, logbook confirmation and MIDI encoding. So are the section headings of Settings and the tool windows, the choice names on the Airspy, RTL-TCP, SDRplay, band plan and Clips rows, and about 390 longer notes, hints and status sentences that windows showed in English. Only labels, help and spoken names change; no setting, range, default or anything that is transmitted does. The new wording was produced by machine against the ham-radio glossary and has not been checked on screen or read by an operator who speaks the language. Still in English: status and error lines built outside the windows, text built from live data, the TX Meters legends and coaching line, and the items listed in `docs/Localization.md`.
+- **TX Audio Chain roger beep tile** (#557): the tile shows the beep by the name the menu uses ("Wolf Whistle") instead of its internal identifier ("wolfWhistle").
+- Twenty-one more windows scroll when their content does not fit, among
+  them AIS Vessels, Stations Heard, QSO Log, Contest Logger, SignalFind,
+  Media Deck, Net Scheduler, the schedule and station lists, Sub Receiver,
+  Independent Receiver, Native Transmit, Features and the Operator Manual.
+  Each can now be narrowed to its stated minimum size at any text size or
+  language and shows scroll bars instead of cutting controls off. Auto-Clips
+  and the Club Field Day Scoreboard scroll when they are taller than the
+  screen. Nothing moves while the content fits (#549).
+- Build tooling: `tools/version.sh` gives the same answer under zsh, bash
+  and sh (#453).
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/72 detections for the DMG, SHA-256 `9e50e7241eed7cc3aa034fcd5cb3dd30c32f04483db178460a332efb6df9d099`.
 
 ## New in 2026.1130_001
 

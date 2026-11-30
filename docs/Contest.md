@@ -102,7 +102,12 @@ typing. Available in the release after **2026.1115_001** (#423).
 **Loading.** Footer → **Call history → Load file for …** copies the file
 into Application Support (`contest/CallHistory/<rule set>.txt`). There is
 one file per rule set; **Replace file…** swaps it, **Remove** deletes the
-copy, and the choice is remembered across launches and sessions. Everything
+copy, and the choice is remembered across launches and sessions. A contest
+without a file of its own uses the one loaded for a contest with the same
+received exchange: a file loaded for CQ WW SSB also serves CQ WW CW (and
+the other way round), shown in the menu as "shared from …". Load a file in
+that contest to give it its own; remove the shared file in the contest it
+was loaded for. Everything
 is local: HermitSDR never downloads a history file and sends nothing about
 it anywhere. Obtain files yourself, or build one from your own log (below).
 The file is read and parsed off the main thread; a 50,000-line file imports
