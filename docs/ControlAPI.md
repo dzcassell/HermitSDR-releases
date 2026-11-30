@@ -283,6 +283,9 @@ State keys:
 | `netOnAir` | bool | | Revision 6. Read-only: that net is meeting now. These five keys are refreshed about every 20 seconds. |
 | `sampledCenterHz` | integer \| null | Hz | Revision 7. Read-only: the centre, as RF, of the span the radio is sampling — the whole analyzer row the spectrum downlink is cut from. `null` while no analyzer runs. |
 | `sampledSpanHz` | integer \| null | Hz | Revision 7. Read-only: the width of that span. With `sampledCenterHz` it bounds a client's own spectrum window (§ 5.2). Both change when the radio's centre or sample rate does. |
+| `nbLagUs` | number | 0…500 µs | Revision 8. The noise blanker lag (**NB lag** in the DSP popover): how long blanking is held after each impulse; 0 = none. It acts only while `nb` is on. |
+| `anfSpeed` | string | `slow` `normal` `fast` | Revision 8. How quickly the automatic notch finds and follows a carrier (**Notch speed**). It acts only while `anf` is on. |
+| `agcOffGainDb` | number | 0…80 dB, 0.1 | Revision 8. The flat gain the receiver uses while `agc` is `off` (**Off gain**). It is remembered in every AGC mode and has no effect in the others. |
 | `txArmed` | bool | | Read-only: the shack's ARM interlock. |
 | `txKeyed` | bool | | Read-only: the shack is transmitting (its own operator). |
 | `txInhibitReason` | string \| null | | Read-only: why the shack would refuse to key now. |
@@ -322,6 +325,7 @@ Commands need the `control` grant; without it they fail `forbidden`.
 | `setAttenuation` | `db` integer | 0, 10, 20, 30 | |
 | `setAGC` | `mode` string | `fast` `med` `slow` `off` | |
 | `setDSP` | any of `nr`, `nb`, `anf` bool | | Toggles named; others untouched. |
+| `setDSPOptions` | any of `nbLagUs` number, `anfSpeed` string, `agcOffGainDb` number | 0…500 / `slow` `normal` `fast` (any case) / 0…80 | Revision 8. The three figures behind the `setDSP` switches and `setAGC` `off`, exactly as the DSP popover's **NB lag**, **Notch speed** and **Off gain** set them; fields left out are untouched, and no switch is turned on or off. A number outside its range or another speed name is `out_of_range` and nothing is changed. |
 | `setVolume` | `volume` number | 0…1 | |
 | `setMute` | `muted` bool | | |
 | `setSquelch` | `enabled` bool and/or `dbm` number | −160…0 | |
@@ -329,6 +333,7 @@ Commands need the `control` grant; without it they fail `forbidden`.
 | `swapVFO` | — | | Exchange VFO A and B. |
 | `setSplit` | `enabled` bool | | Arms split for the shack's transmitter. It keys nothing. |
 | `setVFOB` | `hz` number | `radio.tuneMinHz … tuneMaxHz` | Revision 1. VFO B as RF, rounded to 10 Hz. Refused (`refused`) while the shack is transmitting or its dial is locked: with split armed, VFO B is the transmit frequency. |
+| `stepVFOB` | `steps` integer | −1000…1000, ≠ 0 | Revision 8. Moves VFO B by `steps × stepHz` and leaves VFO A where it is — `steps` ±10 is the key map's **VFO B up / down 10 steps**. It never goes below 0 Hz. Refused (`refused`) while the shack is transmitting or its dial is locked, as `setVFOB` is; `out_of_range` when the move would leave the tuning limits. |
 | `setFilterPreset` | `index` integer | 0 … the mode's preset count − 1 | Revision 1. Sets the width to `radio.filters[mode].presetsHz[index]` for the current mode. The shift is untouched. |
 | `setBandPlanStrip` | `enabled` bool | | Revision 4. Shows or hides the band-plan strip in the shack's window — the same switch as **View › Band Plan Strip**. Display only; the plan, class emphasis and marker options are not in the API. |
 | `setRFNotches` | `enabled` bool | | Revision 6. The RF notch master switch — the same one as **RF Notches On** in a notch's menu. The list is kept either way. |
@@ -343,8 +348,9 @@ Commands need the `control` grant; without it they fail `forbidden`.
 gathers commands for about 8 ms (and for as long as the previous batch is
 still being applied) before touching the radio; within that window a run of
 adjacent `tune` (or `tuneStep`, `setRFGain`, `setAttenuation`, `setVolume`,
-`setFilter`, `setSquelch`, `setRIT`, `setVFOB`) commands collapses to the
-newest (steps add up). A different command in between is a barrier, so "tune, change mode,
+`setFilter`, `setSquelch`, `setRIT`, `setVFOB`, `setVoiceSquelch`,
+`setDSPOptions`, `stepVFOB`) commands collapses to the
+newest (steps add up; fields the newer one leaves out are kept). A different command in between is a barrier, so "tune, change mode,
 tune" keeps its meaning. A superseded
 command is acknowledged immediately with `{"t":"ack","id":N,"coalesced":true}`
 — it was not applied on its own, its successor was. A dial can therefore
@@ -628,6 +634,7 @@ the server stops, **1008** after `denied` / `kicked` / `revoked` / `flood` /
   | 5 | 2026.1122_001 | Read-only state keys `pskBrowser`, `pskBrowserSignals` and `pskBrowserCalls` (the PSK signal browser, #448). No new messages. |
   | 6 | 2026.1127_002 | The RF notch list (#444): `setRFNotches`, `addRFNotch`, `removeRFNotch`, `clearRFNotches` and state keys `rfNotchesEnabled`, `rfNotchCount`, `rfNotchesInPassband`, `rfNotchList`. The voice squelch setter (#444): `setVoiceSquelch` and state keys `voiceSquelchThreshold`, `voiceSquelchTailSeconds`. `tuneToNet` and read-only state keys `nextNet`, `nextNetStart`, `nextNetHz`, `nextNetMode` and `netOnAir` (the Net Scheduler, #481). |
   | 7 | 2026.1127_003 | A client's own spectrum window (#469): optional `centerHz` / `spanHz` in `subscribe.spectrum`, echoed in `subscribed`, and read-only state keys `sampledCenterHz` and `sampledSpanHz`. No new message types. The description of the audio downlink was corrected (§ 6.1); the stream itself is unchanged. |
+  | 8 | unreleased | Receive DSP figures (#573): `setDSPOptions` and state keys `nbLagUs`, `anfSpeed`, `agcOffGainDb`. `stepVFOB` (VFO B by tuning steps, #573). |
 * **Capabilities are per client.** `hello.features` asks; `welcome.granted`
   answers, after intersecting with what the operator allows that `clientId`.
   The operator can change a client's permissions while it is connected; the

@@ -7,6 +7,105 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1130_003] — 2026-11-30
+
+Four receive fixes lead this release: audio that went dead after a corrupt
+block of samples, loud clicks on weak AM stereo stations, random characters
+in the PSK browser after an over, and an ANAN that could stay "in use"
+after Disconnect. Also new: a DX Spot History window, more ways to reach
+recent controls from Stream Deck, MIDI and the Control API, sheets and
+popovers that scroll, and more translated windows with correct plurals.
+The AM stereo change has not yet been judged by ear. Nothing changes what
+is transmitted.
+
+### Added
+
+- **DX Spot History window** (#573). Log ▸ DX & Activations ▸ DX Spot History lists every DX cluster spot received since the app was started, not only the 300 newest that the DX Cluster window keeps for 15 minutes. Search by call (anywhere in the call or as a prefix, and optionally the spotter too), filter by time, band and mode, sort by any column, and double-click a row to tune VFO A to it. Export CSV… saves every matching spot with the time in UTC and the frequency in kHz; text from the network that a spreadsheet would run as a formula is written with a leading apostrophe. The history is kept in memory for the session only (up to 50,000 spots, oldest dropped, nothing written to disk) and Clear History… empties it. Not yet looked at on screen. See [docs/DXSpotHistory.md](docs/DXSpotHistory.md).
+- MIDI controller: an endless-encoder row has a divisor, **÷ 1** to **÷ 16**,
+  so a high-resolution wheel that sends several messages per click moves one
+  step per click. Wheel acceleration is measured on the steps that result.
+  ÷ 1, the default, is the behaviour you had. Not tried on a controller (#540).
+- MIDI controller: an unassigned row can be marked **Ignore**. The control
+  then does nothing and Learn passes over it, so a jog wheel's touch sensor
+  is no longer captured in place of the wheel (#540).
+- Kenwood CAT: each of the three transports (TCP, the serial port for apps,
+  a serial device) has a **Report frequency changes unasked** switch for an
+  amplifier, band decoder or logger that never sends `AI`. With it on the
+  client is sent `FA` / `FB` when a VFO moves, at most four times a second.
+  A client that sends `AI` itself, `AI0` included, keeps its own choice. Off
+  by default; who may connect and what a client may set are unchanged (#540).
+- The three receive DSP controls added in 2026.1130_002 can be read and set from outside the main window (#573). Control API revision 8: `setDSPOptions` with any of `nbLagUs` (0…500), `anfSpeed` (`slow` `normal` `fast`) and `agcOffGainDb` (0…80), and state keys of the same names. Ask The Crab: `rx.nbLagUs`, `rx.autoNotchSpeed` and `rx.agcOffGainDb`. The Crab entries were compiled, not tried in the app.
+- "VFO B up / down ten steps" is now a Stream Deck key, a MIDI action and a tuning-device button action as well as a key-map action, and the Control API has `stepVFOB` (`steps` −1000…1000) (#573). Every one of them moves VFO B the way the key does: the dial lock, tuning limits and VFO link apply, and VFO B does not move while the transmitter is keyed.
+
+### Changed
+
+- **Japanese, German and Spanish: more of the windows** (#557). Now
+  translated: the TX Meters legends and its two coaching lines; the App
+  Audio route tiles and status in TX Controls; the map tooltips of the
+  Heard map and AIS; the RF Vision and OmniSkimmer status lines; DX cluster
+  spot tooltips; the Received Images details; the Cabrillo header fields;
+  the spectrum measurement names; the FT8 filter chips; the seek-button
+  help; and about fifty status sentences that carry a file name, a count or
+  a callsign. Front-panel legends (ALC, COMP, SWR, RF Pwr) stay as they
+  are. None of this has been checked on screen yet, and German and Spanish
+  wording in the narrow meter rows and route tiles may be truncated.
+- **Counts read correctly in every language** (#557). "1 client", "3
+  clients" and their Japanese, German and Spanish forms now come from the
+  language's own plural rules, in about fifty places (KISS and TCI client
+  counts, Received Images, Duwalami, the Band DVR, the schedules, Heard By).
+  English shows the same text as before, except that a count of 1,000 or
+  more in a tooltip or status line is now written "1,234".
+- **Sheets and popovers that scroll when they are taller than the screen
+  (#549).** Twenty-three sheets (among them the pad editor, the net and
+  scheduled-recording editors, the radio network configuration sheets, the
+  Cabrillo export, the logbook's World, Awards, Statistics and Confirmations
+  sheets and the transmit latency comparisons) and the Bookmarks popover keep
+  their size while they fit and scroll once the screen is too short for them.
+  The Duwalami key manager scrolls inside its fixed panel. Not seen on screen.
+- **Sixteen more windows scroll sideways (#549)** when a row of controls is
+  wider than the window, instead of being cut off on both sides: Bookmark
+  Scanner, Search Scan, TH-D75 Packet, Uniden SDS100, iPhone Location,
+  Waterfall Display, Receive Presets, Shared Program, Input Mixer, MAGNET,
+  PA Linearity, Hi-Fi SSB Profile Laboratory, Multimeter, Space Weather, OC
+  Outputs and Serial Lines. Six of them were rendered before and after and
+  are unchanged, pixel for pixel, at their normal widths.
+- TX Meters: the colour of the coaching lines no longer depends on their
+  wording. Meter values, thresholds and what is transmitted are unchanged
+  (#557).
+
+### Fixed
+
+- **Receive audio no longer goes dead after a corrupt block of samples**
+  (#573). One block of I/Q containing a not-a-number or infinite sample left
+  AM, synchronous AM (every C-QUAM and sideband choice), FM, narrow FM and
+  broadcast FM silent, with the S-meter stuck at the bottom in SAM, until
+  the next mode change or retune; in SSB, CW and DSB the bad block itself
+  reached the speaker and the decoders. Such a block is now heard as a
+  short dropout and reception carries on. Ordinary signals are processed
+  exactly as before.
+- **C-QUAM AM stereo: no more loud clicks on the L and R picks of a weak
+  station** (#573). On a station only 5 to 10 dB above the noise the Left
+  and Right picks produced occasional clicks 10 to 30 times the carrier
+  (5 to 12 times the loudest peak of the Mono pick). The decoded difference
+  channel is now held to what a C-QUAM station can transmit, which brings
+  those peaks to within a third of Mono's. Stations with a good signal decode
+  the same as before, and the STEREO lamp behaves the same. Measured, not
+  yet judged by ear.
+- **PSK signal browser: no random characters after an over** (#573). A
+  line used to gain two or three random characters in the second after a
+  station stopped sending. Characters decoded while the signal has plainly
+  gone are now thrown away, and the last real characters of the over are
+  kept. On a station that fades, text decoded in the fade can appear a
+  moment late, when the signal comes back, rather than at once. PSK31,
+  PSK63 and PSK125; tested on generated signals, not yet seen on the air.
+  The single PSK decoder window is unchanged.
+- **ANAN / Protocol 2: Disconnect or a stream stop pressed while the radio
+  had just gone silent could be undone.** The stream watchdog queued its
+  restart behind the stop, so the restart ran afterwards and told the radio
+  to run again about 200 ms later; the radio then stayed "in use". The
+  restart now happens inside the watchdog's own turn, before any stop that
+  arrives meanwhile. The packets sent are unchanged (#573).
+
 ## [2026.1130_002] — 2026-11-30
 
 A second release today, working down the issue list: more of the Japanese,

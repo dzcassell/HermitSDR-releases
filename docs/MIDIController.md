@@ -60,6 +60,32 @@ source selection to limit which devices can send shared controls.
 Rows are keyed by control: learning a control that already has a row
 replaces it; a control maps to exactly one action.
 
+## Encoder divisor and ignored controls (#540)
+
+Two per-row options, both off unless set, both optional keys in
+`mappings.json` (`divisor`, `ignored`) that older builds skip.
+
+- **÷ N** on an endless-encoder row (1–16, shown once the row has an
+  action): the row acts on every Nth raw tick. A high-resolution wheel
+  that sends four messages per click tunes one step per click at ÷ 4.
+  Ticks are counted with their sign, so a reversal first pays back what
+  the other direction had collected, and a message that carries several
+  ticks spends all of them. Wheel acceleration is measured on the steps
+  that come out, not on the raw messages. The remainder is dropped when
+  the controller is disabled or lost. It applies to every encoder action
+  (tune, AF volume, Input Mixer, a deck press per detent).
+- **Ignore** on an unassigned row: the control does nothing on purpose,
+  and both Learn buttons pass over it and stay armed for the next
+  control. Use it for a jog wheel's touch sensor, which otherwise sends
+  its note before the wheel's first CC and is captured in its place.
+  Learn the sensor once, switch Ignore on, then Learn the wheel.
+  Assigning an action to the row clears the mark.
+
+HermitSDR does not pair controllers 0–31 with 32–63 into 14-bit values:
+every CC is a control of its own with a 7-bit value, so a console that
+sends such pairs cannot confuse Learn, and the fine half can be given
+its own row and marked Ignore.
+
 ## Input Mixer controls (2026.1028_001)
 
 USB MIDI control surfaces work through the existing CoreMIDI input and Learn

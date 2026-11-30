@@ -24,17 +24,30 @@ strings each).
   profile, and the names of the built-in voice profiles (Standard, DX SSB,
   Contest …), which are stored by name; status and error lines that the app
   assembles piece by piece or that a model outside the windows supplies
-  (connection and upload results, decoder and scheduler status, map and
-  list tooltips built from live data); counts with an English plural
-  ("3 clients"); the spoken status announcements; Ask The Crab's answers
-  and its suggested questions; the Arcade achievement names; and the
-  operator manual and guides.
-- Also still in English: the meter legends and the one-line coaching text
-  in the TX Meters window (MIC IN, SPEECH, TALK PWR, "QUIET — RAISE MIC
-  GAIN OR WORK CLOSER"), a few row and field names that windows pass as
-  plain text (the Received Images details, the Cabrillo header fields, the
-  spectrum measurement fields, the FT8 filter chips New call / New DXCC /
-  New grid), and the numeric readouts with their units.
+  (connection and upload results, decoder and scheduler status); counts
+  inside such status lines ("Exported 3 nets"); the spoken status
+  announcements; Ask The Crab's answers and its suggested questions; the
+  Arcade achievement names; replies sent to stream viewers in chat; and
+  the operator manual and guides.
+- Also still in English: legends that are front-panel names (ALC, COMP,
+  SWR, RF Pwr, TEMP, FWD, REV, SNAP, SEEK), the numeric readouts with
+  their units, the names of signal families and decoder states that a
+  detector supplies inside a translated tooltip, and some labels and
+  status lines in windows not yet worked through (among them Space
+  Weather, Station Devices, the QSO log's field names, MAGNET and the
+  Media Deck).
+- Translated in builds after 2026.1130_002, and not yet checked on screen:
+  the TX Meters legends and its two coaching lines (MIC IN, SPEECH, TALK
+  PWR, "QUIET — RAISE MIC GAIN OR WORK CLOSER"); the App Audio route
+  tiles and their status line in TX Controls; counts, which now take the
+  singular or plural of each language ("1 Client", "3 Clients"; Japanese
+  has one form); the map tooltips in the Heard map and AIS, the RF Vision
+  and OmniSkimmer status lines and the DX cluster spot tooltips; the
+  Received Images details, the Cabrillo header fields, the spectrum
+  measurement names, the FT8 filter chips and the seek-button help. A
+  count of 1,000 or more in these lines is now written with the digit
+  grouping of the language ("1.234 Meldungen"); ports, frequencies and
+  identifiers are not grouped.
 - Translated in builds after 2026.1130_001, and not yet checked on screen:
   the choices in the transmit settings panels (audio source, keyer mode,
   equalizer type, voice effect, roger beep, rack units), the TX Audio
