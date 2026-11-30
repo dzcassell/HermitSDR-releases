@@ -7,6 +7,34 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1130_001] — 2026-11-30
+
+AM stereo now works on weak stations, more of the Japanese, German and
+Spanish interface is translated, and the Cloud Router window starts with the
+HermitSDR pilot router filled in. Three smaller fixes come from the bug-sweep
+list. Nothing changes what is transmitted.
+
+### Changed
+
+- **Cloud Router address** (#181): the Router field under `Station ▸ Cloud Router` starts with the HermitSDR pilot router, `router-p1.hermitsdr.com`, when no address has been saved. A saved address is kept, and a field you cleared stays empty. Nothing is contacted until sharing is on or you press Connect, and each still needs its credential.
+- **Labels that stayed in English in Japanese, German and Spanish** (#557, [docs](docs/Localization.md)): the Feedback window's category choices and its details prompt, the first-run bandwidth choices and the header's Full / VPN help, the receive filter's sideband and phase names, and the Receiver Transcription command and window are now translated. So are the labels, panel titles and spoken VoiceOver names of the console's shared sliders, rows, pop-up menus and segmented controls, including the receive filter sliders, AGC speed, averaging and the workspace tabs, plus the Settings and transmit chain help added since the first translation. About 350 strings were added in each language. They are machine-produced against the same ham-radio glossary and have not yet been read by an operator who speaks the language. Help for individual choices inside some segmented controls and menus, and several labels in the transmit settings panels, are still in English.
+
+### Fixed
+
+- **AM stereo on weak stations** (#401, thanks to quantnmr): C-QUAM now lights the STEREO lamp and separates Left and Right on carriers below −100 dBFS. The carrier normalizer used to stop at that level, which is a real weak station, so the two channels collapsed into each other. The Left and Right picks also no longer burst when there is no carrier to decode: on band noise alone, while the carrier loop is still pulling in after a retune, and when a station fades out and returns, they play the plain envelope at the Mono pick's level and the lamp stays dark. Stereo now starts about a third of a second after a retune. Checked with generated signals down to −140 dBFS; not yet heard on a real AM stereo station.
+- Playing back a recorded clip, a Signal Notebook clip or Wave Editor audio
+  while the audio output is being unplugged or reconfigured now ends with a
+  "could not play" message instead of risking a crash. The playback engine
+  is stopped cleanly and the next Play starts fresh (#401).
+- Received Images reads and decodes the selected picture once, and again
+  only when its file changes, instead of on every redraw of the window.
+  Typing a callsign or scrolling a large library no longer rereads the PNG
+  each time (#401).
+- Ask The Crab no longer queues every partial copy of a long answer while
+  the app is busy drawing. Only the newest text waits to be shown, so memory
+  stays flat during long replies and the finished answer is always complete
+  (#401).
+
 ## [2026.1129_003] — 2026-11-29
 
 HermitSDR adds Japanese, German and Spanish interface translations, including

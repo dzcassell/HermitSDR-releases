@@ -23,17 +23,29 @@ strings each).
   a network service supplies; a number of status lines the app assembles
   piece by piece; counts with an English plural ("3 clients"); the spoken
   status announcements; Ask The Crab's answers; and the operator manual and
-  guides.
+  guides. So are the help for individual choices inside some segmented
+  controls and pop-up menus, some choices in the transmit settings panels
+  (audio source, keyer mode, equalizer type), and names that come from a
+  device or a saved profile.
 - German and Spanish wording is longer than English. When a label is
   truncated, rest the pointer on it to read the help. The main menus and
   the Feedback window at its minimum size were checked in Japanese, German
-  and Spanish in Demo Mode. Some labels and help in the first-run
-  bandwidth chooser, console and Feedback form still use English.
-  Receiver Transcription also has English labels.
+  and Spanish in Demo Mode. That review found English labels in the
+  first-run bandwidth chooser, the console's shared controls, the receive
+  filter, the Feedback form and Receiver Transcription. They are translated
+  in builds after 2026.1129_003; the new wording has not yet been checked
+  on screen.
+- A short word that serves two meanings needs two catalog keys. "Release"
+  and "Monitor" are the audio terms (gate and compressor release, transmit
+  monitor); the buttons that release a busy radio or a quarantined plug-in
+  and that start Meshtastic monitoring use `Release.action` and
+  `Monitor.action`. Other short words may still read oddly in one of their
+  places.
 - In German Demo Mode, VoiceOver was used to enter a frequency with a
   decimal comma, select AM, adjust receive filter bandwidth, and read the
-  main S-meter. The filter slider's name was still in English. The bundled
-  privacy prompt translations were checked without opening the system dialogs.
+  main S-meter. The filter slider's name was in English in 2026.1129_003
+  and is translated in later builds. The bundled privacy prompt
+  translations were checked without opening the system dialogs.
 
 ## Other languages
 

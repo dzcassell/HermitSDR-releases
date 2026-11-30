@@ -22,7 +22,9 @@ Connect.
 
 **Registration**
 
-- **Router**: the router's host name. `https` is assumed and required; plain
+- **Router**: the router's host name. It starts as the HermitSDR pilot router,
+  `router-p1.hermitsdr.com`, until you save another address; clear the field
+  and press Apply to leave it empty. `https` is assumed and required; plain
   `http` is accepted only for a tunnel on this Mac (`http://127.0.0.1:8787`,
   the pilot's SSH forward).
 - **Station name**: what the router shows for this station (80 characters).

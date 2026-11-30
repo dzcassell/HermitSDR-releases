@@ -31,7 +31,13 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1129_003** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1130_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1130_001
+
+- **Cloud Router address** (#181): the Router field under `Station ▸ Cloud Router` starts with the HermitSDR pilot router, `router-p1.hermitsdr.com`, when no address has been saved. A saved address is kept, and a field you cleared stays empty. Nothing is contacted until sharing is on or you press Connect, and each still needs its credential.
+- **Labels that stayed in English in Japanese, German and Spanish** (#557, [docs](docs/Localization.md)): the Feedback window's category choices and its details prompt, the first-run bandwidth choices and the header's Full / VPN help, the receive filter's sideband and phase names, and the Receiver Transcription command and window are now translated. So are the labels, panel titles and spoken VoiceOver names of the console's shared sliders, rows, pop-up menus and segmented controls, including the receive filter sliders, AGC speed, averaging and the workspace tabs, plus the Settings and transmit chain help added since the first translation. About 350 strings were added in each language. They are machine-produced against the same ham-radio glossary and have not yet been read by an operator who speaks the language. Help for individual choices inside some segmented controls and menus, and several labels in the transmit settings panels, are still in English.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/72 detections for the DMG, SHA-256 `0fa09a04343761e2179615a1cd896f489f24b7e0e5a2331b51326079d41b9748`.
 
 ## New in 2026.1129_003
 
