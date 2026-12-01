@@ -89,6 +89,7 @@ Modes that are published today:
 | `rds` | The broadcast-FM station's RDS name and text, when they change. |
 | `acars` | Each whole ACARS message heard on VHF, from the Aircraft Messages log (multi-block messages are sent once, assembled). |
 | `hfdl_acars` | Each ACARS message carried by HFDL, from the same log. |
+| `vdl2_acars` | Each ACARS message carried by VDL Mode 2, from the same log (multi-block messages assembled, retransmissions dropped). |
 
 Only off-air decodes are published: a time-machine rewind or a file replay
 publishes nothing.
@@ -225,7 +226,7 @@ keep-alive runs out (brokers allow one and a half times that).
 | `ale` | `type` (`TIS`, `TWAS`, `TO`, …), `sounding` (`true` / `false`), `golay_errors` |
 | `navtex` | `header`, `subject`, `transmitter`, `serial`, `complete` (`true` / `false`), `errors` |
 | `ais` | `mmsi` (nine digits), `type` (AIS message number), `channel` (`A` / `B`), and when the message or the station's row has them: `name`, `latitude`, `longitude`, `sog_kn`, `cog_deg`, `heading_deg`, `destination`. `call` is the ship's radio call sign once heard; `frequency_hz` is the AIS channel. See `docs/AIS.md`. |
-| `acars`, `hfdl_acars` | `link` (`VHF` / `HFDL`), `label`, `label_name`, `flight`, `mode`, `block_id`, `message_number`, `ack`, `direction` (`uplink` / `downlink`), `blocks`, `complete` (`true` / `false`). `call` is the aircraft registration. See [ACARS.md](ACARS.md). |
+| `acars`, `hfdl_acars`, `vdl2_acars` | `link` (`VHF` / `HFDL` / `VDL2`), `label`, `label_name`, `flight`, `mode`, `block_id`, `message_number`, `ack`, `direction` (`uplink` / `downlink`), `blocks`, `complete` (`true` / `false`); on VDL2 also `icao` (the aircraft's 24-bit address) and `ground_station`. `call` is the aircraft registration. See [ACARS.md](ACARS.md) and [VDL2.md](VDL2.md). |
 
 ### `spot/needed`
 

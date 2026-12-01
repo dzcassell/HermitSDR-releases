@@ -77,11 +77,20 @@ phases saw it.
 Each row is one whole message: time (UTC), link, registration, flight, label
 and the first line of the text. Select a row to read it in full with its
 mode, block ID, message number, acknowledgement, block count and — for the
-multi-channel receiver — the channel level.
+multi-channel receiver — the channel level. A message that came by VDL
+Mode 2 (`docs/VDL2.md`) also shows the aircraft's 24-bit ICAO address and
+the ground station's address.
 
-- **Search** looks in the registration, flight, label, the label's plain name
-  and the text. It is plain text, not a pattern.
-- **Filters**: link (all, VHF, HFDL), registration, flight (both "contains"),
+A message sent in several blocks is joined into one row. A label H1 message
+from a unit behind the management unit (flight management computer, data
+acquisition unit, cabin terminal) starts every block with the same four
+characters, `#` and three more (`#DFB`, `#M1B`, `#T8B`); the joined text
+keeps them once, at the start. This was settled on two-block messages heard
+on VDL Mode 2, where the second block's `#DFB` fell inside a number.
+
+- **Search** looks in the registration, flight, label, the label's plain name,
+  the text and the ICAO address. It is plain text, not a pattern.
+- **Filters**: link (all, VHF, HFDL, VDL2), registration, flight (both "contains"),
   and label (the exact two characters).
 - **Aircraft** tab: one row per aircraft with first heard, last heard,
   message count and the links it was heard on. Click a row to see its
@@ -173,12 +182,14 @@ each message that enters the log is published once, whole:
 |---|---|
 | `<base>/decode/acars` | ACARS heard on VHF. |
 | `<base>/decode/hfdl_acars` | ACARS carried by HFDL. |
+| `<base>/decode/vdl2_acars` | ACARS carried by VDL Mode 2. |
 
 The payload is the usual decode object ([MQTT.md](MQTT.md)): `call` is the
 registration, `text` the message text, `frequency_hz` the channel, and
 `extra` has `link`, `label`, `label_name`, `flight`, `mode`, `block_id`,
 `message_number`, `ack`, `direction` (`uplink` / `downlink`), `blocks` and
-`complete`. A time-machine rewind or a file replay publishes nothing.
+`complete`; a VDL Mode 2 message adds `icao` and `ground_station`. A
+time-machine rewind or a file replay publishes nothing.
 
 HermitSDR does not send aircraft messages to any aggregator or sharing
 network. The MQTT feed goes only to the broker you entered.
@@ -229,8 +240,9 @@ again, and the status line shows the drops.
 
 ## Limits
 
-- Conventional ("plain old") ACARS only. VDL Mode 2 and satellite ACARS are
-  different links and are not decoded.
+- This decoder is conventional ("plain old") ACARS. ACARS over VDL Mode 2
+  has its own decoder, which feeds the same log (`docs/VDL2.md`); satellite
+  ACARS is not decoded.
 - No decoding of message content: no position parsing, no map pins from VHF
   ACARS, no CPDLC or ADS-C decoding.
 - No signal-to-noise figure per message; the multi-channel receiver reports
