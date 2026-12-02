@@ -91,9 +91,19 @@ a sonde is listed with its serial and frame count and the word
 break. A frame is 280 bits: a 16-bit header (0x45CF), one 56-bit sensor
 field and two 104-bit data fields. Every four bits are sent as an eight-bit
 Hamming code word, and the words of a field are interleaved bit by bit.
-One wrong bit in a word is put right; a word with two wrong bits spoils
-its field, which is then not used. The DFM-09 sends the opposite Manchester
-polarity to the others; both are tried.
+The DFM-09 sends the opposite Manchester polarity to the others; both are
+tried.
+
+A word is not read bit by bit. Each bit is kept as a level, how far the
+tone filters leaned to one tone in its first half less how far they
+leaned in its second, and each word takes the code word of the sixteen
+that fits its eight levels best. A clearly wrong bit
+is put right this way, and so are two wrong bits when they were faint
+ones, which reading bit by bit cannot do. How far the best code word led
+the second best, as a share of the levels' total size, is the word's
+margin: 1 for a clean word, 0.5 with one bit clearly wrong, 0 when two
+code words fit equally. A field is used when the smallest margin of its
+words is 0.25 or more.
 
 A data field carries a 48-bit value and a 4-bit identifier. The position
 is spread over several, nine fields to a second: a counter, the seconds,
@@ -104,13 +114,16 @@ seconds. The minute and the seconds arrive in different fields and either
 can be lost, so the receiver carries both forward by its own count of
 samples: a fix whose seconds field was lost is given the time of the last
 seconds field read plus one second for each fix since, for up to thirty
-seconds, and is listed without a time after that. The latitude, longitude
+seconds, and is listed without a time after that. The date and minute are
+taken when the field has been read twice the same, or agrees with the
+minute already held, so the first fix or two of a sonde are listed without
+a time. The latitude, longitude
 and altitude of one fix must arrive within 0.6 seconds of each other, so
 that one second's position is never listed with the next second's height.
 
 The two tones are 2.4 to 2.5 kHz either side of the carrier (measured).
 Each goes through its own filter one half-symbol long and a bit is read
-from which tone is the stronger in each half. This reads a signal several
+from which tone is the stronger in each half, and by how much. This reads a signal several
 decibels weaker than an FM discriminator does: fields begin to check when
 the signal is about level with the noise in its own 9 kHz.
 
@@ -123,12 +136,16 @@ fail more often than the coded fields behind them.
 eight and detects two; three wrong bits in a word pass it as a different
 value. So:
 
-- each data field is used on its own, and only if no more than three of
-  its thirteen words needed a bit put right;
+- each data field is used on its own, and only if every one of its
+  thirteen words fits its code word with a margin of 0.25 or more;
+- the date and minute are used only when read twice the same (with the
+  margin at 0.20 and without this rule, one field with a wrong minute got
+  through in a recording with noise added; none did at 0.25);
 - a position is listed only when it agrees with the fix before it (within
   about 2 km and 600 m of height), when its climb rate and speed are
   not more than 15 m/s above the distance between the two fixes, and when
-  its clock is within a minute of that fix's clock;
+  its clock is within a minute of that fix's clock. A fix refused for its
+  clock is not the one the next fix is compared with;
 - a data field of all zeros or all ones is not used: both pass the
   Hamming check;
 - a header is trusted only when it is where the one before it says it
@@ -225,12 +242,19 @@ Not every constant is pinned by a test against a published example:
   extended frame, a transmit clock 150 ppm slow, a flipped bit on the air
   (only its block is lost) and noise (no sonde is listed). DFM: the
   thesis's worked frame decodes to the published field values, one and two
-  wrong bits, a fix assembled from the thesis's logged fields, a fix that
+  wrong bits read bit by bit and from levels (two faint wrong bits in a
+  word are put right, two clear ones are refused), a date read once and
+  twice, a fix assembled from the thesis's logged fields, a fix that
   disagrees with the one before it or whose climb or speed does not fit
   the distance between them, the clock across a minute when a field is
   lost, a position and a height from different seconds, both polarities through the whole receiver, a signal 3 dB over
-  the noise (positions are listed and every one is a true one), and
-  frames whose header is damaged. The table (including the row taking its
+  the noise (positions are listed and every one is a true one), a signal
+  1 dB over the noise (14 of 40 positions from levels against 2 read bit
+  by bit, every one true), and frames whose header is damaged. Over 200
+  generated positions at each level, reading from levels listed 18, 101,
+  171 and 193 at 0, +1, +2 and +3 dB over the noise in 9 kHz where
+  reading bit by bit listed 0, 16, 112 and 182: about 1 dB. No position
+  or second was wrong either way. The table (including the row taking its
   serial number), the map feed and Decode a Recording on a generated IQ
   file.
 - **A public recording** (run by hand, not part of the package tests):
@@ -241,17 +265,21 @@ Not every constant is pinned by a test against a published example:
 - **A DFM-17 off the air** (2026-11-30, Airspy R2 near Boston, serial
   26040602 on 401.010 MHz, the evening flight from Albany NY by SondeHub's
   record). A ten-minute IQ recording at 192 kHz, in which the signal rose
-  from 3 dB below the noise in 9 kHz to 7 dB above it, gives 528 positions
-  from its 35th second on. For four seconds of it the decoded latitude and
+  from 3 dB below the noise in 9 kHz to 7 dB above it, gives 545 positions
+  from its 35th second on (525 when the fields are read bit by bit). For four seconds of it the decoded latitude and
   longitude agree with SondeHub's record from other stations to five
   decimal places, the altitude to 0.1 m, and the climb rate, speed,
   direction, sonde clock and satellite count exactly; the serial number
   read from the sensor fields is SondeHub's. Fields from that recording
-  are a package test. Of the 525 positions, 503 have a SondeHub record for
+  are a package test. Of the 545 positions, 520 have a SondeHub record for
   the same second and agree with it in latitude, longitude and altitude;
-  21 fall on seconds SondeHub has no record for; one differs from the
-  single record SondeHub has for its second, which is 200 m above that
-  record's own neighbours.
+  23 fall on seconds SondeHub has no record for and lie between its
+  records either side; one has no time; one differs from the single
+  record SondeHub has for its second, which is 200 m above that record's
+  own neighbours. With noise added to the recording to make the signal
+  2 dB and 4 dB weaker, reading from levels gives 476 and 381 positions
+  where reading bit by bit gives 445 and 337, and the same comparison
+  finds nothing else that disagrees.
 
   The same sonde was then read live in the window from a 6.144 MS/s span
   over 85 minutes and five runs of the app, about 2,700 positions:
@@ -266,9 +294,41 @@ Not every constant is pinned by a test against a published example:
   were dropped twice (4 s in all), both while a test build was compiling
   on the same computer at normal priority; none were dropped while the
   package tests ran at low priority.
-- **Not checked off the air:** an RS41 (none was in range) and any DFM
-  model other than the DFM-17. Two other DFM-17s in the band that evening
-  (403.410 and 405.410 MHz, 150 km and more away) were too weak to read.
+- **A second DFM-17 flight, read from levels** (2026-12-01, same place
+  and radio, serial 26040950 from Albany on 401.010 MHz). Read live in
+  the window from a 6.144 MS/s span in three stretches over an hour,
+  1,718 positions: from 21.9 km on the way up, after the burst while it
+  fell at up to 47 m/s, and down to 183 m, about 24 km away and twenty
+  seconds before SondeHub's last record of it. The log kept one position every
+  five seconds. Of those 417, 381 agree with a SondeHub record for the
+  same second and 36 fall on seconds it has no record for and lie between
+  its records either side; none disagrees and none is without a time. No
+  samples were dropped in those stretches (1.6 s were dropped in the
+  half hour before them, when no sonde was yet strong enough to read).
+  The serial number read is SondeHub's.
+
+  A ten-minute recording earlier in that flight, with the signal between
+  2 dB under and 2 dB over the noise in 9 kHz, gives 345 positions read
+  from levels and 244 read bit by bit, and 125 against 52 with noise
+  added to make the signal 2 dB weaker. None of them disagrees with
+  SondeHub's record. With the margin lowered, the same recording gives
+  371 positions at 0.20 and 389 at 0.15, still none wrong, and at 0.10
+  three of 425 with a longitude 0.2 to 1.1 km out; 0.30 gives 309.
+
+  The Upton NY sonde of the same evening (serial 26056176, 405.410 MHz,
+  158 km away) gave 8 positions when its signal reached 3 dB over the
+  noise for about a minute; the four of them that were logged agree with
+  SondeHub's record. A ten-minute recording of it after its burst held it
+  5 to 16 dB under the noise and nothing was read from it.
+- **Not checked off the air:** an RS41 and any DFM model other than the
+  DFM-17. By SondeHub's list the weather-service sites within 250 km (Albany NY,
+  Gray ME, Upton NY) all fly the DFM-17, and the nearest RS41s are
+  released 570 km and more away. A five-minute recording on 403.800 MHz
+  on 2026-12-01, while the RS41 released from Buffalo NY was 450 km away
+  and half a degree above the horizon, shows no signal there: the power
+  in 10 kHz is within 0.1 dB of the noise either side. On 2026-11-30 two
+  other DFM-17s in the band (403.410 and 405.410 MHz, 150 km and more
+  away) were too weak to read.
 - **The window** was used by the operator during the live reception; no
   screenshot was inspected for layout.
 

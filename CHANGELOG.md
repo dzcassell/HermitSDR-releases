@@ -7,6 +7,23 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1202_001] — 2026-12-02
+
+A small release. A weak Graw DFM radiosonde is now read from a signal about
+1 dB weaker than before, and its date and minute are taken only once they
+have been read twice the same. The gain was measured on generated signals
+and on two DFM-17 flights heard off the air; no other DFM model and no RS41
+has been heard yet.
+
+### Changed
+
+- **Radiosondes: a weaker Graw DFM is read** (#565, [docs](docs/Radiosonde.md)). The words of a DFM field were read bit by bit; each word now takes the Hamming code word that best fits the measured levels of its eight bits, and a field is used when every word fits by a clear margin. This puts right two wrong bits in a word when they were faint ones. On generated signals it lists positions from a signal about 1 dB weaker (101 of 200 at 1 dB over the noise in 9 kHz, against 16), with no wrong position or second. On a ten-minute recording of a weak DFM-17 it gives 345 positions against 244 read bit by bit, and every position that SondeHub has a record for agrees with it. The date and minute of a DFM are now taken only when the field has been read twice the same, so the first fix or two of a sonde are listed without a time, and a fix refused because its clock jumped is no longer the one the next fix is compared with. No other DFM model and no RS41 has been heard off the air yet.
+- **CI trial** (developers): `parallel-test-trial.yml` runs the Swift package tests with `--parallel` on both self-hosted Macs (4 workers unless a dispatch chooses 2 or 8) and reports the test run's own exit code. The required `ci.yml` suite stays serial; the trial is not a required check.
+
+### Fixed
+
+- The comment on the VDL Mode 2 off-air test fixture named the recording computer instead of the place; it now says near Boston (#563).
+
 ## [2026.1201_002] — 2026-12-01
 
 Second release of the day. A running HermitSDR now notices a new release
