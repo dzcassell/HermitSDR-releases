@@ -107,9 +107,18 @@ before. The automatic notch (DSP popover, "Auto-notch") is unchanged.
   [MIDIController.md](MIDIController.md)): **RF notches** is a toggle for the
   master switch (the key lights while it is on and shows the number of
   notches); **Clear session RF notches** deletes the session notches and
-  leaves the remembered ones. A key cannot add or remove a single notch: it
-  has no frequency to point at. Do that on the panadapter or through the
-  Control API.
+  leaves the remembered ones. **Add or remove an RF notch** (#573) works on
+  one notch. It points at the frequency under the mouse pointer while the
+  pointer is over the panadapter or waterfall, and otherwise at the tuned
+  receive frequency (the dial plus RIT). If a notch's bar covers that
+  frequency, or a notch centre is within 50 Hz of it, the nearest such
+  notch is deleted (a remembered one too). If there is none, a session
+  notch of the default width is added there. So two notches placed by key
+  are never closer than 50 Hz; place closer ones on the panadapter. The
+  key shows the number of notches, and its receipt says what it did and
+  whether it used the pointer or the dial. In SSB the dial is the carrier
+  frequency, which is outside the passband: aim with the pointer there.
+  The same action can be given to a tuning-device button.
 
 ## Not included yet
 

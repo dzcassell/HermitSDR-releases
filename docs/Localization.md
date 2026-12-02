@@ -36,6 +36,14 @@ strings each).
   status lines in windows not yet worked through (among them Space
   Weather, Station Devices, the QSO log's field names, MAGNET and the
   Media Deck).
+- Prepared for translation in builds after 2026.1201_001 (#573), and shown
+  in English until the translations are added: the action names and their
+  group headings in the **Stream Deck Setup**, **MIDI Controller** and
+  **Tuning Device** action menus (for example "Tune down one step",
+  "Speak frequency", "Tuning step 1 kHz"). Band and mode names, bookmark
+  names and the suggested text for a Stream Deck key (PTT, DOWN ×10) stay
+  as they are; the MIDI Input Mixer rows are still built from English
+  strip and parameter names.
 - Translated in builds after 2026.1130_002, and not yet checked on screen:
   the TX Meters legends and its two coaching lines (MIC IN, SPEECH, TALK
   PWR, "QUIET — RAISE MIC GAIN OR WORK CLOSER"); the App Audio route

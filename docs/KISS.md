@@ -25,14 +25,25 @@ See [TH-D75 USB data](KenwoodD75.md).
 | --- | --- | --- |
 | KISS TNC, 1200 Bd packet | off | Bell 202 AFSK, 1200 / 2200 Hz: VHF/UHF APRS and packet (FM), 6 m APRS on 50.620 MHz. |
 | KISS TNC, 300 Bd packet | off | 200 Hz-shift AFSK, 1600 / 1800 Hz: HF packet and 30 m APRS (10.1476 MHz LSB). |
-| Port | `8001` (1200 Bd), `8002` (300 Bd) | TCP port of that speed's listener, 1024–65535. The two must differ. |
-| Centre | `1700` Hz | Audio frequency midway between the two tones, 800–2600 Hz. |
+| KISS TNC, 9600 Bd packet | off | G3RUH scrambled FSK (#589): VHF/UHF 9600 Bd packet and APRS. Read from the radio's IQ at the dial, not from the receive audio. |
+| Port | `8001` (1200 Bd), `8002` (300 Bd), `8003` (9600 Bd) | TCP port of that speed's listener, 1024–65535. They must differ. |
+| Centre | `1700` Hz | Audio frequency midway between the two tones, 800–2600 Hz. 300 and 1200 Bd only. |
 | Allow KISS clients from other machines | off | Listen on every network interface instead of `127.0.0.1`. |
 
-Both speeds can run at once; each has its own port, so a program connects to
-the speed it wants. The two demodulators listen to whatever the main
-receiver is demodulating, so in practice one of them has something to hear
-at a time: FM on a VHF channel for 1200 Bd, LSB or USB on HF for 300 Bd.
+The speeds can run at once; each has its own port, so a program connects to
+the speed it wants. The 300 and 1200 Bd demodulators listen to whatever the
+main receiver is demodulating, so in practice one of them has something to
+hear at a time: FM on a VHF channel for 1200 Bd, LSB or USB on HF for
+300 Bd.
+
+The 9600 Bd modem does not use the receive audio, which cannot carry
+9600 Bd. It takes a 20 kHz channel at the dial from the radio's IQ, so the
+station's carrier belongs on the dial (as in NFM), at least 10 kHz inside
+a sampled span of 48 kHz or more; the squelch, filters and volume do not
+affect it. Frames from it are the same `C0 00 <AX.25 frame> C0` as the
+other ports'. Its behaviour, and what has and has not been checked, is in
+[DigitalModes-Window.md](DigitalModes-Window.md) under "9600 Bd G3RUH
+packet". It has not been tried off the air.
 They are separate from the Digital Modes window's Packet decoder — that
 window need not be open, and its speed picker does not affect these ports.
 A demodulator runs only while its switch is on.
@@ -42,6 +53,25 @@ Each KISS frame is `C0 00 <AX.25 frame> C0` with the usual escapes
 received, address field to the last information byte, without flags or
 checksum; frames that fail the checksum are never passed on. The KISS port
 number in the type byte is always 0.
+
+Stations that send FX.25 (an error-correction wrapper around the AX.25
+frame) are decoded too: a frame that could only be recovered by the error
+correction is passed on like any other, and a frame both the ordinary and
+the FX.25 receiver decoded is sent once. A client sees plain AX.25 either
+way; nothing marks which frames were repaired. Formats, limits and what has
+not been verified: [DigitalModes-Window.md](DigitalModes-Window.md) ›
+FX.25 error-corrected packet.
+
+Stations that send IL2P (the NinoTNC's packet format, which is not AX.25
+on the air) are decoded as well, on both ports and in either polarity. A
+client receives the AX.25 frame the packet carried: unchanged when the
+sender wrapped the whole frame (header type 0), rebuilt from the IL2P
+header when the sender translated it (type 1). A rebuilt frame has the
+same addresses, control, protocol ID and data, but bits of the address
+field that IL2P does not carry come back in their standard form, so it
+may differ in those bits from what the sender's program produced. Nothing
+marks a frame as IL2P to the client. Details and what has not been
+verified: [DigitalModes-Window.md](DigitalModes-Window.md) › IL2P packet.
 
 ### Other machines on the network
 
@@ -152,6 +182,12 @@ either direction.
 - Frames sent by a client are counted and reach neither another client nor
   the decoded-frame count.
 
+- 9600 Bd (#589): audio written by another program's generator (Dire
+  Wolf 1.8.1 `gen_packets -B 9600`, run as a program), FM-modulated into IQ
+  by the test, through the tap, the 9600 Bd decoder, the router and a
+  loopback listener: the client reads each of the three frames once, with
+  the bytes supplied to the generator, and the 1200 Bd port stays silent.
+
 Not tested: any real packet program (see the recipes), any off-air signal
 through these ports, a client on another machine, behaviour when macOS
 denies incoming connections.
@@ -160,9 +196,11 @@ denies incoming connections.
 
 `Integration/KISS/KISSProtocol.swift` (framing, the inbound counter),
 `Integration/KISS/KISSServer.swift` (the listener actor, the frame router
-and `KISSTNCCenter`), `DSP/Digital/PacketTNCModems.swift` (the two
-demodulators, fed from `DecoderEngineService.feed`),
+and `KISSTNCCenter`), `DSP/Digital/PacketTNCModems.swift` (the two AFSK
+demodulators, fed from `DecoderEngineService.feed`, and the 9600 Bd
+decoder, fed bits by `G3RUHLiveTap` in `DSP/Digital/G3RUHReceiver.swift`),
 `App/RadioState+KISS.swift` (wiring), `Views/KISSTNCSettingsRows.swift`.
 Defaults keys: `kissTNC1200On`, `kissTNC300On`, `kissTNC1200Port`,
 `kissTNC300Port`, `kissTNC1200CenterHz`, `kissTNC300CenterHz`,
-`kissTNCAllowLAN`. Tests: `KISSProtocolTests`, `KISSServerTests`.
+`kissTNC9600On`, `kissTNC9600Port`, `kissTNCAllowLAN`. Tests:
+`KISSProtocolTests`, `KISSServerTests`, `G3RUHPacketTests`.

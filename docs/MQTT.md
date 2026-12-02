@@ -83,7 +83,7 @@ Modes that are published today:
 | `dsc` | GMDSS DSC calls (including ones whose check character failed; see `extra.ecc`). |
 | `navtex` | Each completed NAVTEX / SITOR-B message. |
 | `aprs` | APRS packets heard on the air by the packet decoder. |
-| `ale` | Each 2G-ALE address word (TIS, TWAS, TO, …) from the single-channel decoder, and each address group from the ALE Skimmer (every channel in the sampled span), marked `extra.source` = `ale_skimmer` with `extra.repeats`. With both running, a station on the tuned channel is published by each. |
+| `ale` | Each 2G-ALE address word (TIS, TWAS, TO, …) from the single-channel decoder, and each address group from the ALE Skimmer (every channel in the sampled span), marked `extra.source` = `ale_skimmer` with `extra.repeats`. With both running, a station on the tuned channel is published once, not by each (see below). |
 | `rtty` | The RTTY decoder's print, one message per line (see below). |
 | `cw_skimmer` | The CW skimmer's rows (SKIM), one message per row as its text changes (see below). |
 | `rds` | The broadcast-FM station's RDS name and text, when they change. |
@@ -223,10 +223,44 @@ keep-alive runs out (brokers allow one and a half times that).
 | `wspr` | `power_dbm`, `drift_hz` |
 | `dsc` | `ecc` (`ok` / `bad`), `to` (addressed MMSI), `channel_khz` |
 | `aprs` | `destination`, `path`, `summary`, and `latitude` / `longitude` when the packet has a position. `text` is the raw packet. |
-| `ale` | `type` (`TIS`, `TWAS`, `TO`, …), `sounding` (`true` / `false`), `golay_errors` |
+| `ale` | `type` (`TIS`, `TWAS`, `TO`, …), `sounding` (`true` / `false`), `golay_errors`; from the ALE Skimmer also `source` (`ale_skimmer`) and `repeats` |
 | `navtex` | `header`, `subject`, `transmitter`, `serial`, `complete` (`true` / `false`), `errors` |
 | `ais` | `mmsi` (nine digits), `type` (AIS message number), `channel` (`A` / `B`), and when the message or the station's row has them: `name`, `latitude`, `longitude`, `sog_kn`, `cog_deg`, `heading_deg`, `destination`. `call` is the ship's radio call sign once heard; `frequency_hz` is the AIS channel. See `docs/AIS.md`. |
 | `acars`, `hfdl_acars`, `vdl2_acars` | `link` (`VHF` / `HFDL` / `VDL2`), `label`, `label_name`, `flight`, `mode`, `block_id`, `message_number`, `ack`, `direction` (`uplink` / `downlink`), `blocks`, `complete` (`true` / `false`); on VDL2 also `icao` (the aircraft's 24-bit address) and `ground_station`. `call` is the aircraft registration. See [ACARS.md](ACARS.md) and [VDL2.md](VDL2.md). |
+
+#### `ale`: the decoder and the ALE Skimmer together
+
+The two sources publish on the same topic in different shapes:
+
+- **The single-channel decoder** sends one message per ALE word as it is
+  heard on the tuned channel. An address longer than three characters
+  arrives as several messages: `TIS K1A`, then `DATA BC`. A sounding that
+  repeats its address sends them again each time. `call` is the three
+  characters of that word; there is no `snr_db` and no `extra.source`.
+- **The ALE Skimmer** sends one message per address group, on any channel
+  of the sampled span, about two seconds after the transmission ends:
+  `TIS K1ABC` with the whole address in `call`, `snr_db`, and
+  `extra.source` = `ale_skimmer` with `extra.repeats`.
+
+With both running, a station on the tuned channel is heard by both. It is
+published by whichever reports it first, and the other source's copy is not
+sent. The copies are taken to be the same reception when the word type is the
+same (`TIS`, `TWAS`, `TO`, …), the decoder's three characters are the start
+of the skimmer's address, the two channel frequencies are within 150 Hz, and
+the decoder's word was heard between 5 seconds before the skimmer's group
+began and 5 seconds after it ended.
+
+In practice the decoder is first, because it does not wait for the end of
+the transmission. So for the tuned channel you receive the decoder's words
+(as you would with the skimmer off) and no `ale_skimmer` message; for every
+other channel you receive the skimmer's groups. A subscriber that keeps only
+`extra.source` = `ale_skimmer` therefore misses the tuned channel while the
+single-channel decoder is on. If the decoder missed the station and the
+skimmer did not, the skimmer's group is sent; a decoder word for that same
+reception arriving afterwards is dropped, with the `DATA` / `REP` words that
+extend it. Neither source ever suppresses its own messages, and topics and
+payload fields are as they were. The heard log in the ALE window is not
+affected: it still lists both.
 
 ### `spot/needed`
 

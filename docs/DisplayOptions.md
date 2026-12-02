@@ -53,7 +53,8 @@ and follows when you resize the window or change the waterfall speed.
 
 **View › Spectrum › Peak Hold Decay**: Hold until cleared, Slow, Normal (the
 previous behaviour), Fast or Very fast. **Clear Peaks** on the panadapter
-restarts the line from the current spectrum, as before.
+restarts the line from the current spectrum, as before. **Clear Peak Trace**
+in the command palette (⌘K) does the same from the keyboard.
 
 ## Trace width and scale text size
 
