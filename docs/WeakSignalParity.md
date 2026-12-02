@@ -77,6 +77,11 @@ FST4 or FT2 code to borrow.
   MSK matched filter, sync-correlation search every ~6 ms, soft bits → LDPC,
   frame averaging across a ping, and a ping/dT/width report instead of slot
   S/N. The 15 s T/R clock only matters for TX turn-taking.
+- **Evaluation (#594, 2026-12-02):** [MSK144Evaluation.md](MSK144Evaluation.md)
+  reports an offline receive front end (frame search, frequency and time
+  estimates, soft bits) measured against WSJT-X on reference recordings. It
+  stops before error correction: the parity-check matrix and the CRC are not
+  in the two published documents.
 - **Hardware limit:** meteor scatter lives on 6 m / 2 m. HL2 stops at 30 MHz
   (`docs/RadioProfiles.md`, `p1.hermes-lite-2`); the ANAN Orion MkII covers
   0–54 MHz, so 6 m is in range on P2 only; 2 m needs a transverter profile.

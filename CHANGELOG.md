@@ -7,6 +7,51 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1202_002] — 2026-12-02
+
+Second release of the day. Three new receive-side tools: Receive
+Workspaces, which save a whole receive setup under a name; Background
+Decoder Jobs, which keep an FT8 and a WSPR decoder running on fixed
+frequencies inside the sampled span; and queued satellite pass capture in
+the Pass Planner. All three are tested on generated signals or a simulated
+pass and have not yet been tried on a radio; the workspace and capture
+screens have only been looked at, not operated. JS8 Slow and Fast and an
+MSK144 decoder were started and stopped short, because figures they need
+are not in any published document; what was built on the way is included.
+
+### Added
+
+- **Receive Workspaces** (#597, View → Receive Workspaces…,
+  [docs](docs/ReceiveWorkspaces.md)). Save a whole receive setup under a
+  name and switch between setups: which Radio, Decode, Log and Display tool
+  windows are open and where, the main receiver's frequency, mode, DSP
+  settings and audio output, and which decoders were switched on. Selecting
+  a workspace shows a preview of what a recall would restore and what it
+  cannot, each with its own line: a display that is not attached, an audio
+  output that is not connected, a different radio or none, a frequency the
+  radio cannot tune, a hidden or unknown window, a Receive Preset deleted or
+  edited since. Recall opens and places the windows and sets the receiver;
+  it starts no recording and no decoder (a separate Switch On Saved Decoders
+  button does that when you ask). Transmitter settings, passwords, network
+  connections and the per-radio hardware settings are never part of a
+  workspace, and recall is refused while the transmitter is armed or keyed.
+  Each workspace is also a command-palette row that opens its preview. The
+  format, the exclusions and every fallback are covered by automated tests;
+  window placement, a restart, and recalls with a display, audio device or
+  radio changed were not checked on screen by the author of this change.
+- **Background Decoder Jobs** (#599, [docs](docs/BackgroundJobs.md)). *Decode ▸ Signal Analysis ▸ Background Decoder Jobs* runs up to two named FT8 or WSPR decoders on fixed frequencies inside the span the radio is already sampling, so they keep decoding while you tune the main receiver elsewhere in that span. Each job has a name, an upper-sideband dial frequency, a mode, Start and Stop, and a status line: running, paused because the frequency is outside the span, samples interrupted, overloaded, or waiting for the radio. A job never tunes the radio and is never started at launch. When its samples are interrupted in any way the slot in progress is dropped whole and decoding resumes at the next slot. Decodes carry the job's name and frequency and go to Decoder Activity and Stations Heard. They are not uploaded to PSK Reporter or wsprnet in this release: that path stays off until a job has been compared with the main decoder on a live radio. Measured on generated signals at radio levels on an Apple M5 Max: an FT8 job and a WSPR job on one 96 kHz span decoded every slot while the span's centre was moved twelve times, and agreed with decoding the same signals directly (same message and frequency; signal-to-noise within 2.5 dB); one job's channel filter takes 0.12 to 0.14 % of one core at a 192 kHz span and 0.38 to 0.47 % at 1.536 MHz, in a debug build. Not yet tried on a radio. Receive only.
+- **Satellite Pass Planner: queue a pass for unattended IQ capture** (#598, [docs](docs/SatellitePassPlanner.md#queued-pass-capture)). Select a pass that has not started and press **Queue Capture…**. Before anything is saved the window shows AOS and LOS, the source radio, the downlink, the orbital element source and epoch, and what to offer afterwards (record only, 9600 Bd G3RUH packet, or CW beacon). Thirty seconds before AOS the dial follows the predicted downlink the same way Track does and the IQ recorder runs until LOS; then the dial is put back. It is receive only. If the receiver is in use (a recording, a scheduled recording, a scan, live tracking, a locked dial), the transmitter is armed or keyed, the radio cannot tune the downlink, the elements are more than 14 days old or another queued pass is already recording, the session is skipped with the reason listed and nothing is changed. Stopping it, a disconnect, arming the transmitter, tuning away or quitting the app mid-pass leaves a closed recording labelled partial. A `.pass.json` file beside each recording holds the pass, the element source and epoch and how the capture ended; it leaves out the observer's coordinates. Finished captures open in Decode a Recording from the list, which shows the capture result and the decode result separately. Checked on a simulated pass with a virtual radio: the corrected frequency agreed within 2 Hz with an independent calculation at five points. Not yet tried on a real pass; the offline decoder is opened at the nominal downlink and does not follow the Doppler curve inside the recording; rotator control is not included.
+- **MSK144 receive evaluation** (developers; #594, [report](docs/MSK144Evaluation.md)). An offline front end finds full-length MSK144 meteor-scatter frames in receive audio, reports their time and audio frequency, and demodulates them to soft bits. On the official WSJT-X sample recordings it finds all three pings the reference decodes, at the same time and frequency, and audio from the project's test modulator is decoded by WSJT-X. It does not decode messages yet: the error-correcting code's tables are not in the published protocol documents, and the report says what is missing. Nothing changes in the app.
+
+### Changed
+
+- **JS8 speeds: groundwork only** (#600, [docs](docs/JS8Speeds.md)). The native JS8 decoder still receives Normal only. Slow and Fast were to be added, but each needs three synchronisation tone sequences that no published JS8Call document prints (the user guide says only that they exist), and HermitSDR does not take such figures from JS8Call's source code or guess them. The new page lists every published figure for all five speeds with the guide section it came from, names the missing ones, and sets out three ways to get them; a recording of each speed is the simplest and would also be the independent test the decoder needs. What did change: every JS8 frame and every saved message in Decode › JS8 Conversations now records its speed, and frames are joined into one message only when they share a speed. History saved by earlier builds loads unchanged and reads as Normal. Measured: Normal JS8 costs about 21 ms of processor time per 15 s. Not verified: anything about Slow or Fast on real audio, since none is decoded.
+- **Satellite tracking wording corrected.** The README and the Pass Planner page said live Doppler tracking never touches the transmit frequency. It sets no split and no transverter offset and never keys, but with split off the radio's transmit frequency setting follows VFO A, as it does for any dial move. Behaviour is unchanged.
+
+### Fixed
+
+- **JS8 Conversations: the tail of one transmission is no longer attached to an older, unfinished message on the same audio offset** (#600). A continuation frame that arrives more than a minute after the last frame of the message it would join (or from before it, when a replay rewinds) now closes the old message as STALE and stands alone as a fragment with MISSED START. Before, when nothing had closed the old message in between, as in an offline decode of a long recording, the late text was joined to it and shown under the first sender's call. Tested on hand-written frame sequences, not on a recording.
+
 ## [2026.1202_001] — 2026-12-02
 
 A small release. A weak Graw DFM radiosonde is now read from a signal about

@@ -85,9 +85,10 @@ reduce accuracy. Use the preview for manual receive planning.
 ## Live Doppler tracking
 
 Live Doppler tracking is **receive only**. It moves VFO A and nothing else:
-it never keys the transmitter, never sets a transmit frequency, split or
-transverter transmit offset, and it refuses to start while the transmitter
-is armed. The tracking state lives in the running session and is never
+it never keys the transmitter, sets no split and no transverter transmit
+offset, and it refuses to start while the transmitter is armed. With split
+off, the radio's transmit frequency setting follows VFO A as it does for
+any dial move, so it follows the tracked frequency too. The tracking state lives in the running session and is never
 saved; every launch starts with tracking off.
 
 Select a pass, check the **Nominal downlink (MHz)** field in the *Live
@@ -134,6 +135,119 @@ Tracking stops by itself, and the reason is shown, when:
 - orbital propagation fails, or the radio refuses the retune (for example a
   linked-VFO mode);
 - you press **Stop**. VFO A stays where it is.
+
+## Queued pass capture
+
+**Queue Capture…** records one pass unattended (#598). It is **receive
+only**: it can move VFO A the same way Track does, and start and stop the IQ
+recorder. It never arms or keys the transmitter and has no path to do so.
+
+Select a pass that has not started, check the **Nominal downlink (MHz)**
+field and press **Queue Capture…**. A confirmation shows, before anything is
+saved:
+
+- AOS and LOS in UTC, the duration and the peak elevation;
+- the source radio (the radio connected now; if none is connected, the
+  session uses whichever radio is connected at AOS);
+- the downlink;
+- the orbital element source and epoch;
+- what to offer afterwards: **Record only**, **9600 Bd G3RUH packet** or
+  **CW beacon**. These are the decoders that can run from an IQ recording of
+  a satellite downlink today. 1200 Bd AFSK packet and FM SSTV are not
+  offered, because Decode a Recording does not demodulate FM for them.
+
+It also warns when the pass overlaps a capture that is already queued.
+**Save to Queue** only adds the entry. The queue is kept in the station
+profile and survives a restart.
+
+### What happens at the pass
+
+Thirty seconds before AOS the session is decided once:
+
+1. If anything stands in the way, the session is **skipped**, the reason is
+   listed, and nothing on the radio is changed. Reasons: no live radio (or a
+   different radio from the one it was queued for); the transmitter armed,
+   keyed or owned by a transmit program; the IQ recorder already in use; a
+   scheduled recording, a scan, an audio recording, live Doppler tracking,
+   the dial lock or linked VFO tuning holding the receiver; a shared public
+   receiver; a rewound time machine or a file replay; a downlink the radio
+   or the active transverter cannot tune; orbital elements more than 14 days
+   old or no longer usable; another queued pass already recording. The first
+   group is the Recording Schedule's own admission check, asked again here.
+2. Otherwise VFO A is parked on the predicted rise frequency and the IQ
+   recorder starts, with `pass-<satellite>` in the file name.
+3. Through the pass the dial follows the predicted downlink exactly as
+   **Track** does (same formula, same 20 Hz hysteresis, about once a
+   second). A small dial move inside the passband is kept as a nudge.
+4. At LOS the recorder stops and the dial is put back where it was. The
+   mode, filter and sample rate are never changed, so there is nothing else
+   to restore.
+
+A start more than two minutes late (the Mac was asleep, or HermitSDR was not
+running) is listed as **missed**; a pass is never started part-way through.
+The Mac has to be awake at the start time.
+
+The recording is the ordinary `.hiq` file of the sampled span. On radios
+with a wide sampled span the span's centre normally stays put while the dial
+moves inside it, so the Doppler curve is still in the file; on radios whose
+IF follows the dial, the recorded centre follows the correction.
+
+### When a capture ends early
+
+The recording so far is kept and the session is listed as **partial** with
+the reason:
+
+- **Stop** in the capture list (the dial is put back);
+- the radio disconnected;
+- the transmitter was armed (the dial is left alone);
+- the dial was tuned outside the tracked passband (the operator's new
+  frequency is left alone);
+- the IQ recorder was stopped or the disk filled;
+- HermitSDR quit during the pass (the recorder is closed first). After a
+  crash the file on disk is still a readable recording, and the session is
+  relabelled partial at the next launch.
+
+**Cancel** on a session that has not started removes it from the queue
+without touching the radio.
+
+### What is saved with the recording
+
+Beside `<recording>.hiq` the app writes `<recording>.pass.json`: satellite
+name and catalog number, AOS, LOS and peak elevation, the nominal downlink,
+the decoder chosen, the radio, the element source line, the element epoch,
+the two element lines when the plan was predicted natively, whether the
+Doppler correction propagated those elements or interpolated the plan's
+stored looks, the capture start and end, the outcome with its reason, and a
+log of the applied shift and dial every ten seconds. The observer's
+coordinates are **not** written, so a recording can be shared without saying
+where it was made.
+
+### Decoding afterwards
+
+The **Queued and completed captures** list at the bottom of the window shows
+two separate results for each session: **Capture** (queued, recording,
+complete, partial, skipped, missed or cancelled) and **Decode** (not
+requested, not run yet, running, complete with a count of decoded lines,
+cancelled or failed). A complete capture can decode nothing, and a partial
+one can decode well.
+
+**Open in Decoder** opens the recording in Decode a Recording with the
+session's decoder selected and the dial on the nominal downlink; press
+**Decode** there to run it. The offline decoder works at that one fixed
+dial: it does not yet follow the Doppler curve inside the recording, so a
+narrow signal on 70 cm, where the shift reaches about ±10 kHz, is only
+inside the decoder's filter for part of the pass.
+
+### What was verified
+
+A whole simulated pass was run against a virtual radio and an injected
+clock: the receive frequency at five instants agreed within 2 Hz with an
+independent calculation that differences the range over one second, the
+recorder ran from 30 seconds before AOS to LOS, and each conflict,
+cancellation and interruption above left the receiver and the files as
+described. No real pass has been captured with this feature yet, and no
+captured pass has been compared with an independent decode. Automatic
+rotator movement is not included.
 
 ## Local transponder catalog
 

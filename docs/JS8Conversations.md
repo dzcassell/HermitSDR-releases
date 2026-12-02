@@ -77,9 +77,15 @@ facts, the implementation here is HermitSDR's own):
   `FROM HEARING A B C`, `FROM YES MSG ID n` / `FROM NO`.
 - The `♢` end-of-transmission glyph is JS8Call's display default
   (`m_config.eot()`); nothing is transmitted for it — the last-frame bit is
-  the end marker. Only normal-speed frames are decoded today; fast / turbo /
-  slow submodes and JSC-compressed data frames are reported as such by the
-  decoder and never guessed.
+  the end marker. Only normal-speed frames are decoded today; the other
+  speeds are not received ([JS8Speeds.md](JS8Speeds.md) says what blocks
+  them), and JSC-compressed data frames are reported as such by the decoder
+  and never guessed.
+- Speed and timing (#600): frames join into one message only when they were
+  sent at the same speed, and a continuation that arrives after the message
+  on its offset has gone stale is shown as its own fragment instead of being
+  attached to it. Each saved message records its speed; older history has
+  none and reads as Normal.
 
 ## Storage
 
@@ -91,7 +97,8 @@ starts; clearing writes an empty document.
 
 ## Not in this slice
 
-Multi-speed (fast / turbo / slow) decoding, composing, replying, queued or
+Multi-speed (Slow / Fast / JS8 40 / JS8 60) decoding
+([JS8Speeds.md](JS8Speeds.md), #600), composing, replying, queued or
 relayed transmit, automatic heartbeats and auto-replies are deliberately
 absent. Any future transmit side stays behind ARM, the TX coordinator and the
 owner's review (#324).
