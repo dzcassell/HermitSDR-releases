@@ -7,6 +7,41 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1202_003] — 2026-12-02
+
+Third release of the day. Decoders can now keep what they hear as CSV files
+on disk: a new Settings pane, File Save Locations, sets a master folder and,
+per log, the folder, how often a new file starts and how long files are
+kept, and old files are pruned. Five decoders are covered so far (FT8 / FT4,
+Aircraft Messages, AIS, DSC, APRS) and every log is off until you switch it
+on. Tested with automated tests on temporary folders; no log has yet been
+written by a decoder on a live radio.
+
+### Added
+
+- **File Save Locations: decoder log files (#619, first version).** A new
+  Settings pane, **File Save Locations**, and a **LOG FILE** chip in the
+  FT8 / FT4 decode panel, Aircraft Messages, AIS Vessels, the DSC panel and
+  the Packet / APRS controls write each decode heard off the air to a CSV
+  file (header line, UTC ISO 8601 times). Every log is off until you switch
+  it on, and no folder is created before that. The master folder defaults to
+  `HermitSDR Logs` in your Documents folder (`HermitSDR Dev Logs` for the Debug build); each
+  log has its own subfolder or a folder you choose. Per log you set how
+  often a new file starts (hour, day, week, month on UTC boundaries, or
+  never, plus an optional size limit) and how long files are kept (days, or
+  for ever). Pruning runs at launch, at each new file and from **Prune
+  Now…**, which lists what it would remove first; it removes only files
+  that carry exactly that log's own name pattern, directly in its folder,
+  never a link, a folder, the file being written, or anything of yours. A
+  missing, read-only or full folder turns the chip red; lines are dropped
+  and counted, logging resumes when the folder is back, and nothing is
+  written anywhere else. Covered by automated tests on temporary folders
+  with a controlled clock. The pane and two of the chips were looked at on screen with every log off;
+  not yet verified: switching a log on in the app, a live decoder across a
+  real rollover, an unplugged volume. Other
+  decoders, and moving recordings and images under the master folder, are
+  not covered yet. See `docs/FileSaveLocations.md`.
+
 ## [2026.1202_002] — 2026-12-02
 
 Second release of the day. Three new receive-side tools: Receive
