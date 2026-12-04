@@ -7,6 +7,90 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1204_002] — 2026-12-04
+
+A second release today. An AO-73 (FUNcube-1) telemetry window with a
+live decoder, six more decoder file logs with a LOG FILE chip in every
+decoder window that has a log, JJY minute combining in Time Signal, a
+Tuning Device template for a twelve-key macro keypad with two knobs, four
+small interface options, DCS detection and DCS squelch on FM receive, the
+Ulanzi double-step fix from rezolytics, about 125 more translated readouts, and three
+owner requests: the Stations Heard map opens on your grid square with zoom
+buttons, Aircraft Messages is renamed ACARS (Aircraft), and each chip opens
+its own block in Settings. Everything here passed the automated tests and
+the app builds. None of it has been tried on a radio or looked at on
+screen: each entry says what was and was not checked.
+
+### Added
+
+- **DCS on FM / NFM receive.** Settings ▸ RX Audio now has "Detect received
+  DCS", which shows the digital squelch code (DTCS / DPL) a station is sending,
+  and "DCS squelch", which keeps the audio shut until the code and polarity you
+  pick are on the carrier and closes on the sender's turn-off code. The readout
+  shows the code as normal polarity with its inverted twin in brackets, because
+  the two are the same signal. DCS squelch and tone squelch are one choice:
+  turning one on turns the other off. Gated Recordings follows the DCS squelch
+  as it follows tone squelch. Receive only: HermitSDR does not send DCS.
+  **Not yet heard off the air**: it was checked against generated signals
+  only, the 104-code list was written from memory and should be compared with
+  a radio's menu, and normal / inverted may be swapped on a real signal.
+  Channel lists imported from CHIRP still do not carry DCS codes.
+- Time Signal: JJY now combines the last fifteen minutes second by second, as WWV / WWVH and WWVB already did, so a weak or fading signal that never delivers a whole clean minute can still give a time. It follows Japan Standard Time through the hour, the day and the year, and leaves the call-sign seconds of minutes 15 and 45 out. A clean minute is reported exactly as before. On generated signals this gave confirmed times about 3 dB further into the noise, after five to ten minutes. JJY has not been received off the air. DCF77 and MSF are still read one minute at a time (#573).
+- **File Save Locations: a radiosonde log.** Each checked frame from a
+  weather-balloon sonde can be written to a CSV file, with a LOG FILE chip
+  in the Radiosondes window. Off until switched on. The row format is
+  covered by an automated test; it has not written a file from a live
+  sonde. (#573)
+- **File Save Locations: HFDL messages that are not ACARS.** Squitters,
+  log-ons, performance data and the rest of the HFDL window's list can be
+  logged; ACARS over HFDL stays in the Aircraft Messages log and is not
+  written twice. Tested on made-up messages only.
+  (#573)
+- **File Save Locations: packet frames that are not APRS.** Connected-mode
+  and other AX.25 frames from the Digital Modes packet decoder can be
+  logged with their frame type; APRS packets stay in the APRS log.
+  Tested on made-up frames only. (#573)
+- **File Save Locations: ADS-B and UAT aircraft positions.** One line when
+  an aircraft's position changes, at most every ten seconds an aircraft, so
+  the file does not grow at the message rate. The
+  pacing is covered by an automated test; neither log has been run on a
+  live radio. (#573)
+- **File Save Locations: Background Decoder Jobs.** Every FT8 and WSPR
+  decode from a background job can be logged under the job's name, with a
+  LOG FILE chip in that window. Not yet run with a live job. (#573)
+- Tuning Device: a second template, **12-Key Macro Keypad with Two Knobs** (the USB keypad that identifies as 1189:8840). In the mapping it ships with, the top knob tunes and its press cycles the tune step, the bottom knob is volume and its press mutes, and the twelve keys are band down / up, mode previous / next, A ⇄ B swap, VFO B down / up, zero the last three digits, RF notch, dial lock, speak frequency and speak status. Every control can be reassigned in the Tuning Device window. The keypad is recognised by its USB vendor and product, because its name is only "USB Composite Device". The keys and knob turns were read from the hardware; the two knob presses and which way each knob turns were not confirmed, and the template has not yet been tried in the app.
+- **AO-73 Telemetry window (#595, [docs](docs/FUNcubeTelemetry.md)).** `Decode ▸ AO-73 Telemetry` decodes the FUNcube-1 telemetry beacon on 145.935 MHz from the sampled span whenever the beacon is inside it (through a transverter too), and says why when it is not. It shows the lock, the accepted and rejected frame counts, how the keying was read, the satellite and frame type, and the newest real-time readings; a reading with no printed unit is shown as a plain number. `Tune to AO-73` puts the dial and the span on the beacon and is refused while the dial is locked. Doppler shift is set by hand with a stepper, not tracked. Built from the published FUNcube documents. Tested on generated signals only: it has not been checked against the satellite, a recording of it or the FUNcube Dashboard, and has not been looked at on screen.
+- **Decode a Recording: AO-73 Telemetry (#595).** An IQ recording that holds 145.935 MHz can be run through the same decoder. It searches the whole Doppler range by itself and lists each frame once with its readings. Tested on generated recordings only.
+- New View option **Time-Shift Buttons Beside the Time Machine** (off by default): two small buttons next to the RF time machine button step 15 seconds back into the buffered RF and 15 seconds towards live, and a green LIVE pill appears while you are listening behind live; click it to return to live. They use the time machine's own rewind, so stepping back is unavailable while the sub-receiver is on. Not yet tried on screen or by ear. (#573)
+- The receive filter popover now shows a small drawing of the passband: a shaded block for what the filter lets through, a dashed line for the carrier, and the low and high edges as offsets from the carrier, following the mode, width, shift and SAM sideband. Display only; not yet looked at on screen. (#573)
+- New frequency-display option **Signal strength behind the frequency** (off by default, in the tuning step options beside "Frequency turns red on ADC overload"): the received signal strength shows as a soft gradient behind the frequency digits, growing from the left: green up to S9, amber to S9+20, red above. Nothing is drawn while disconnected or transmitting. Not yet looked at on screen. (#573)
+
+### Changed
+
+- File logs: every decoder with a log now has its LOG FILE chip in its own window. New in the HFDL, ADS-B and UAT windows, the OmniSkimmer panel, the FM broadcast controls (RDS) and, as **LOG AX.25**, the Packet / APRS controls. The chip's menu item is now **Log File Settings…** and opens Settings ▸ File Save Locations scrolled to that decoder's block, which is marked.
+- Stations Heard: the map opens centred on your station's grid square (it frames what has been heard when no valid grid is set), and has zoom in / out buttons on the map.
+- The **Aircraft Messages** window and menu item are now **ACARS (Aircraft)**, to sit beside HFDL (Aircraft). The log folder keeps its name.
+- Japanese, German and Spanish: about 125 more readouts now follow the interface language (#557), among them the short status lines in the decoder, skimmer, scan, satellite, direction-finding and signal-history windows, the Contest state chip, exchange field names and call-history hint, the Space Weather chips and chart legend, the Decode a Recording kinds with the two Nav Beacon messages, and the peak-hold and waterfall time-span choices. Two DX Spot History sentences now use the right singular and plural. Not checked on screen; no native speaker has reviewed the wording.
+### Added
+- The **S-Meter Average and Peak Marks** option now also marks the console's LED signal bar and the Multimeter's receive signal rows, not only the header S-meter. With the option on, each of these bars shows one peak mark (the new orange tick); the bar's own shorter peak marker is hidden. The console's needle meter and its Floor and SNR dials are not bars and are unchanged; transmit meters are untouched. Not yet looked at on screen. (#573)
+
+### Fixed
+
+- The Ulanzi D100H dial moves one tune step per detent (#513, from rezolytics). macOS
+  enumerates the one Bluetooth dial as two HID devices with the same product
+  and location, and both were opened, so each copy tuned. Capture now opens
+  one of those two. A second delivery of the same HID report is also
+  ignored, and input callbacks are removed with the context they were
+  registered with. rezolytics checked it on their dial: one detent is one
+  step. The one-copy rule applies to the Ulanzi template only; the new USB
+  keypad's separate interfaces are all still opened.
+- Ask The Crab with Apple Intelligence can now go back to the previous
+  frequency ("tune back", "go back where I was"). The on-device assistant
+  was told to use a go-back tool that had never been handed to it, so it
+  could only describe the tune or guess a frequency. Found in a code
+  review; checked by a test of the tool list, not yet by asking the
+  assistant on screen (#573).
+
 ## [2026.1204_001] — 2026-12-04
 
 Seven branches of receive-side and interface work. File Save Locations

@@ -32,7 +32,7 @@ stamped in UTC. It is **off by default**, and with it off the audio recorder
 is the continuous one, unchanged.
 
 Set the squelch first (the SQL control; in FM / NFM the CTCSS tone squelch
-counts too). With the squelch off the gate is always open, so everything is
+or the DCS squelch counts too). With the squelch off the gate is always open, so everything is
 recorded as one long transmission.
 
 ### What is kept

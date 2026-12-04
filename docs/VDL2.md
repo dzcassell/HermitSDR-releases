@@ -45,7 +45,7 @@ label, block ID, text), with parity, the two block check octets and a DEL.
 The block check must pass as well as the frame check. All 26 INFO frames in
 the Boston recording are of this kind.
 
-Each block goes to **Aircraft Messages** (Decode › Text & Messaging), tagged
+Each block goes to **ACARS (Aircraft)** (Decode › Text & Messaging), tagged
 `VDL2`, while Decode is on in this window:
 
 - A message sent in several blocks is joined and shown once, by the same

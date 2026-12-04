@@ -1,6 +1,6 @@
 # ACARS — aircraft messages on VHF, and one log shared with HFDL
 
-*Decode ▸ Text & Messaging ▸ Aircraft Messages* and *Decode ▸ Digital Modes ▸ ACARS (VHF)*. Issue #476. Receive only.
+*Decode ▸ Text & Messaging ▸ ACARS (Aircraft)* and *Decode ▸ Digital Modes ▸ ACARS (VHF)*. Issue #476. Receive only.
 
 ACARS is the text data link airliners use for position reports, weather
 requests, gate and fuel messages and link housekeeping. On VHF it is sent in
@@ -12,9 +12,9 @@ HermitSDR does three things with it:
 1. **One channel**, from the receiver's audio: *Digital Modes ▸ ACARS (VHF)*.
    Tune an ACARS channel in AM with an 8 kHz filter and turn on Decode.
 2. **Every channel in the sampled span at once**, from the IQ: the
-   *Decode all VHF channels in span* switch in the Aircraft Messages window.
+   *Decode all VHF channels in span* switch in the ACARS (Aircraft) window.
    The receiver stays where it is tuned.
-3. **One log**: the Aircraft Messages window lists whole messages from both of
+3. **One log**: the ACARS (Aircraft) window lists whole messages from both of
    the above and from ACARS carried by HFDL (*Decode ▸ Text & Messaging ▸
    HFDL (Aircraft)*), each row tagged **VHF** or **HFDL**.
 
@@ -72,7 +72,7 @@ was good and a later character failed odd parity. Either way nothing from it
 is shown. A frame is counted once, however many of the decoder's five timing
 phases saw it.
 
-## The Aircraft Messages window
+## The ACARS (Aircraft) window
 
 Each row is one whole message: time (UTC), link, registration, flight, label
 and the first line of the text. Select a row to read it in full with its

@@ -1,14 +1,51 @@
 # AO-73 FUNcube-1 telemetry decoder
 
-Status: decoder core only (#595). HermitSDR contains a tested receive-only
-decoder for the FUNcube-1 telemetry beacon on 145.935 MHz. It is **not yet
-in the interface**: there is no window, no receive preset and no
-`Decode a Recording` entry for it yet. It has **never decoded a signal from
-the satellite** or a recording of it. Every test signal was built by an
-encoder written alongside the decoder, by the same author, from the same
-documents, so the tests show that the two agree with each other and with
-the constants printed in those documents. They do not show agreement with
-the spacecraft or with the FUNcube Dashboard.
+Status (#595): HermitSDR has a receive-only decoder for the FUNcube-1
+telemetry beacon on 145.935 MHz, with a window under `Decode ▸ AO-73
+Telemetry` and an entry in `Decode a Recording`. It has **never decoded a
+signal from the satellite** or a recording of it, and the window says so.
+Every test signal was built by an encoder written alongside the decoder,
+by the same author, from the same documents, so the tests show that the
+two agree with each other and with the constants printed in those
+documents. They do not show agreement with the spacecraft or with the
+FUNcube Dashboard.
+
+## Using it
+
+- **Decode ▸ AO-73 Telemetry** opens the window. **Decode** starts off at
+  every launch.
+- The decoder takes the main receiver's sampled span, so the mode, filter
+  and squelch do not matter. It runs only while 145.935 MHz is inside the
+  span (the middle 90 % of it). With a transverter selected, the beacon is
+  looked for where the transverter puts it. Otherwise nothing is decoded
+  and the window says why: the beacon is outside the span, or the span is
+  sampled below 9.6 kHz.
+- **Tune to AO-73** puts the dial on 145.935 MHz and centres the span on
+  it. It leaves the mode alone. It is refused while the dial is locked,
+  and when the radio or the selected transverter does not reach 2 m.
+- **Doppler correction.** During a pass the beacon moves up to about
+  3.5 kHz either side of 145.935 MHz, and the decoder follows only 600 Hz.
+  The stepper (100 Hz steps, ±4 kHz) tells the decoder where the beacon is
+  now: above as the satellite approaches, below as it leaves. Doppler is
+  **not tracked automatically**; the window is not yet connected to the
+  satellite pass tracker.
+- The window shows the lock (how cleanly two-phase the signal is), how far
+  the carrier loop has moved, the beacon's offset in the span, the
+  accepted and rejected frame counts, and which reading of the keying
+  carried the last accepted frame: plain, inverted, differential, or
+  differential and inverted. For plain and inverted the difference only
+  says which of its two rest phases the carrier loop settled on.
+- Under that: the satellite id and frame type of the newest frame (WO1–12,
+  HR1–3, FM1–9), its sequence number and the 58 real-time readings. A
+  reading shows the calibrated value where the equations spreadsheet gives
+  an equation, otherwise the count as sent, and a unit only where a
+  project document prints one. Channel names are shown as the downlink
+  document prints them, in English.
+- **Decode a Recording ▸ AO-73 Telemetry (145.935 MHz)** runs an IQ
+  recording (`.hiq`) that holds 145.935 MHz and 3.6 kHz either side of
+  it. It needs no Doppler setting: it runs thirteen demodulators 600 Hz
+  apart and reports each frame once, with all its readings, then the
+  accepted and rejected counts. The dial is not used.
 
 ## What it does
 
@@ -78,8 +115,8 @@ or left out.
 
 ## Still to do
 
-- Window under Decode (lock, accepted / rejected, latest readings), a
-  receive preset, live hook to the span with Doppler tracking, and
-  `Decode a Recording`.
 - A check against an independent AO-73 recording and the FUNcube Dashboard,
-  then a live pass.
+  then a live pass. Until then every figure in the window is unverified.
+- Automatic Doppler correction from the satellite pass tracker.
+- The whole-orbit, high-resolution and Fitter message payloads.
+- A log file of accepted frames.

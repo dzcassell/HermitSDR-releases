@@ -5,8 +5,9 @@ control surface): a small networked HF receiver that exposes one ~12 kHz
 channel over a WebSocket. The radio does not have to be on your desk.
 
 This is the second part of "network receivers" (#472). rtl_tcp shipped
-earlier; SpyServer and using a network receiver as the SUB source are not
-built yet.
+earlier. Using a network receiver as the SUB source, side by side with a
+local radio, is tracked in #602. SpyServer is not built; it is carried on
+#573.
 
 It is **receive-only**. No transmitter object exists for a KiwiSDR: ARM,
 PTT, TUNE and drive stay closed.
@@ -121,11 +122,12 @@ stream that has stopped. The messages:
 - The server's own waterfall (`W/F`) as a display source.
 - A saved-receiver list (one address is remembered; passwords are kept in
   the Keychain per host and port).
-- Auto-reconnect, a public Kiwi directory, or using a Kiwi as the SUB
-  receiver beside a local radio.
+- Auto-reconnect and a public Kiwi directory.
+- A Kiwi as the SUB receiver, side by side with a local radio: tracked in
+  #602.
 - Compressed (ADPCM) audio, and `wss://` (TLS) connections.
 - A warning before the idle limit ends a session.
-- SpyServer.
+- SpyServer: not built, carried on #573.
 
 ## For developers
 

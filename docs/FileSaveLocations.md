@@ -16,13 +16,17 @@ under [Not covered yet](#not-covered-yet).
 - **Settings ▸ File Save Locations**: the master folder and one block per
   decoder log.
 - A **LOG FILE chip** in each window that can log: FT8 / FT4 decodes,
-  Aircraft Messages, AIS Vessels, the DSC panel, the Packet / APRS
+  ACARS (Aircraft), AIS Vessels, the DSC panel, the Packet / APRS
   controls of Digital Modes, the NAVTEX / SITOR window, the RTTY decoder
-  window, Digital Modes while WSPR, JS8, JT65, JT9 or Q65 is selected, and
-  the ALE window. The CW Skimmer and RDS logs have no chip; switch them on
-  in Settings. Click the chip to switch that log on or off.
-  Hold the click, or right-click, for **Show in Finder** and **File Save
-  Locations…**. The chip is dim when the log is off, green while it is
+  window, Digital Modes while WSPR, JS8, JT65, JT9 or Q65 is selected,
+  the ALE window, the Radiosondes window, the Background Decoder Jobs
+  window, the HFDL, ADS-B and UAT windows, the OmniSkimmer panel (CW
+  Skimmer text) and the FM broadcast controls (RDS). The Packet / APRS
+  controls carry a second chip, **LOG AX.25**, for frames that are not
+  APRS. Click the chip to switch that log on or off.
+  Hold the click, or right-click, for **Show in Finder** and **Log File
+  Settings…**, which opens Settings ▸ File Save Locations scrolled to that
+  decoder's block, with the block marked. The chip is dim when the log is off, green while it is
   logging and red with an exclamation mark when there is a problem. Off, it
   is outlined like the buttons beside it.
 - The command palette (⌘K), the Features window and Ask The Crab open the
@@ -45,6 +49,12 @@ under [Not covered yet](#not-covered-yet).
 | ALE words heard | `<master>/ALE` |
 | CW Skimmer text | `<master>/CW Skimmer` |
 | FM broadcast RDS | `<master>/RDS` |
+| Radiosonde frames | `<master>/Radiosondes` |
+| HFDL messages (not ACARS) | `<master>/HFDL` |
+| Packet (AX.25) frames that are not APRS | `<master>/Packet` |
+| ADS-B aircraft positions | `<master>/ADS-B` |
+| UAT aircraft positions | `<master>/UAT` |
+| Background decoder job decodes | `<master>/Background Decoder Jobs` |
 
 - **Choose…** points the master folder, or one log, somewhere else.
   **Use Default** puts it back.
@@ -207,6 +217,77 @@ CW decoder's own print is not logged.
 One line when a station's name or RadioText first arrives and one per
 change after that, at most every five seconds a station.
 
+### Radiosonde frames (`radiosondes`)
+
+`time_utc, frequency_hz, type, serial, frame, sonde_time_utc, latitude, longitude, altitude_m, climb_m_s, speed_m_s, heading_deg, satellites, battery_v, descending, encrypted`
+
+One line per frame that passed its checks, about one a second from each
+sonde in the span. `time_utc` is when this Mac received the frame;
+`sonde_time_utc` is the sonde's own GPS clock. `type` is the model the sonde
+reports, or its family (`RS41`, `DFM`) until it has. Until a sonde's serial
+number has been read, `serial` holds the placeholder name the window lists
+it under. A value the frame did not carry is empty; `encrypted` is `yes`
+for a sonde whose position is enciphered, and such lines have no position.
+
+### HFDL messages that are not ACARS (`hfdl`)
+
+`time_utc, frequency_hz, ground_station_id, ground_station, aircraft_id, icao, flight, latitude, longitude, direction, kind, mode, snr_db, summary`
+
+Squitters, log-on and log-off exchanges, performance and frequency data
+and the other HFDL traffic the HFDL window lists. A message that carries an
+ACARS block is written to the Aircraft Messages log instead and does not
+appear here. `kind`, `mode` and `summary` are the window's own columns;
+position is filled only for messages that carry one. With **Decode Audio**
+and **Skim Passband** both on, a message heard by both is written once from
+each.
+
+### Packet (AX.25) frames that are not APRS (`packet`)
+
+`time_utc, frequency_hz, snr_db, source, destination, path, frame_type, control, pid, link, info`
+
+Connected-mode packet, BBS and node traffic, and any other frame the
+packet decoder of Digital Modes delivers that is not an APRS packet (those
+go to the APRS log, never both). `frame_type` is `I`, `UI`, a supervisory
+frame (`RR`, `RNR`, `REJ`, `SREJ`) or an unnumbered one (`SABM`, `SABME`,
+`DISC`, `DM`, `UA`, `FRMR`, `XID`, `TEST`), read from the control byte as
+the AX.25 Link Access Protocol v2.2 lays it out; `control` and `pid` are
+those bytes in hex. `link` is `AX.25`, `FX.25` or `IL2P`. `info` is the
+information field with unprintable bytes shown as `.`. Frames from the KISS
+ports and from a TH-D75 are not logged. Its chip in the Packet / APRS controls
+reads LOG AX.25.
+
+### ADS-B aircraft positions (`adsb`)
+
+`time_utc, icao, callsign, category, squawk, altitude_ft, ground_speed_kt, track_deg, vertical_rate_fpm, latitude, longitude, snr_db, messages`
+
+The ADS-B window keeps a table of aircraft, not a list. A line is written
+when an aircraft's position changes, at most once every ten seconds an
+aircraft, holding that aircraft's row as it stood: `time_utc` is the time
+of the position. An aircraft that sends no position (Mode S only) is never
+written, and the raw message list is not logged. Distance and bearing from
+your station are left out.
+
+### UAT aircraft positions (`uat`)
+
+`time_utc, address, source, callsign, category, squawk, emergency, altitude_ft, ground_speed_kt, track_deg, vertical_rate_fpm, latitude, longitude, nic, snr_db, messages`
+
+The same rule as ADS-B, for 978 MHz: a line when a target's position
+changes, at most once every ten seconds a target. `source` is `UAT` for an
+aircraft's own report, `TIS-B` or `ADS-R` for one relayed by a ground
+station, `SURF` for a surface vehicle and `BCN` for a fixed beacon. `nic`
+is the position's integrity category. FIS-B weather and notices are not
+logged, and distance and bearing are left out.
+
+### Background decoder job decodes (`decoder-jobs`)
+
+`time_utc, job, mode, frequency_hz, dial_hz, audio_hz, snr_db, dt_s, call, grid, power_dbm, drift_hz, message`
+
+Every decode in the Background Decoder Jobs window's list, from all jobs
+in one file; `job` is the job's name. `time_utc` is the start of the slot,
+`dial_hz` the job's dial and `frequency_hz` the signal itself. `power_dbm`
+and `drift_hz` are filled for WSPR only. These decodes are not in the FT8
+log or the WSPR log, which hold the main receiver's.
+
 Columns are only ever added at the end; the existing ones keep their names
 and order.
 
@@ -270,14 +351,16 @@ and the settings copy are kept. They stay where they are in this version.
 - The main CW decoder and the text modes of Digital Modes (PSK, Olivia,
   Contestia, MFSK, THOR, DominoEX): each prints a stream of characters with
   no decode to make a line of.
-- ADS-B and UAT: their windows keep a table of aircraft that is updated in
-  place, not a list of decodes.
-- Radiosondes, HFDL traffic that is not an ACARS message (ACARS over HFDL
-  is in the Aircraft Messages log), the Super Skimmer, tone signalling, the
-  Decoder Activity window and Background Decoder Jobs.
+- The raw ADS-B and UAT message lists and UAT's FIS-B products (the
+  aircraft positions have logs).
+- The Super Skimmer and tone signalling.
+- The Decoder Activity window: it shows what each decoder is doing (a
+  session starting, progressing and ending), not decodes, and what those
+  decoders hear is already in their own logs.
 - ISM Sensors and paging (POCSAG / FLEX). These carry other people's
   devices and messages and need a decision on what a file may hold first.
-- Non-APRS packet frames; DSC calls with a bad check character.
+- Packet frames from the KISS ports and a TH-D75; DSC calls with a bad
+  check character.
 - Moving recordings, received images, the logbook and exports under the
   master folder.
 - Compressing finished files; a total size cap per log.
@@ -292,7 +375,11 @@ above, an unwritable, full and vanished folder with recovery, a full
 queue, a folder changed while logging and the CSV quoting are covered by
 automated tests on a temporary folder with a controlled clock. Each log's
 columns and a sample line are pinned by a test, and so is the cutting of
-the RTTY, CW Skimmer and RDS streams into lines. The pane and
+the RTTY, CW Skimmer and RDS streams into lines, the pacing of the ADS-B
+and UAT position lines, and that an ACARS message over HFDL and an APRS
+packet are each written to one log only. The radiosonde, HFDL, packet,
+ADS-B, UAT and decoder job logs have not written a file from a live
+decoder. The pane and
 the chips were compiled but not looked at on screen in this version, and no
 log has yet been run against a live decoder across a real rollover or an
 unplugged volume.

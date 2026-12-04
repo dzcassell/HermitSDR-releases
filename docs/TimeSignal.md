@@ -14,8 +14,9 @@ from those formats. The first on-air trial (WWV, 15 MHz, 2026-11-22, a
 good signal with both the WWV and WWVH ticks present) decoded nothing in
 three minutes: about one second in eight read wrongly, and a WWV minute
 was then accepted only if all 60 seconds were right. The decoder now
-combines minutes (see *Combining minutes* below); that change has been
-tested on generated signals only and has not yet been tried on the air.
+combines minutes (see *Combining minutes* below); that change, and the
+same for JJY, has been tested on generated signals only and has not yet
+been tried on the air.
 The NRC ended CHU shortwave broadcasts on June 22, 2026. The CHU decoder
 is available for recordings and has been tested with published frames and
 generated audio. [NRC statement on CHU](https://www.arrl.org/arrlletterissue?issue=2026-06-04)
@@ -70,8 +71,8 @@ hint: if the suggested frequency is empty, try the next one down.
 
 - **Date and time** — the UTC minute the last frame was sent in, with
   **CONFIRMED** or **UNCONFIRMED** beside it and the station that sent it.
-  For WWV / WWVH and WWVB, "from 6 minutes" (or "from this minute alone")
-  says how much signal the time was read from.
+  For WWV / WWVH, WWVB and JJY, "from 6 minutes" (or "from this minute
+  alone") says how much signal the time was read from.
   DCF77 and MSF broadcast local time for the *following* minute; the window
   converts both to UTC and to the minute the frame was sent in. JJY sends
   Japan Standard Time; it is shown as UTC too.
@@ -114,8 +115,10 @@ Rely on confirmed times only. An unconfirmed time is shown for
 information: it is not compared with the Mac's clock and nothing else in
 the app uses it.
 
-DCF77, MSF and JJY are read one minute at a time, so for them a noisy or
-faded minute shows nothing new — the previous time stays, ageing.
+DCF77 and MSF are read one minute at a time, so for them a noisy or
+faded minute shows nothing new — the previous time stays, ageing. JJY is
+read one minute at a time when the minute is clean, and from several
+minutes when it is not (see *Combining minutes: JJY* below).
 
 ### Combining minutes (WWV / WWVH and WWVB)
 
@@ -190,9 +193,57 @@ Limits of the method:
 - The damage model in these tests is a guess at what short wave does. The
   rates above are not a prediction for any real path.
 
-In minutes 15 and 45 JJY replaces the year and weekday with its Morse call
-sign; those minutes decode only after an earlier confirmed minute supplied
-the year.
+### Combining minutes: JJY
+
+JJY's parity covers the hour and the minute only, and a minute still
+needs all 60 seconds readable to decode on its own. So JJY's minutes are
+combined the same way, with what its code has that WWVB's does not:
+
+- The code is Japan Standard Time. The hour, the day and the year roll
+  over nine hours ahead of UTC, and the combining follows them there.
+- The two parity seconds are counted as one more reading of that minute's
+  own hour and minute, and the combined minute must then pass the parity
+  check, the weekday check and every other check a single minute passes.
+- In minutes 15 and 45 JJY replaces the year and weekday (seconds 40 to
+  48) and the leap-second bits (seconds 50 to 55) with its Morse call
+  sign and an interruption notice. Those seconds of those minutes take no
+  part in any vote; the year and weekday of such a minute come from the
+  minutes around it.
+
+A clean JJY minute is reported exactly as before: from that minute alone,
+at once, confirmed when the minute before agreed. (A clean call-sign
+minute still needs an earlier confirmed minute to have supplied the
+year.) The combined minute is shown only when the minute did not decode
+on its own, and is confirmed under the same rule as for WWV and WWVB.
+
+Measured on generated signals (`TimeSignalJJYCombiningTests`); JJY has
+not been received off the air:
+
+| Seconds damaged | Minutes that decode alone (as before) | Minutes that give a confirmed time with combining, once running | First confirmed |
+| --- | --- | --- | --- |
+| 10 % | 8 % | 99 % | 9 minutes |
+| 15 % | 0.5 % | 91 % | 10 minutes |
+| 20 % | none | 75 % | 14 minutes |
+
+These are 20 half-hour runs at each level at random dates, with the same
+damage model as the WWV table above; "once running" is the last twenty
+minutes of each half hour. No combined time and no confirmed time was
+wrong in those runs, nor in runs across the top of the hour, midnight in
+Japan, the end of a 365-day and a 366-day year, and both call-sign
+minutes. One minute of ten replaced by a frame for another date did not
+turn the vote. Four days of randomly classified seconds and half an hour
+of noise as audio gave no time.
+
+As audio in noise (one 14-minute run at each level, 3 dB apart): single
+minutes gave confirmed times down to a carrier 12 dB below the noise in
+the 6 kHz audio band and none at 15 dB below; with combining, 15 dB below
+gave ten of the fourteen minutes, seven of them confirmed, the first
+after five minutes; 18 dB below gave one unconfirmed time and 21 dB none.
+That is a gain of about 3 dB, measured coarsely. The noise in that test
+is steady; fading was not modelled as audio.
+
+The format is the one in NICT's time-code diagram. DCF77 and MSF are not
+combined yet.
 
 ## The Mac clock comparison
 
@@ -275,8 +326,8 @@ like live audio, again without the clock comparison.
   the audio with the 100 Hz code. Seconds under heavy speech may be
   unreadable; combining minutes is meant to cover that, but if the same
   seconds are lost in every minute they cannot be recovered.
-- Combining applies to WWV / WWVH and WWVB only. DCF77, MSF and JJY still
-  need a whole clean minute.
+- Combining applies to WWV / WWVH, WWVB and JJY. DCF77 and MSF still need
+  a whole clean minute.
 - How far WWV's 100 Hz sub-carrier drops between pulses is not stated in
   the NIST text that was read; the decoder accepts anything from absent to
   about 70 % of the pulse level.
