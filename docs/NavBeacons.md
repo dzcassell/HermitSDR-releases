@@ -97,6 +97,11 @@ played and the radio is not touched. The same limits apply: 48 kHz or
 more, and the beacon's frequency with 20 kHz either side inside the
 recorded span.
 
+**Decode a Recording** gives the same summary: choose **Nav Beacon (VOR /
+Localizer)** and set the dial to the beacon's carrier at the radio (behind
+a transverter, the IF). The channel plan decides whether that frequency is
+a VOR or a localizer, so there is nothing else to choose.
+
 ## When no figure is shown
 
 The window shows **No valid signal** and the reason, and never a number,

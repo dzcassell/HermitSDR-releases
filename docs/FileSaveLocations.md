@@ -5,21 +5,28 @@ folder you choose, start a new file on a schedule, and remove its own old
 files after a time you set. Everything is **off until you switch it on**.
 Receive side only: nothing here transmits, tunes or uploads.
 
-This is the first version (#619). Five decoders can log; the others, and
-moving recordings and images under the same folder, are listed under
-[Not covered yet](#not-covered-yet).
+Eleven logs exist (#619): FT8 / FT4, Aircraft Messages, AIS, DSC, APRS,
+NAVTEX, RTTY, the weak-signal modes of Digital Modes (WSPR, JS8, JT65, JT9,
+Q65), ALE, the CW Skimmer and FM broadcast RDS. The decoders that cannot
+log yet, and moving recordings and images under the same folder, are listed
+under [Not covered yet](#not-covered-yet).
 
 ## Where to find it
 
 - **Settings ▸ File Save Locations**: the master folder and one block per
   decoder log.
 - A **LOG FILE chip** in each window that can log: FT8 / FT4 decodes,
-  Aircraft Messages, AIS Vessels, the DSC panel and the Packet / APRS
-  controls of Digital Modes. Click the chip to switch that log on or off.
+  Aircraft Messages, AIS Vessels, the DSC panel, the Packet / APRS
+  controls of Digital Modes, the NAVTEX / SITOR window, the RTTY decoder
+  window, Digital Modes while WSPR, JS8, JT65, JT9 or Q65 is selected, and
+  the ALE window. The CW Skimmer and RDS logs have no chip; switch them on
+  in Settings. Click the chip to switch that log on or off.
   Hold the click, or right-click, for **Show in Finder** and **File Save
   Locations…**. The chip is dim when the log is off, green while it is
-  logging and red with an exclamation mark when there is a problem.
-- The command palette (⌘K) and the Features window open the pane by name.
+  logging and red with an exclamation mark when there is a problem. Off, it
+  is outlined like the buttons beside it.
+- The command palette (⌘K), the Features window and Ask The Crab open the
+  pane by name.
 
 ## Folders
 
@@ -32,6 +39,12 @@ moving recordings and images under the same folder, are listed under
 | AIS messages | `<master>/AIS` |
 | DSC calls | `<master>/DSC` |
 | APRS packets | `<master>/APRS` |
+| NAVTEX messages | `<master>/NAVTEX` |
+| RTTY text | `<master>/RTTY` |
+| WSPR, JS8, JT65, JT9 and Q65 decodes | `<master>/WSPR JS8 JT65 JT9 Q65` |
+| ALE words heard | `<master>/ALE` |
+| CW Skimmer text | `<master>/CW Skimmer` |
+| FM broadcast RDS | `<master>/RDS` |
 
 - **Choose…** points the master folder, or one log, somewhere else.
   **Use Default** puts it back.
@@ -64,7 +77,8 @@ hermitsdr-<log>_<UTC period>_<number>.csv
 | Every month | `YYYY-MM` | `hermitsdr-dsc_2026-12_001.csv` |
 | Never (one file) | `all` | `hermitsdr-aprs_all_001.csv` |
 
-`<log>` is `ft8`, `aircraft-messages`, `ais`, `dsc` or `aprs`.
+`<log>` is `ft8`, `aircraft-messages`, `ais`, `dsc`, `aprs`, `navtex`,
+`rtty`, `weak-signal`, `ale`, `cw-skimmer` or `rds`.
 
 - Every boundary is a **UTC** boundary: the top of the hour, 00:00 UTC,
   Monday 00:00 UTC, the first of the month 00:00 UTC. A week that spans the
@@ -133,6 +147,66 @@ text messages between stations, as the window shows them. Packet frames
 that are not APRS, and stations from the APRS-IS Internet feed, are not
 logged.
 
+### NAVTEX messages (`navtex`)
+
+`time_utc, frequency_hz, message_id, transmitter, subject, subject_name, serial, complete, characters, errors, text`
+
+One line per NAVTEX or SITOR message as the window lists it. `time_utc` is
+when "ZCZC" was received and `frequency_hz` the dial when the message
+closed. `message_id`, `transmitter`, `subject` and `serial` are empty when
+the header was not read cleanly. `complete` is `yes` when "NNNN" was seen.
+`errors` counts the characters received in error out of `characters`. The
+message text keeps its line breaks inside one quoted cell.
+
+### RTTY text (`rtty`)
+
+`time_utc, frequency_hz, mark_audio_hz, baud, shift_hz, reverse, text`
+
+RTTY prints a stream of characters, not separate decodes, so the log cuts
+it into lines: at each line break, at the first space after 72 characters
+(at 120 in any case), and when the decoder's settings or the frequency
+change. A line left unfinished by a pause of three seconds or more is
+written when printing resumes or when the app quits, so the last words of a
+transmission can reach the file late. `time_utc` is when the line was
+written, `frequency_hz` the mark tone on the air.
+
+### WSPR, JS8, JT65, JT9 and Q65 decodes (`weak-signal`)
+
+`time_utc, mode, frequency_hz, audio_hz, snr_db, dt_s, call, grid, power_dbm, drift_hz, message`
+
+One line per decode listed by Digital Modes in those five modes. `mode`
+tells them apart. `power_dbm` and `drift_hz` are filled for WSPR only; a
+cell is empty when the mode does not carry that value.
+
+### ALE words heard (`ale`)
+
+`time_utc, frequency_hz, source, type, address, sounding, golay_errors, repeats, snr_db`
+
+`source` is `decoder` for a word from the ALE window's single-channel
+decoder, or `skimmer` for an address group from the ALE Skimmer. A decoder
+line holds one word, so a long address arrives three characters a line; a
+skimmer line holds the whole address, with how many times it was repeated
+and the channel's S/N. With both running, the same station can be written
+once from each source; the file does not merge them.
+
+### CW Skimmer text (`cw-skimmer`)
+
+`time_utc, frequency_hz, snr_db, wpm, confidence, row, text`
+
+The skimmer keeps a row per signal and updates it several times a second.
+A line is written when a row's text has changed, at most once every ten
+seconds a row, and once more when the row goes away with text not yet
+written. `text` is the row's text at that moment, so successive lines of
+one row overlap. Rows the skimmer classed as RTTY are not logged. The main
+CW decoder's own print is not logged.
+
+### FM broadcast RDS (`rds`)
+
+`time_utc, frequency_hz, pi, callsign, program_service, program_type, program_type_name, traffic_program, radio_text`
+
+One line when a station's name or RadioText first arrives and one per
+change after that, at most every five seconds a station.
+
 Columns are only ever added at the end; the existing ones keep their names
 and order.
 
@@ -193,9 +267,14 @@ and the settings copy are kept. They stay where they are in this version.
 
 ## Not covered yet
 
-- The other decoders: radiosondes, NAVTEX, RTTY, CW, the CW and super
-  skimmers, ALE, HFDL, ADS-B, UAT, JS8, WSPR and the other Digital Modes
-  decoders, RDS, the Decoder Activity window, Background Decoder Jobs.
+- The main CW decoder and the text modes of Digital Modes (PSK, Olivia,
+  Contestia, MFSK, THOR, DominoEX): each prints a stream of characters with
+  no decode to make a line of.
+- ADS-B and UAT: their windows keep a table of aircraft that is updated in
+  place, not a list of decodes.
+- Radiosondes, HFDL traffic that is not an ACARS message (ACARS over HFDL
+  is in the Aircraft Messages log), the Super Skimmer, tone signalling, the
+  Decoder Activity window and Background Decoder Jobs.
 - ISM Sensors and paging (POCSAG / FLEX). These carry other people's
   devices and messages and need a decision on what a file may hold first.
 - Non-APRS packet frames; DSC calls with a bad check character.
@@ -211,7 +290,9 @@ Naming, rollover (including the year boundary), the size-limit numbering,
 relaunching inside a period, retention arithmetic, every pruning rule
 above, an unwritable, full and vanished folder with recovery, a full
 queue, a folder changed while logging and the CSV quoting are covered by
-automated tests on a temporary folder with a controlled clock. The pane and
+automated tests on a temporary folder with a controlled clock. Each log's
+columns and a sample line are pinned by a test, and so is the cutting of
+the RTTY, CW Skimmer and RDS streams into lines. The pane and
 the chips were compiled but not looked at on screen in this version, and no
 log has yet been run against a live decoder across a real rollover or an
 unplugged volume.

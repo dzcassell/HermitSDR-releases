@@ -90,6 +90,30 @@ launches.
 The hardware is not retuned, the IQ history is not cleared and nothing is
 reset in the receiver when the correction moves.
 
+## The panadapter
+
+While a correction is in force the main panadapter is drawn where the dial
+has the signals, not where the drifted converter delivers them:
+
+- The **spectrum and the waterfall** are slid sideways by the correction as
+  each line is drawn. The frequency scale, the passband marker, bookmarks,
+  the band-plan strip and RF notches are where they always were, and now sit
+  on the signals they belong to.
+- **Click-to-tune and drag-to-tune** land on the signal: a click on a signal
+  tunes to the frequency the scale shows for it, and that is the frequency
+  you hear it on.
+- A station stays **one straight line** down the waterfall while the
+  converter drifts. Lines already drawn are not moved.
+- A narrow strip at one edge of the span is empty, as wide as the
+  correction: the radio is not sampling there.
+- When the lock is `unavailable` (transmitter armed or keyed through this
+  converter, a replay) or switched off, the correction is zero and the
+  picture is exactly what it is without this feature. Lines drawn earlier
+  keep the position they were drawn at.
+
+This is a change to the picture only. The radio is not retuned, and no
+frequency the receiver or the transmitter uses is derived from it.
+
 ## QO-100
 
 QO-100 (Es'hail-2) is a geostationary satellite that is not visible from the
@@ -158,12 +182,18 @@ profile and enter its published frequency.
   the app's real receive chain. No LNB, no satellite downlink and no
   transverter was connected. The virtual radio was not used: it emits
   constant I/Q and cannot place a drifting carrier.
-- Only the **main receiver's** demodulator is corrected. The sub-receiver,
-  independent receivers and decode-only slices are not.
-- The **panadapter scale, the waterfall and click-to-tune are not shifted.**
-  A signal is drawn where it arrives, off by the correction; the dial and
-  what you hear are right. The passband marker is drawn at the dial, so with
-  a large correction it sits beside the signal it is demodulating.
+- Only the **main receiver** is corrected: its demodulator and its
+  panadapter. The sub-receiver, independent receiver windows and decode-only
+  slices are not, and neither is anything else that works from the raw
+  samples rather than from the main picture (skimmer and decoder spots, the
+  IQ tools). Their frequencies are off by the correction, and a marker they
+  place sits that far from the signal on the main panadapter.
+- The picture is slid in whole FFT bins, so the scale can differ from the
+  dial by up to three quarters of a bin (about 18 Hz at 192 kHz, 4 Hz at
+  48 kHz). The audio is not affected by that rounding.
+- The slid picture has **not been looked at on a screen** and has not been
+  tried on a real converter; it was tested on generated signals through the
+  receive chain.
 - **Recordings** hold the uncorrected I/Q, as before.
 - The beacon must be inside the sampled span. With a narrow span that limits
   how far from the beacon you can tune; out of span the lock holds.

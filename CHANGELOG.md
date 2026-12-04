@@ -7,6 +7,62 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1204_001] — 2026-12-04
+
+Seven branches of receive-side and interface work. File Save Locations
+gains six more decoder logs; the panadapter now follows a Reference Beacon
+Lock correction; there are three new optional displays (S-meter average and
+peak marks, status pills, a Network Statistics window); the band plan strip
+appears in the sub-receiver, independent receiver and bandscope windows; an
+RF notch can be dragged by its bar; Decode a Recording can measure a VOR or
+localizer; and about 245 more strings are translated into Japanese, German
+and Spanish. Everything here passed the automated tests and both app
+builds. None of it has been tried on a radio, and almost none of it has
+been looked at on screen: each entry says what was and was not checked.
+
+### Added
+
+- File Save Locations: six more decoder logs, each a CSV file that is off until you switch it on: NAVTEX messages, RTTY text, the WSPR / JS8 / JT65 / JT9 / Q65 decodes of Digital Modes, ALE words heard, CW Skimmer text and FM broadcast RDS. The first four have a LOG FILE chip in their window; the CW Skimmer and RDS logs are switched on in Settings. Checked by automated tests of each file's columns; none has yet been written by a decoder on a live radio. See `docs/FileSaveLocations.md` (#619).
+- Groundwork for AO-73 FUNcube-1 telemetry (#595): a receive-only decoder for the 145.935 MHz beacon, built from the published FUNcube downlink document, Phil Karn's AO-40 coded telemetry paper and the CCSDS coding standard ([docs](docs/FUNcubeTelemetry.md)). It is not in the interface yet — no window, preset or recording support — and it has only been tested on signals made by its own test encoder, never on the satellite or a recording of it.
+- **S-meter average and peak marks (#495).** `View ▸ Spectrum ▸ S-Meter Average
+  and Peak Marks` adds a thin tick at the average level and a thicker tick at
+  the highest level of the last few seconds to the header S-meter. Off by
+  default; transmit meters are unchanged. The arithmetic is unit-tested; the
+  marks have not been looked at on screen.
+- **Status pills (#495).** `View ▸ Spectrum ▸ Status Pills in the Status Bar`
+  shows three small labels for the radio link, the speaker audio and the ADC.
+  They read "Link OK", "Audio OK", "ADC OK" while all is well and change name
+  and colour on trouble ("Sequence errors", "Packet loss", "No data from
+  radio", "Audio underrun", "ADC overload"), clearing by themselves about ten
+  seconds after the trouble stops. Off by default. The decisions are
+  unit-tested; not seen on screen or against a live radio, and whether the
+  audio pill stays quiet with the squelch closed is unchecked.
+- **Network Statistics window (#495).** `Station ▸ Network Statistics` says in
+  plain words how the radio link is doing ("No problems found.", or what is
+  wrong and what to try) above the packet rate, sequence errors, missing and
+  late packets and speaker shortfalls, with Reset Counts, Copy and Share. The
+  copied text holds no addresses or serial numbers. Jitter is not measured, so
+  it is not shown. Hint wording is unit-tested; the window has not been seen
+  on screen.
+- Decode a Recording can now measure a VOR or an ILS localizer: choose "Nav Beacon (VOR / Localizer)", set the dial to the beacon's carrier inside an IQ recording, and it prints the same radial or depth figures, ident and reading counts as the Nav Beacon Monitor's own recording section. The channel plan decides whether the frequency is a VOR or a localizer. Checked on a generated recording only; not on an off-air one. Not for navigation. (#573)
+- Band plan strip in more windows: the coloured band-plan segments now also appear in the Sub Receiver window (with spot-frequency ticks), in each Independent Receiver window and along the bottom of the Bandscope. They follow the same Band Plan Strip switch, plan and licence-class setting as the main panadapter and never take a click. The geometry is unit-tested; the windows were compiled but not looked at on screen (#573).
+- Contest chip in the compact console header: with "Show in header" on in the Contest Calendar, the compact header now shows the contest running now (a short name, or a count when there are several) and opens the Contest Calendar on a click. It appears only while there is free room in the header. The caption is unit-tested; the header was compiled but not looked at on screen (#573).
+
+### Changed
+
+- The LOG FILE chip now has an outline when it is off, so it reads as a button beside the others. Not yet looked at on screen (#619).
+- Reference Beacon Lock (#483): while a correction is in force the main panadapter and waterfall are now drawn where the dial has the signals, so the frequency scale, the passband marker and click- or drag-to-tune agree with what you hear, and a station stays a straight line down the waterfall while the converter drifts. With no correction the picture is unchanged. Receive and display only; the transmit frequency is untouched. Tested on generated signals; not yet looked at on a screen or tried on a real converter. The sub-receiver and independent receiver windows are still uncorrected.
+- Nav Beacon Monitor: the reading counts in a recording's result ("1 reading", "24 readings") now have singular and plural forms in English, German, Spanish and Japanese. (#573)
+- Contest Calendar: recurring events that use `BYSETPOS` on a weekly, monthly or yearly rule ("the last weekday of the month", "the first weekend day") are now listed instead of skipped. Rules by week number, day of the year or hour, and "this and all later" replacements, are still skipped and counted. (#573)
+- RF notch: drag anywhere on a notch's bar on the panadapter or waterfall to move it; its width, depth and Remember setting stay as they were. A click on the bar without dragging still tunes there, and a drag that starts off a notch still pans the display. The handle and edge grips work as before. The move logic is unit-tested; the drag itself was compiled but not tried with a pointer (#573).
+- Japanese, German and Spanish: about 185 more strings per language. Now translated: the Space Weather tabs and reading cards, the Station Devices panels and rows, the Contest panels and score cards, the command palette's mode, text-size and tune entries, the SDS100 scanner status lines, the Media Deck pad status and VoiceOver text, the field names in the contact editor, the FT8 status line, and about 40 measurement readouts in other windows. None of this was checked on screen in any language; the narrow Station Devices row labels are the ones most likely to be cut short. Status text built by models, chart legends and upper-case state words are still English (#557).
+
+### Fixed
+
+- Asking The Crab to open File Save Locations now opens Settings on that tab. Compiled, not tried in the app (#619).
+- VHF DSC: the Channel 70 button now tunes the radio to the transverter's IF when a transverter is in use, instead of 156.525 MHz at the radio. Not tried with a transverter on the bench. (#573)
+- 9600 Bd packet now follows the RF time machine: when the receiver is rewound, the 9600 Bd decoder reads the same past signal as the other decoders instead of the live one. Compiled and reviewed; not yet tried on a rewound signal. (#573)
+
 ## [2026.1202_003] — 2026-12-02
 
 Third release of the day. Decoders can now keep what they hear as CSV files

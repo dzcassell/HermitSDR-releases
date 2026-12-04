@@ -67,12 +67,13 @@ iCalendar:
 - Recurring events (`RRULE`): daily, weekly, monthly and yearly rules with
   `INTERVAL`, `COUNT` or `UNTIL`, `BYDAY` (including "second Saturday" and
   "last Sunday" forms), `BYMONTHDAY`, `BYMONTH` and `WKST`, with `EXDATE`
-  exclusions. Each occurrence from two days back to 400 days ahead is listed
+  exclusions. `BYSETPOS` is read on a weekly, monthly or yearly rule that
+  names its days ("the last weekday of the month"). Each occurrence from two days back to 400 days ahead is listed
   as its own entry (at most 120 per event), so each can have its own
   reminder; daily repeats join into one contest with several periods. An
   event with a `TZID` keeps its local clock time across a daylight-saving
   change. A monthly rule on the 31st has no occurrence in shorter months.
-- A rule with any other part (`BYSETPOS`, `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`,
+- A rule with any other part (`BYWEEKNO`, `BYYEARDAY`, `BYHOUR`,
   hourly or faster repeats, both `COUNT` and `UNTIL`) is skipped and counted,
   never approximated. So are cancelled events and events without an end.
   An occurrence replaced by another event (`RECURRENCE-ID`, one week moved
