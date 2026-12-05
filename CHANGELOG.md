@@ -7,6 +7,29 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1205_002] — 2026-12-05
+
+Nothing in this release has been tried on a radio, heard on a speaker or
+tried with VoiceOver. Each item was tested with generated data and the app
+compiles; what was looked at on screen is listed on issue #574.
+
+### Added
+
+- **Receiver Compare** (Radio menu, #602). Listen to your own receiver and one KiwiSDR or Web-888 on the same signal, to tell local noise from band conditions. An A/B switch chooses which one the speakers carry, each has its own signal and audio level readout, the remote can follow your dial and mode, and a manual delay of up to 3 seconds lines the two up by ear. The remote is connected only when you press Connect. While a comparison runs the main speaker output is held silent and the local receiver plays through the comparison's own output; your mute and volume still apply, and the comparison pauses while you transmit.
+- **Receive settings can follow the mode** (#533, receive half). A new switch in Settings ▸ General, off by default, lets each mode group (USB/LSB, CW, DIGU/DIGL, AM/SAM, DSB, FM, NFM, WFM) keep its own tune step, AGC, noise blanker, noise reduction, automatic notch, squelch and receive equaliser. Volume, mute, the output device and everything on the transmit side are left alone.
+- **VoiceOver announcements and cues without colour** (#560, first slice). HermitSDR tells VoiceOver when the radio connects, when the connection is lost or restored, and when a watch alert fires. Settings ▸ General ▸ Accessibility sets how much is said: Off, Important (the default) or All, which adds on-screen notices, finished CW and RTTY lines and one summary per FT8 or FT4 period, rate-limited. With Differentiate Without Colour or Increase Contrast on in System Settings, band plan segments are lettered, the red zone of bar meters is notched and status pills show a symbol. Transmit on and off are not announced yet (`docs/Accessibility.md`).
+- **Stations Heard: an aircraft's route.** Click an ACARS / VDL2 aircraft, or open an HFDL aircraft's card, and the map draws a thin dashed great-circle line from its origin airport to its destination. One aircraft at a time; a new "Routes" switch turns the lines off. A line is drawn only when a message gave both airports and both are in the bundled airport list.
+- **Saved KiwiSDR receivers** (#604, offline half). The Connect sheet keeps your own list of KiwiSDR and Web-888 receivers: add the typed address, paste a list or open a text file, filter it, and connect to a row with one click. Passwords are never stored in the list. HermitSDR still does not browse public receivers: no directory operator has published permission for an app to read its list, so nothing is fetched.
+
+### Changed
+
+- **Engine housekeeping** (#60). Recording, time-shift, diversity and sub-receiver controls moved out of the main engine file into their own file, with no change in behaviour. The engine file's size limit drops from 2,750 to 2,600 lines.
+- **Aircraft routes keep the code the message sent.** A route can arrive as ICAO codes (`KBOS → LPPT`) or IATA codes (`BOS → LIS`); the app's own record is now named for what it holds. Nothing changes on screen.
+
+### Fixed
+
+- A storage check and a rigctl rate-limit test that could fail for reasons unrelated to the change under test are now deterministic.
+
 ## [2026.1205_001] — 2026-12-05
 
 A checking-and-follow-up release. The windows added on 2026-12-04 were

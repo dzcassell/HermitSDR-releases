@@ -5,9 +5,8 @@ control surface): a small networked HF receiver that exposes one ~12 kHz
 channel over a WebSocket. The radio does not have to be on your desk.
 
 This is the second part of "network receivers" (#472). rtl_tcp shipped
-earlier. Using a network receiver as the SUB source, side by side with a
-local radio, is tracked in #602. SpyServer is not built; it is carried on
-#573.
+earlier. A KiwiSDR beside a local radio is the **Receiver Compare** window,
+described below (#602). SpyServer is not built; it is carried on #573.
 
 It is **receive-only**. No transmitter object exists for a KiwiSDR: ARM,
 PTT, TUNE and drive stay closed.
@@ -55,6 +54,50 @@ the SND header. The session opens on the frequency the dial shows.
 Connecting takes at most ten seconds: four for the connection and six for
 the receiver to answer. A receiver that refuses the connection is reported
 at once.
+
+## Saved receivers
+
+Under the address field, **Saved KiwiSDR receivers** keeps your own list on
+this Mac, so an address you use often does not have to be typed again.
+
+- **Add Typed Address** saves the address now in the Direct IP connection
+  field.
+- **Paste List** and **Open List…** add many at once, from the clipboard or
+  from a text or CSV file. One receiver per line: an address, then
+  optionally a name, a location and notes, separated by commas or tabs.
+
+  ```
+  # lines starting with # are ignored
+  kiwi://harbour.example:8073, Harbour Loop, North coast, quiet at night
+  192.0.2.44, Hilltop
+  http://ridge.example.net:8074/?f=7100lsb
+  ```
+
+  A bare `host` or `host:port` and a browser address are accepted as well as
+  `kiwi://`. Lines that are not an address and receivers already in the list
+  are skipped, and the line under the buttons says how many of each. The
+  list holds 500 receivers.
+- The **filter** (shown once the list has more than four entries) keeps the
+  rows whose name, location, notes or address contain every word you type.
+- **Connect** on a row does exactly what typing that address and pressing
+  Connect does. **Remove** takes the row off the list.
+- **Copy List** puts the whole list on the clipboard as tab-separated text,
+  which Paste List reads back.
+
+**Passwords are never part of the list.** A password inside a pasted address
+is dropped and counted; type it once in the address field as
+`kiwi://:password@host:port` to save it in the Keychain.
+
+**There is no browser of public receivers, on purpose.** HermitSDR reads no
+public receiver directory. When this was looked into (2026-12-05) no
+directory operator had published permission for an app to read its list:
+the KiwiSDR project's site states that its pages "may not be used elsewhere
+without permission" (<http://kiwisdr.com/>, <http://kiwisdr.com/quickstart/>)
+and documents no interface for reading the list, and Receiverbook
+(<https://www.receiverbook.de/impressum>) publishes no terms for reuse. Find a receiver in your web
+browser, on the project's own list, and copy its address here. Listing and
+filtering have been tested with invented entries; the panel itself has been
+compiled but not yet looked at on screen.
 
 ## A shared receiver
 
@@ -117,14 +160,81 @@ stream that has stopped. The messages:
   version, the two sample rates, and how much was lost: frames dropped,
   samples discarded to catch up, and gaps in the receiver's frame numbers.
 
+## Receiver Compare: a KiwiSDR beside your own radio
+
+**Radio ▸ Receiver Compare** plays your local receiver and one KiwiSDR or
+Web-888 on the same signal, so you can tell local noise from band
+conditions. It is the first part of #602.
+
+> **How far this has been tested.** The delay, the A/B switch and the
+> follow rule are covered by automated tests, and the whole path was run
+> against the loopback server inside HermitSDR's test suite. **It has not
+> been tried with a real KiwiSDR, a real radio or real speakers.** How
+> large the delay to a distant receiver is, and how steady, has not been
+> measured.
+
+1. Connect your own radio as usual.
+2. Open **Radio ▸ Receiver Compare**, type the remote receiver's address
+   (`kiwi://host:port`, with a password the same way as in Connect) and
+   press **Connect**. Nothing connects before that, and nothing reconnects
+   afterwards.
+3. Use **Listen to** to switch between **A · Local** and **B · Remote**.
+
+What the window shows and does:
+
+- **Two receivers, labelled.** Each shows its name or address, frequency
+  and mode, whether audio is arriving (Live, No audio, Paused), its signal
+  strength and its audio level. Both are measured all the time, whichever
+  one you are listening to. The two S-meters are calibrated separately:
+  compare how each moves, not the two numbers.
+- **Follow frequency / Follow mode.** With these on, the remote takes your
+  dial and mode once the dial has been still for about half a second. With
+  them off, the remote keeps its own frequency and mode, which you set in
+  the window. Following never moves the remote while a scan is running,
+  and it leaves the remote where it was when your dial is outside
+  10 kHz–30 MHz or your mode is FM or wide FM, which do not fit a 12 kHz
+  channel. The window says so when that happens.
+- **Delay.** Audio from a remote receiver arrives late. Move the slider to
+  the right to hold the local audio back until the two line up, by up to
+  3 seconds; to the left to hold the remote back instead. The window shows
+  what is applied ("Local delayed 250 ms") and **Reset** removes it. You
+  set it by ear: HermitSDR does not measure it.
+
+What changes while a comparison runs, and what does not:
+
+- Your radio is not touched: the dial, mode, filter, decoders, recordings
+  and streams go on as before, and they carry the local receiver only.
+- The **main speaker output is silent** and the local receiver is heard
+  through the comparison switch instead, so that it can be delayed. Your
+  volume and mute apply to it. A second local output, if you have set one
+  up, still plays the local receiver undelayed.
+- While you transmit, the comparison is silent and the main speakers
+  return, so sidetone and the transmit monitor are heard as usual. Hearing
+  your own signal on the remote receiver is not offered.
+- The comparison ends, the remote channel is given back and the speakers
+  return to normal when you press **Disconnect**, close the window,
+  disconnect your radio, or when the remote receiver ends the session
+  (busy, password refused, time limit, connection lost, audio stopped, or
+  the idle limit below). The reason is shown. A remote receiver that is
+  busy or unreachable never affects your own radio.
+
+The remote receiver is treated as in the rest of this page: tuning is
+paced, nothing scans it, nothing reconnects, and the session ends when
+nobody has clicked, typed or scrolled in HermitSDR for the time set in
+**Settings ▸ Hardware ▸ KiwiSDR ▸ End when idle for**. (Turning a hardware
+tuning knob alone does not count as activity for the comparison session.)
+The receiver that is already your connected radio cannot be compared with
+itself.
+
 ## What is not there
 
 - The server's own waterfall (`W/F`) as a display source.
 - A saved-receiver list (one address is remembered; passwords are kept in
   the Keychain per host and port).
 - Auto-reconnect and a public Kiwi directory.
-- A Kiwi as the SUB receiver, side by side with a local radio: tracked in
-  #602.
+- In Receiver Compare: a measured (automatic) delay, a waterfall for the
+  remote receiver, mixing both receivers at once or left / right, and
+  diversity reception. These are follow-ups on #602.
 - Compressed (ADPCM) audio, and `wss://` (TLS) connections.
 - A warning before the idle limit ends a session.
 - SpyServer: not built, carried on #573.
@@ -138,6 +248,10 @@ stream that has stopped. The messages:
   `sharedReceiverRefusal`, the one place the "no scanners, nothing
   unattended" rule lives.
 - `Tests/DSPTests/KiwiLoopbackServer.swift` and `KiwiTests.swift`.
+- Receiver Compare: `HermitSDR/App/ReceiveCompare.swift` (delay, A/B
+  switch, follow rule), `ReceiveCompareService.swift` (the second link and
+  its receive chain), `ReceiveCompareModel.swift` and
+  `Views/ReceiveCompareView.swift`; `Tests/DSPTests/ReceiveCompareTests.swift`.
 
 The socket is Network.framework, not URLSession. KiwiSDR speaks plain
 `ws://`, and App Transport Security refuses that on URLSession.
