@@ -7,6 +7,44 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1205_001] — 2026-12-05
+
+A checking-and-follow-up release. The windows added on 2026-12-04 were
+opened in a muted test build and looked at for the first time, which found
+the Stations Heard zoom buttons pushed off screen and a few smaller display
+faults, fixed here. New: a bundled airport list that validates aircraft
+routes, Tuning Device templates for Contour and Griffin knobs and standard
+HID dials, and minute combining for DCF77 and MSF in Time Signal. Nothing
+here was tried on a radio or on the knobs themselves; each entry says what
+was and was not checked.
+
+### Added
+
+- **Aircraft message routes are checked against a real airport list.** The
+  app now carries 5,770 airports from the public-domain OurAirports data set
+  (airports.csv, downloaded 2026-12-05: large and medium airports, and small
+  ones with scheduled service). A route in an ACARS or VDL2 message is shown
+  only when both codes are airports in that list, so three-letter pairs such
+  as `BOS-LIS` are shown again while `NON-REV`, `FWD-AFT`, `EDIT/SAVE` and
+  `KEEP/SEAT` still show nothing. The HFDL flight card shows an origin or
+  destination only for a code in the list, so "ARR LATE" and "DEP SLOT" give
+  nothing without relying on a word list alone. Message details, the
+  aircraft tip on Stations Heard and the HFDL flight card add the airport's
+  name, city and country. Tested with unit tests on the table and on the
+  existing message fixtures; NOT checked on screen or against live traffic,
+  and a flight to an airfield outside the list (small fields without
+  scheduled service) now shows no route.
+- **Tuning Device: Contour ShuttleXpress and ShuttlePRO v2, Griffin PowerMate (USB) and standard HID dials (#479).** Four new templates under Station ▸ Tuning Device. The jog wheel or knob tunes one step per click; the Contour shuttle ring keeps tuning while it is held, faster the further it is turned, and stops at centre, on unplugging and when the feature is switched off. Keys carry receive-side actions only (band, mode, tune step, A ⇄ B, mute, lock, notch, speech). The byte layout is not built in: it is read from each device's own HID report description when it connects (USB-IF HID 1.11 and HID Usage Tables; Microsoft's radial controller documents; the PowerMate's published report description; public write-ups of the Contour jog wheel). Tested with unit tests on that published description and on descriptions written for the tests: roll-over from 255 to 0, no movement on the first report, direction, ring rates, stop on centre and removal, short and damaged reports. NOT verified: none of the four was tried on a device; which Contour key sends which button number is not documented (read Live input and reassign); the PowerMate's turn direction is assumed. Icom RC-28 and FlexControl are not built (no public report layout; serial device).
+- Time Signal: DCF77 and MSF now combine the last fifteen minutes second by second, as WWV / WWVH, WWVB and JJY already did, so a signal that never delivers a whole clean minute can still give a time. The combining follows each station's civil time through the hour, midnight, the end of the month and the year, uses the parity bits as a check, and ignores DCF77's weather seconds. A clean minute is reported exactly as before. Formats from PTB's "DCF77 time code" page and NPL's "MSF 60 kHz Time and Date Code" sheet. Tested on generated pulses only: neither station can be heard from North America in normal conditions, and neither has been received. Not tested: the summer-time change; after a leap second a damaged signal gives no time for about ten minutes.
+
+### Fixed
+
+- **Settings file.** An older copy of `Settings.plist` (a restored backup, a file from another Mac) can no longer replace newer settings at launch, and a file that was only touched or copied is no longer taken for a hand edit. A real hand edit made while the app is closed still wins. Whichever side loses is kept as `Settings.backup-…plist` in the same folder (the newest five). Tested with temporary folders and chosen dates; not checked against a real launch of the app.
+- **NAVDAT message file.** Opening a message file no longer freezes the window while it is read, and a file over 64 MB is refused with a plain message instead of being read whole. The reader and the limit were tested; the window itself was NOT looked at.
+- **Coast Guard HF teletype.** Plain bulletins are now kept only while the dial is actually on the chosen teletype frequency (within 60 Hz, upper sideband). Tuning away by hand, for example to 518 kHz, ends the choice, so NAVTEX noise is no longer stored as a teletype bulletin. The chosen frequency's button is highlighted and a line says which one is active. The rule was tested; the window was NOT looked at and nothing was received off air.
+- **Stations Heard toolbar.** The layer switches had grown wider than the window, which hid the zoom buttons behind a sideways scroll bar. The toolbar now wraps onto as many lines as the window needs. Seen on screen in a test build.
+- **Small display fixes.** The ACARS (Aircraft) window header now carries the new name, the HFDL message list keeps its speed column on one line, and the Decode switches in the Meteor-M LRPT and UAT windows no longer break mid-word in German. Seen on screen in a test build.
+
 ## [2026.1204_003] — 2026-12-04
 
 A third release today, made of four contributions from rezolytics, each

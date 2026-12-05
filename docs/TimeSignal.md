@@ -15,8 +15,9 @@ good signal with both the WWV and WWVH ticks present) decoded nothing in
 three minutes: about one second in eight read wrongly, and a WWV minute
 was then accepted only if all 60 seconds were right. The decoder now
 combines minutes (see *Combining minutes* below); that change, and the
-same for JJY, has been tested on generated signals only and has not yet
-been tried on the air.
+same for JJY, DCF77 and MSF, has been tested on generated signals only and
+has not yet been tried on the air. DCF77 and MSF cannot be heard from
+North America in normal conditions.
 The NRC ended CHU shortwave broadcasts on June 22, 2026. The CHU decoder
 is available for recordings and has been tested with published frames and
 generated audio. [NRC statement on CHU](https://www.arrl.org/arrlletterissue?issue=2026-06-04)
@@ -71,7 +72,7 @@ hint: if the suggested frequency is empty, try the next one down.
 
 - **Date and time** — the UTC minute the last frame was sent in, with
   **CONFIRMED** or **UNCONFIRMED** beside it and the station that sent it.
-  For WWV / WWVH, WWVB and JJY, "from 6 minutes" (or "from this minute
+  For every station but CHU, "from 6 minutes" (or "from this minute
   alone") says how much signal the time was read from.
   DCF77 and MSF broadcast local time for the *following* minute; the window
   converts both to UTC and to the minute the frame was sent in. JJY sends
@@ -115,10 +116,10 @@ Rely on confirmed times only. An unconfirmed time is shown for
 information: it is not compared with the Mac's clock and nothing else in
 the app uses it.
 
-DCF77 and MSF are read one minute at a time, so for them a noisy or
-faded minute shows nothing new — the previous time stays, ageing. JJY is
-read one minute at a time when the minute is clean, and from several
-minutes when it is not (see *Combining minutes: JJY* below).
+JJY, DCF77 and MSF are read one minute at a time when the minute is
+clean, and from several minutes when it is not (see *Combining minutes:
+JJY* and *Combining minutes: DCF77 and MSF* below). CHU is read one burst
+at a time.
 
 ### Combining minutes (WWV / WWVH and WWVB)
 
@@ -242,8 +243,96 @@ after five minutes; 18 dB below gave one unconfirmed time and 21 dB none.
 That is a gain of about 3 dB, measured coarsely. The noise in that test
 is steady; fading was not modelled as audio.
 
-The format is the one in NICT's time-code diagram. DCF77 and MSF are not
-combined yet.
+The format is the one in NICT's time-code diagram.
+
+### Combining minutes: DCF77 and MSF
+
+DCF77 and MSF carry parity over the whole time and date, so a clean
+minute has always decoded on its own. A minute with one unreadable second
+did not. Their minutes are now combined the same way as JJY's, with these
+differences:
+
+- Both give the minute that *follows*, in civil time (CET / CEST; UK
+  time), with the date as day, month and two-digit year. The combining
+  advances that time one minute per minute through the hour, midnight,
+  the end of the month and the year, and 29 February. The date is decided
+  as a whole: every day from 2000 to 2099, with the weekday and the date
+  parity it would be sent with, is scored against the minutes held, and
+  the day before it against the minutes held from before midnight. The
+  summer-time bit is decided by vote and gives the offset from UTC.
+- The parity bits take part as readings of the fields they cover (DCF77
+  P1, P2, P3: even parity over the minute, the hour and the date; MSF
+  54B to 57B: odd parity over the year, month and day, weekday, hour and
+  minute), and the combined minute must then pass every check a single
+  minute passes.
+- DCF77 has no position markers. The start of the minute is found from
+  the one second without a carrier reduction (second 59), mark 0 (always
+  0) and mark 20 (always 1). Marks 1 to 14 carry third-party weather and
+  warning data, which is not decoded, and mark 15 is the call bit; they
+  change from minute to minute and take no part. They are the faint
+  squares in the thin strip.
+- MSF sends two bits a second. Both are held; the strip shows bit A. NPL
+  says bits 01A to 16A, 17B to 52B and 59B are "currently set to '0', but
+  may be used in the future", so they take no part (the faint squares at
+  seconds 1 to 16).
+- The newest minute must not show a mark in DCF77's minute gap, or a bit
+  where MSF's minute marker belongs.
+
+A clean minute is reported exactly as before: from that minute alone, at
+once, confirmed when the minute before agreed. A combined time needs at
+least two minutes that agree on every second of the time, and in
+practice three or more; it is confirmed under the same rule as for WWV.
+
+Measured on generated seconds (`TimeSignalCalendarCombiningTests`).
+Neither station has been received, and neither can be heard from North
+America in normal conditions:
+
+| Station | Seconds damaged | Minutes that decode alone (as before) | Minutes that give a confirmed time with combining, once running | First confirmed |
+| --- | --- | --- | --- | --- |
+| DCF77 | 10 % | 6 % | 91 % | 7 minutes |
+| DCF77 | 15 % | 0.4 % | 78 % | 10 minutes |
+| DCF77 | 20 % | none | 55 % | 10 minutes (one run of 12 never) |
+| MSF | 10 % | 13 % | 97 % | 6 minutes |
+| MSF | 15 % | 0.8 % | 92 % | 10 minutes |
+| MSF | 20 % | none | 85 % | 9 minutes |
+
+These are 12 half-hour runs at each level at random dates. The damage is
+unreadable seconds, bits turned over and bursts, as in the WWV table;
+it is a guess, not a model of either station's path. No combined time and
+no confirmed time was wrong in those runs, nor across midnight, the end
+of a month and of a year, 28 and 29 February, and the top of an hour.
+Minutes that repeat, run backwards, skip a minute or come from unrelated
+dates gave no time. One minute of twelve replaced by a frame for another
+date did not turn the vote. Twelve hours of randomly classified seconds
+gave no time. After sixteen minutes with nothing readable, nothing held
+from before takes part.
+
+One wrong time was shown in those 2,160 minutes: an MSF minute at 15 %
+damage with three bits turned over (two in the year, and the summer-time
+bit) passed every parity and weekday check on its own and was shown,
+unconfirmed, as a date six years off. That is the single-minute rule
+that was already there, not the combining; see *Limits*.
+
+As audio in steady noise (one ten-minute run at each level): with the
+carrier 3 dB below the noise in the 6 kHz audio band every minute decoded
+on its own for both stations; at 12 dB below, DCF77 gave no minute on its
+own and seven of ten combined, five of them confirmed, and MSF one
+unconfirmed minute on its own and seven combined, four confirmed; at
+15 dB and 18 dB below neither gave anything. No time was wrong. Fading
+was not modelled as audio.
+
+What is not handled, and gives no time rather than a wrong one:
+
+- **Leap second.** DCF77 inserts it as a sixtieth mark, MSF by shifting
+  the code one second. Every later minute then starts one second after
+  the place the held seconds say. On a clean signal the next whole minute
+  starts the evidence over. On a damaged one, the test gave no time for
+  ten minutes and no wrong one.
+- **The summer-time change.** The hour jumps, so the minutes held from
+  before the change disagree with those after it. Until the old ones are
+  outvoted or dropped (up to fifteen minutes) only clean minutes give a
+  time. This was not tested.
+- The call bit, the weather data and MSF's unused bits are not shown.
 
 ## The Mac clock comparison
 
@@ -326,8 +415,10 @@ like live audio, again without the clock comparison.
   the audio with the 100 Hz code. Seconds under heavy speech may be
   unreadable; combining minutes is meant to cover that, but if the same
   seconds are lost in every minute they cannot be recovered.
-- Combining applies to WWV / WWVH, WWVB and JJY. DCF77 and MSF still need
-  a whole clean minute.
+- Combining applies to every station but CHU.
+- A DCF77 or MSF minute with several bits turned over can still pass all
+  of its parity and weekday checks and show a wrong unconfirmed time, as
+  it always could. The minutes held are not yet used to veto it.
 - How far WWV's 100 Hz sub-carrier drops between pulses is not stated in
   the NIST text that was read; the decoder accepts anything from absent to
   about 70 % of the pulse level.
@@ -348,8 +439,9 @@ The frame decoders follow these references:
   Frequency Services* (Table 3.13 and Figure 3.10 for WWV / WWVH; chapter 2
   for WWVB), and the NIST "WWV and WWVH Digital Time Code and Broadcast
   Format" and "WWVB Time Code Format" pages.
-- **DCF77** — PTB, "DCF77 time code" and "DCF77 amplitude modulation".
-- **MSF** — NPL Time & Frequency Services, "MSF 60 kHz Time and Date Code"
+- **DCF77** — PTB, ["DCF77 time code"](https://www.ptb.de/cms/en/ptb/fachabteilungen/abt4/fb-44/ag-442/dissemination-of-legal-time/dcf77/dcf77-time-code.html)
+  (text and coding diagram) and ["DCF77 amplitude modulation"](https://www.ptb.de/cms/en/ptb/fachabteilungen/abt4/fb-44/ag-442/dissemination-of-legal-time/dcf77/dcf77-amplitude-modulation.html).
+- **MSF** — NPL Time & Frequency Services, ["MSF 60 kHz Time and Date Code"](https://npl.co.uk/products-services/time-frequency/msf-radio-time-signal/msf_time_date_code)
   (March 2019).
 - **JJY** — NICT Japan Standard Time Group, "Time code" diagrams and the
   standard-frequency transmission specification.

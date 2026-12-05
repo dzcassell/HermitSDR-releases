@@ -246,6 +246,37 @@ to a bounded queue (half a second) and returns. If the worker falls that far
 behind, the backlog is dropped and counted, every channel receiver starts
 again, and the status line shows the drops.
 
+## Airports and routes
+
+A route (`KBOS → LPPT`) or a single origin or destination is shown only when
+two things hold: the message format marks the codes as airports (a report
+name, a keyed field, a fixed column), and each code is in the airport table
+that ships inside the app. A four-letter code must be an ICAO location
+indicator in the table; the three-letter pairs of label `RA` (`BOS-LIS`)
+are shown when both are IATA codes in the table. Words such as `NON-REV`,
+`EDIT/SAVE` or `KEEP/SEAT` are not airports and show nothing. The HFDL
+flight card uses the same table for the code after `DEP` / `ORIGIN` /
+`DEST` / `ARRIVAL`. Where a code is shown, the message detail, the aircraft
+tip on Stations Heard and the HFDL flight card add the airport's name, city
+and country.
+
+- **Source**: [OurAirports](https://ourairports.com/data/), `airports.csv`
+  (<https://davidmegginson.github.io/ourairports-data/airports.csv>). Its
+  terms of use: "All data is released to the Public Domain, and comes with
+  no guarantee of accuracy or fitness for use."
+- **Data date**: downloaded 2026-12-05 (the source file is rebuilt nightly).
+- **What is kept**: 5,770 airports — every large and medium airport, and
+  small airports with scheduled service and an IATA code; for each the
+  ICAO and IATA codes, name, city, country code, latitude and longitude
+  (`HermitSDR/Resources/airports.tsv`, 372 KB). Heliports, seaplane bases,
+  closed fields and small airfields without scheduled service are left out,
+  so a flight to or from one of those shows no route.
+- **Rebuild**: `python3 -I tools/build_airport_table.py <airports.csv> HermitSDR/Resources/airports.tsv --date YYYY-MM-DD`.
+- A short word that is also a real code (`UNIT`, `WILL`, `AND`, `MAX`) is
+  still held back by a word list. The table is not refreshed over the
+  network; a new airport appears with the next app release that rebuilds it.
+- The coordinates are not used yet.
+
 ## Limits
 
 - This decoder is conventional ("plain old") ACARS. ACARS over VDL Mode 2
