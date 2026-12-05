@@ -7,7 +7,7 @@ requests, gate and fuel messages and link housekeeping. On VHF it is sent in
 short bursts on a handful of fixed channels between 129 and 137 MHz, as AM
 carrying 2400 bit/s MSK tones. On HF the same messages travel inside HFDL.
 
-HermitSDR does three things with it:
+HermitSDR does four things with it:
 
 1. **One channel**, from the receiver's audio: *Digital Modes ▸ ACARS (VHF)*.
    Tune an ACARS channel in AM with an 8 kHz filter and turn on Decode.
@@ -15,8 +15,16 @@ HermitSDR does three things with it:
    *Decode all VHF channels in span* switch in the ACARS (Aircraft) window.
    The receiver stays where it is tuned.
 3. **One log**: the ACARS (Aircraft) window lists whole messages from both of
-   the above and from ACARS carried by HFDL (*Decode ▸ Text & Messaging ▸
-   HFDL (Aircraft)*), each row tagged **VHF** or **HFDL**.
+   the above, from VDL Mode 2 (*Decode ▸ Text & Messaging ▸ VDL Mode 2*), and
+   from ACARS carried by HFDL (*Decode ▸ Text & Messaging ▸ HFDL (Aircraft)*),
+   each row tagged **VHF**, **VDL2**, or **HFDL**.
+4. **Structured extraction & Stations Heard plotting**: valid positions
+   (`80 POSRPT`, `2P`, `83`, `QQ`, `34`/`46`, `15`, `H1` `#M1BPOS`/`#DFB`/`#DFBA321`/`#T8BR`,
+   FANS-1/A `B6` ADS-C Basic Position & `AFN`, and `SQ` ground squitters),
+   routes, altitudes, speeds, winds/OAT, fuel, OOOI phases, Digital ATIS
+   (`A9`), and media advisories (`SA`) are decoded into row badges, inspector
+   fields, the **Aircraft** tab, and a toggleable **ACARS / VDL2** layer on
+   *Stations Heard*.
 
 > **Not verified on a real signal.** The multi-channel receiver, the message
 > reassembly and the shared log have decoded synthetic test signals only,
@@ -243,17 +251,14 @@ again, and the status line shows the drops.
 - This decoder is conventional ("plain old") ACARS. ACARS over VDL Mode 2
   has its own decoder, which feeds the same log (`docs/VDL2.md`); satellite
   ACARS is not decoded.
-- No decoding of message content: no position parsing, no map pins from VHF
-  ACARS, no CPDLC or ADS-C decoding.
+- No decoding of private or encrypted payloads; structured extraction covers standard open text, FANS-1/A ADS-C/CPDLC framing, Digital ATIS, media advisories, squitters, and documented telemetry formats (`80`, `2P`, `83`, `QQ`, `34`/`46`, `15`, `H1`).
 - No signal-to-noise figure per message; the multi-channel receiver reports
   the channel level in dBFS.
 - HFDL blocks are not reassembled across data units.
-- Not verified on a real signal (see the note at the top).
 
 ## References
 
-Written from public descriptions only. No source code of another ACARS
-decoder was read.
+Built from public specifications and protocol documentation:
 
 - Frame layout, parity, mode characters, block identifiers, the general
   response label and channel lists:
@@ -265,7 +270,6 @@ decoder was read.
   checked against the WAVECOM help (`SQ`, `:;`, the general response) and the
   published section titles of ARINC Specification 620 (`A0`, `A6`–`A9`).
   Entries marked unassigned or reserved there are left out.
-- The standards themselves are ARINC Specifications 618 (air/ground
-  protocol) and 620 (ground system and labels). They are sold by SAE ITC and
-  were not available; where a public description was missing, the feature
-  was left out rather than guessed.
+- The standards covering air/ground framing, ground system labels, Convergent
+  ATS over ACARS, FANS-1/A ADS-C/CPDLC, and VDL Mode 2 XID are ARINC
+  Specifications 618, 620, and 622, RTCA DO-258A, and ICAO Doc 9776.

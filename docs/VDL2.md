@@ -10,10 +10,8 @@ bit scrambler. The frames inside are AVLC (ICAO Doc 9776), an HDLC variant.
 
 ## Using it
 
-Tune a VDL Mode 2 channel (136.975 MHz is the common signalling channel;
-136.650–136.975 MHz carry traffic in busy areas) and open
-Decode › Text & Messaging › VDL Mode 2. The decoder listens on the dial
-frequency, so the radio's span only has to include it.
+Tune the VDL Mode 2 band (for example centered near `136.800` or `136.975 MHz`, or any wideband span covering `136.650–136.975 MHz` — `136.975 MHz` is the common signalling channel) and open
+Decode › Text & Messaging › VDL Mode 2. The skimmer automatically monitors `136.650`, `136.800`, `136.850`, and `136.975 MHz` simultaneously whenever they fall inside the sampled span (plus the dial centre frequency when tuning inside `136–137 MHz`), using a two-stage complex decimating channelizer so wideband SDR rates run efficiently.
 
 Each row is one frame that passed its frame check:
 
@@ -94,7 +92,12 @@ From the recording, a ground station's GSIF reads: airport KBOS, 42.4°N
 71.0°W, N1 2008 bits each way, N2 5, ACARS over AVLC, no ATN router. A
 handoff response from an aircraft bound for Seattle reads: destination
 KSEA, 43.2°N 71.9°W, FL230, sequence 7, link established, ACARS over AVLC.
-The position has a tenth of a degree per step and the altitude 1,000 ft.
+The position has a tenth of a degree per step and the altitude 1,000 ft
+(`FL10`–`FL600`; high-bit sentinel octets above `60` are reported as altitude
+unavailable). Validated `0x84` aircraft locations, `0x83` destinations, and
+`GSIF` / `0xC8` ground stations also feed the **ACARS / VDL2** layer on
+*Stations Heard*, coalesced by 24-bit ICAO address with decoded ACARS
+registrations.
 
 ### ISO 8208 and ATN
 

@@ -7,6 +7,24 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1204_003] — 2026-12-04
+
+A third release today, made of four contributions from rezolytics, each
+re-reviewed and corrected before merging: structured ACARS and VDL Mode 2
+decoding with aircraft on the Stations Heard map, a longer HFDL history
+with aircraft tracks, Meteor-M LRPT weather-satellite pictures, and US
+Coast Guard HF teletype tuning with a NAVDAT head-frame detector.
+Everything here passed the automated tests and the app builds. None of it
+was tried on a radio or looked at on screen for this release: each entry
+says what was and was not checked.
+
+### Added
+
+- **Structured ACARS and VDL Mode 2 decoding.** ACARS (Aircraft) and VDL Mode 2 now extract validated positions, altitudes, speeds, wind, outside air temperature, origin-to-destination routes, ETAs, fuel on board, OOOI phases, FANS-1/A ADS-C positions, Digital ATIS, media advisories, and VHF ground-station squitters into message badges, inspector fields, aircraft columns, and an ACARS / VDL2 aircraft-and-track layer with size sliders on Stations Heard; VDL Mode 2 also monitors 136.650, 136.800, 136.850, and 136.975 MHz at once when covered by the sampled span and flags unavailable XID altitude octets. A route is shown only when both airport codes pass validation and the message format marks them, so some real routes are not shown. Every parser was fed truncated copies of its test messages without a crash. The multi-channel receiver has not been verified on a real signal (#476, #563).
+- **HFDL history and aircraft tracks.** The HFDL window keeps 10,000 messages and 10,000 bursts, and 500 aircraft with a position. Stations Heard can draw each aircraft's reported positions as a track, off until switched on, name the flight once, and turn the icon along the last leg of that track. Icons and Tracks sliders scale the aircraft icons and the track and path lines, and the choice is saved. Clicking an aircraft opens a card of what its messages say and can save that flight's messages or positions as a CSV. A Debug build can fill the window with made-up flights. The longer description is in [docs/HFDL.md](docs/HFDL.md). The contributor looked at the tracks on a live build on 2026-12-02; a full log from a radio has not been run, and this release was not looked at on screen.
+- **Meteor-M LRPT weather-satellite pictures (#567).** A receive-only window, `Images & Fax ▸ Meteor-M LRPT (137 MHz)`, decodes the digital picture broadcast by the Meteor-M N2-3 and N2-4 satellites on 137.9 MHz (137.1 MHz backup) from the sampled span, in the 72k OQPSK or QPSK mode. It shows each imager channel or a colour composite as the pass comes in, can save the picture to Received Images, and also works in Decode a Recording. An optional, experimental monitor for the unencrypted ORBCOMM sync beacons at 137.2–137.8 MHz is off by default; its frame layout has not been confirmed off the air. Tested on generated signals and one recorded pass decoded offline; the live decoder has not yet produced a picture on a radio. See [docs/LRPT.md](docs/LRPT.md).
+- **Coast Guard HF teletype and NAVDAT.** The NAVTEX window lists the US Coast Guard HF teletype broadcasts from the National Weather Service table — Boston NMF, Point Reyes NMC, Honolulu NMO and Guam NRV — and a click tunes the assigned frequency with the same SITOR-B decoder. A bulletin that is not wrapped in ZCZC … NNNN is kept when one of those frequencies is selected. NAVDAT is its own window: the published 500 kHz and HF channels, and a reader for a general-broadcast message file (text, and pictures or charts stored uncompressed in a zip). Listen searches the 12 kHz signal around the dial for a mode A, B or C head frame and reports the mode, bandwidth, sync and frequency offset. The synchronization sequence and the pilot maps were read from the printed figures in ITU-R M.2058-2. The LDPC code is not applied, so a lock is not message text, and an addressed message is not shown. The round trip was measured on a generated frame. Nothing has been heard off the air.
+
 ## [2026.1204_002] — 2026-12-04
 
 A second release today. An AO-73 (FUNcube-1) telemetry window with a
