@@ -1,9 +1,10 @@
 # Radiofax Schedules
 
-HermitSDR bundles a worldwide marine radiofax schedule and uses it in two
+HermitSDR bundles a worldwide marine radiofax schedule and uses it in three
 places: the **Radiofax Schedules** window (Decode menu) with its timed
-capture, and the crab's named-station fax tune ("tune the Northwood fax").
-Both read the same table and the same UTC clock. The WEFAX decoder itself is
+capture, the directory and dial check inside the **Weather Fax** window, and
+the crab's named-station fax tune ("tune the Northwood fax"). All read the
+same table and the same UTC clock. The WEFAX decoder itself is
 described in `README.md` (capability table) and the Weather Fax window; this
 document covers the schedule, the dial convention and the timed capture.
 Satellite APT (137 MHz) is out of scope.
@@ -121,6 +122,124 @@ skip zone — measured from FN42 on 2026-09-15: NMF 9110 kHz was noise, 6340.5
 kHz painted the chart at S9+27); otherwise night (before 1200 UTC) prefers
 the second-lowest and day the second-highest of three or more, the extreme
 otherwise. Click another outlet figure when propagation disagrees.
+
+## In the Weather Fax window
+
+The Weather Fax window carries a short form of the same schedule above the
+chart, so a station can be found and tuned without leaving the decoder. It
+adds no frequency data of its own: every figure comes from the table above
+through the same tune path as the schedule window.
+
+- **Stations** shows or hides a list of the charts on the air now (`ON AIR`)
+  followed by the ones starting next, with the UTC start, the time until it
+  starts, the station, the chart title and the USB dial of the recommended
+  outlet. With a station grid set, the nearer transmitter lists first among
+  charts that are on the air together or start in the same minute. **Tune**
+  on a row sets USB and the dial for that outlet and selects the decoder
+  profile matching the chart's RPM/IOC when a preset exists (the profile is
+  left alone otherwise). The shown / hidden choice is remembered
+  (`wefax.directoryShown`). The list holds up to seven rows before it
+  scrolls, three while a chart is on screen.
+- **Frequencies** is a menu of all stations with every outlet: the listed
+  frequency, its USB dial, and the outlet's on-air window where the document
+  gives one. A dot marks a station with a chart on the air now. Choosing an
+  outlet tunes it and selects the station's usual profile.
+- **Radiofax Schedules…** opens the full window described above. The button
+  is hidden when that tool is hidden in Features.
+- **DIAL** line: the dial in MHz, `USB` or `NOT USB`, and a comparison with
+  the schedule. The dial is compared with the outlet last tuned from this
+  window while it is within 3 kHz of that outlet's USB dial, otherwise with
+  the nearest listed outlet within 3 kHz. Within 20 Hz reads *on frequency*;
+  otherwise the line gives the signed difference (a dial left on the listed
+  frequency reads `off by +1.90 kHz`) and **Fix dial** retunes. **Set USB**
+  appears when the mode is not USB and no listed outlet is near. This is
+  arithmetic on the dial against the published table, not a measurement of
+  the signal.
+- **State line**: the decoder's state in plain words (off, listening for a
+  start tone, lining up the chart edge, receiving, chart saved), taken from
+  the status line the decoder already publishes. While phasing or receiving,
+  **IN BAND** shows the decoder's own figure for how much of the time the
+  tone stayed between 1350 and 2450 Hz; a low figure during a chart points
+  to the wrong sideband, a dial that is off, or a weak signal.
+
+- **TONES** line (directly under DIAL): a measured tuning check. A strip of
+  the audio band from 400 to 3400 Hz carries two grey marks where black
+  (1500 Hz) and white (2300 Hz) belong and two coloured marks where the two
+  fax tones were measured. Beside it: `on tune`, `tuned 35 Hz high` or
+  `tuned 35 Hz low` (the dial, in USB), or `no tone reading`. When the dial
+  is off, **Retune −35 Hz** (or `+`) moves the dial once by the measured
+  amount, in whole hertz.
+
+### The tuning measurement
+
+Radiofax is frequency-shift facsimile: black is 1500 Hz and white 2300 Hz in
+the USB audio, 400 Hz either side of 1900 Hz. A chart of lines on a white
+background therefore dwells on two frequencies exactly 800 Hz apart. The
+app averages the audio spectrum over about two seconds (1024-point frames
+at 12 kHz, 11.7 Hz per bin), finds the peaks, and gives a reading only when
+the two strongest are 800 ± 30 Hz apart, the weaker has at least 1 % of the
+stronger's power, and no third peak reaches half the weaker one. The
+reading is how far that pair sits from 1500 / 2300 Hz, weighted toward the
+stronger tone. It does not depend on which of the two is black, and it
+does not use the decoder's own discriminator, so it also reads a signal
+that is too far off for the decoder to see a start tone (up to 1000 Hz
+either way, as far as the receive filter passes the tones).
+
+It gives **no reading** on:
+
+- noise, silence, voice and other signals without two dominant tones;
+- a single tone: a carrier, or a stretch of chart that is all white or all
+  black. If there was a two-tone reading just before, and the one remaining
+  tone is within 20 Hz of where it was measured, the last reading is kept
+  (shown dimmed) for up to five minutes; otherwise it is dropped after
+  about 1.4 s. A single tone is never used to make a new reading;
+- the start and stop tones (black / white alternation at 300, 675 or
+  450 Hz spreads the energy into a comb at that spacing, not two tones);
+- a grey-scale picture with no solid black and white;
+- the first second or so: a first reading needs three agreeing looks, and
+  on generated charts took up to 9 s when the black share was small;
+- about two seconds after any dial or mode change, and whenever the mode is
+  not USB.
+
+It **can be fooled** by any signal with two dominant tones 800 Hz apart;
+nothing in the audio tells that from a fax.
+
+`on tune` means within 25 Hz. The decoder maps 1500–2300 Hz onto grey
+0–255, so an error of *f* Hz moves every grey level by *f*/800 of the range
+and clips the end it moves toward: 25 Hz is 8 of 255 levels (3 %), which
+does not show on a line chart, while 100 Hz is 32 levels and visibly greys
+the white or lifts the black. Having read `on tune`, the label stays until
+the error passes 30 Hz.
+
+**Retune** is one correction per press. The dial move clears the reading,
+so a second press does nothing until a new measurement arrives; nothing
+follows the signal automatically and there is no hold-tune mode. It goes
+through the same path as a click on a dial digit, so a locked dial refuses
+it (the button is disabled and says why).
+
+Measured on generated signals (`Tests/DSPTests/WEFAXTuneEstimatorTests.swift`):
+offsets of ±20, ±100, ±400 and ±900 Hz at 30 dB and 6 dB signal-to-noise in
+3 kHz all read within 4 Hz with the right sign; phasing lines read in
+either polarity; noise, silence, single tones, voice-like audio, the three
+alternation tones, a grey ramp and 850 Hz shift keying give nothing; a
+two-minute chart that is pure white for 22 s of every 30 keeps one steady
+reading; and the decoder's images and status lines are byte-for-byte the
+same with the estimator on and off. **Not tested on a real transmission**:
+the repository has no off-air radiofax recording, so how often a real chart
+shows a clear black peak (isobars are thin lines) is unknown, as is the
+behaviour under selective fading and multipath. Below about 6 dB the
+reading comes and goes.
+
+The estimator is `HermitSDR/DSP/WEFAXTuneEstimator.swift`; the decoder
+feeds it the same audio and publishes changes at most 2.9 times a second.
+
+Pure logic is in `HermitSDR/Integration/Radiofax/RFAXDirectory.swift`, pinned
+by `Tests/DSPTests/RFAXDirectoryTests.swift` on the bundled file (station
+list and dial rule, now / next split, countdown wording, dial comparison
+including the two stations that share 17146.4 kHz, profile selection, and
+the decoder-state wording against the decoder's own status lines). The view
+is `HermitSDR/Views/WEFAXDirectoryPanel.swift`; its layout has not been
+pinned by a test.
 
 ## Timed capture
 

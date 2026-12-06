@@ -12,8 +12,11 @@ that ambiguous route is refused. Quit it and reopen it normally from Dock or
 Finder, refresh and select it again. If macOS cannot establish isolation, use
 System Audio for local preview only when you explicitly intend the broader scope.
 
-1. In **TX Controls**, choose **App Audio — other apps** as Source and pick
-   the running app.
+1. In **TX Controls**, choose **App Audio — other apps** as Source, then
+   click the **SOURCE** tile at the left of the route diagram and pick the
+   running app from its menu. **Refresh running apps** in the same menu reads
+   the list again. In System Audio mode the tile shows the system source and
+   offers no app list.
 2. Click **Send app to TX**. This starts capture and routes the selected app
    into the TX program. It does not arm or key the radio. If macOS asks,
    allow Screen & System Audio Recording and retry if needed.
@@ -34,10 +37,14 @@ ARM/PTT, policy, protection and hardware checks.
 
 ## Mix with the microphone and Deck
 
-Open **Input Mixer**, choose **Use Input Mixer** if needed, then use
-**Add app** once for each running app you want in the mix. Each app starts
-capture and gets its own input meter, fader and mute. You can mix up to eight
-app channels alongside the microphone, Media Deck and remote guests.
+Open **Input Mixer** and choose **Use Input Mixer** if needed. The strips
+**APP 1** and **APP 2** sit in the same row as the microphone, Media Deck and
+remote guests. Pick a running app from the dropdown at the top of a strip: it
+starts capture and gets its own input meter, fader and mute. Picking another
+app replaces it, **None** empties the strip, and the other strip keeps its
+place. An app already in the other APP strip is not listed. **Add another
+app** adds further channels, up to eight in all; they appear as extra strips
+at the end of the row.
 
 **Stop** pauses one app and keeps its fader setting. **Remove** frees its
 slot. **Stop all apps** ends all app captures in the mixer. Disarming or

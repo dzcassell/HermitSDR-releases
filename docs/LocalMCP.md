@@ -35,6 +35,32 @@ and reducers, EQ and CW DSP settings. It excludes the tuned frequency, station
 identity, hardware identity and audio or IQ. Share it to ask a client to
 explain an RX signal chain or propose a reversible listening comparison.
 
+When the Signal History window has been opened this session and its history
+holds readings from the last hour, the receive snapshot also carries
+`signalHistory`, the chart's level series for the hour that ends at the
+moment you share (`schemaVersion` is then 2; without it, 1):
+
+| Field | Meaning |
+| --- | --- |
+| `unit` | Always `dBm`: every level below is the S-meter's calibrated reading in dBm. |
+| `bucketSeconds` | Always 30: each point covers 30 seconds. |
+| `startedAt`, `endedAt` | The hour covered, UTC (ISO 8601, whole seconds). |
+| `points` | Oldest first, at most 120. A 30-second step with no readings has no point, so a gap is a time the history was not recording. |
+| `points[].time` | Start of the step, UTC. |
+| `points[].minDbm`, `meanDbm`, `maxDbm` | Lowest, mean (of the dB values) and highest reading in the step, to 0.1 dB. Absent when every reading in the step was left out. |
+| `points[].floorDbm` | Mean in-filter noise floor estimate, dBm. Absent when unknown. |
+| `points[].subMeanDbm` | Mean level of the SUB receiver, dBm. Absent while SUB was off. |
+| `points[].samples` | Number of 20-per-second readings behind the figures. |
+| `points[].excludedSamples` | Readings left out because the transmitter was keyed or the receiver was overloaded. Which of the two is not said. |
+
+It is levels and times only. The frequency, band, mode, filter, antenna and
+gain that Signal History records beside each reading, its automatic markers
+and the notes you stamp are not shared, and nothing older than one hour is.
+It is a copy taken when you press **Share RX Snapshot**; share again for a
+newer hour. Untick **Include Signal History levels in the RX snapshot** to
+share settings only. Independent receiver windows are not part of it (they
+are not in the Signal History chart either).
+
 A shared take is an explicit copy of up to eight seconds of voice in the local
 account's application support directory. The tool accepts two to four draft
 trials and returns metrics. It offers no file paths or audio playback to the

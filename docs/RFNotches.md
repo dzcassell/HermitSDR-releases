@@ -39,8 +39,19 @@ Receive only. Nothing here touches the transmitter.
   marker (within 8 points of it), the frequency ruler or the level scale
   comes first, as before, and ⌘-drag still tunes. The rules are unit-tested;
   the drag has not been tried with a pointer.
-- **Width by dragging:** when the bar is wide enough on screen (zoom in),
-  drag one of the dark grips at the handle's edges.
+- **Width by dragging:** when the bar is at least 24 points wide on screen
+  (zoom in), a drag that starts within 5 points of either edge of the bar,
+  on the inside, changes the width instead of moving the notch. The centre
+  stays where it is and both edges move, so the width changes by twice the
+  pointer's travel, between 10 Hz and 6 kHz. Everywhere else on the bar is
+  the body, and a drag from there never changes the width. A narrower bar
+  is all body. The dark grips at the handle's edges do the same as before.
+  The edges are the lower- and higher-frequency edges in every mode.
+- **Pointer shape:** over the body of a bar the pointer is an open hand
+  (closed while the notch is being moved); over an edge that resizes it is
+  the left-right arrows. It stays an arrow where a press would do something
+  else: on the dial marker, the frequency ruler, the level scale, in the 3D
+  waterfall, or with ⌘ or ⌥ held. Not yet seen on screen.
 
 Bars are dimmed while a notch is outside the passband, or while the global
 switch is off.

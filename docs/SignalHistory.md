@@ -190,5 +190,14 @@ about 14 microseconds in a Debug build.
 
 ## Not in this version
 
-- Independent receiver windows as extra traces (main and SUB only).
-- The chart in the local MCP snapshot.
+- Independent receiver windows as extra traces (main and SUB only). The
+  history keeps one level for the main receiver and one for SUB; receiver
+  windows report an uncalibrated level in dBFS, not dBm.
+
+## Local MCP
+
+**Settings → AI & APIs → Local MCP → Share RX Snapshot** includes the last
+hour of this chart's levels (30-second steps, dBm, UTC times) when the
+history holds any, unless **Include Signal History levels in the RX
+snapshot** is unticked. Levels and times only: no frequency, markers or
+notes. Fields are listed in [LocalMCP.md](LocalMCP.md).
