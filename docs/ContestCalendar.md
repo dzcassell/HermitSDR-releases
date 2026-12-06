@@ -65,20 +65,66 @@ iCalendar:
   `X-HERMITSDR-MODES`, `-BANDS`, `-EXCHANGE`, `-SPONSOR` properties. The
   rules link is the event's `URL`, or the first link in the description.
 - Recurring events (`RRULE`): daily, weekly, monthly and yearly rules with
-  `INTERVAL`, `COUNT` or `UNTIL`, `BYDAY` (including "second Saturday" and
-  "last Sunday" forms), `BYMONTHDAY`, `BYMONTH` and `WKST`, with `EXDATE`
-  exclusions. `BYSETPOS` is read on a weekly, monthly or yearly rule that
-  names its days ("the last weekday of the month"). Each occurrence from two days back to 400 days ahead is listed
-  as its own entry (at most 120 per event), so each can have its own
-  reminder; daily repeats join into one contest with several periods. An
-  event with a `TZID` keeps its local clock time across a daylight-saving
-  change. A monthly rule on the 31st has no occurrence in shorter months.
-- A rule with any other part (`BYWEEKNO`, `BYYEARDAY`, `BYHOUR`,
-  hourly or faster repeats, both `COUNT` and `UNTIL`) is skipped and counted,
-  never approximated. So are cancelled events and events without an end.
-  An occurrence replaced by another event (`RECURRENCE-ID`, one week moved
-  or cancelled) is taken out of the series and the replacement is listed in
-  its place; a "this and all later" replacement (`RANGE`) skips the series.
+  `INTERVAL`, `COUNT` or `UNTIL`, and `WKST`, with `EXDATE` exclusions and
+  `RDATE` additions. The rule may name its days by:
+  - `BYDAY`, including "second Saturday" and "last Sunday" forms in a month
+    and, on a yearly rule with no month, "the 20th Monday of the year";
+  - `BYMONTHDAY`, counted from the start or (negative) from the end of the
+    month, on daily, monthly and yearly rules;
+  - `BYDAY` and `BYMONTHDAY` together, which is how "the Saturday of the last
+    weekend that lies wholly in the month" or "Friday the 13th" is written;
+  - `BYMONTH`;
+  - `BYWEEKNO` and `BYYEARDAY` on yearly rules. Week 1 is the first week with
+    four or more days in the year, and weeks begin on `WKST` (Monday unless
+    the rule says otherwise);
+  - `BYSETPOS` on a weekly, monthly or yearly rule beside one of the parts
+    above ("the last weekday of the month").
+
+  Each occurrence from two days back to 400 days ahead is listed as its own
+  entry (at most 120 per event), so each can have its own reminder; daily
+  repeats join into one contest with several periods. An event with a `TZID`
+  keeps its local clock time across a daylight-saving change. A monthly rule
+  on the 31st has no occurrence in shorter months, and a yearly rule on
+  29 February only in leap years. A `COUNT` is counted from the first
+  occurrence, including occurrences an `EXDATE` then takes out.
+- A changed occurrence (`RECURRENCE-ID`): one week moved or cancelled is
+  taken out of the series and the replacement is listed in its place. A
+  "this and all later" replacement (`RANGE=THISANDFUTURE`) is applied from
+  the occurrence it names onward: the later occurrences take its name and
+  details, move by the same amount of time and take its length. If it is
+  cancelled, the series ends there.
+
+### What is skipped
+
+Skipped entries are counted, and the window shows the count. Nothing is
+approximated: a guess about a sponsor's schedule would be shown as fact.
+
+- Cancelled events (`STATUS:CANCELLED`).
+- Events without a name, a start or an end, with a time zone name this Mac
+  does not know, or longer than 31 days.
+- Recurrence rules the reader does not expand:
+  - hourly or faster repeats, and `BYHOUR`, `BYMINUTE`, `BYSECOND`;
+  - both `COUNT` and `UNTIL`, a `COUNT` of zero, an `INTERVAL` over 1,000;
+  - combinations the iCalendar standard (RFC 5545) forbids: `BYWEEKNO` on
+    anything but a yearly rule, `BYYEARDAY` on a daily, weekly or monthly
+    rule, `BYMONTHDAY` on a weekly rule, a numbered weekday ("2SA") on a
+    daily or weekly rule or beside `BYWEEKNO`;
+  - combinations the standard leaves open: `BYMONTHDAY` on a yearly rule with
+    no `BYMONTH`, and a numbered weekday beside `BYYEARDAY`;
+  - `BYSETPOS` on a daily rule or with nothing to pick from;
+  - any part the reader does not know, or a value out of range.
+- A series with a "this and all later" replacement that cannot be applied:
+  one marked `RANGE=THISANDPRIOR`, one that itself repeats, or one whose
+  `RECURRENCE-ID` cannot be read. The replacement is still listed as the
+  single event it is.
+- Recurring events past the file's work limit. A file may spend a fixed
+  amount of work on recurrence rules (200,000 steps; a rule that began years
+  ago with a `COUNT` has to be counted through from its start). Once that is
+  used up, the remaining recurring events are skipped.
+
+Not handled, and not counted: a rule's first occurrence is always the
+event's own start time, even if the rule would not land on it; the file's own
+`VTIMEZONE` definitions are not read (zone names are looked up on this Mac).
 
 JSON (`schemaVersion` 1; times are ISO 8601):
 

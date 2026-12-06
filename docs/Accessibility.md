@@ -53,6 +53,60 @@ voice transmission, or the App audio transmit source armed), the same rule
 the spoken status uses. Important ones are said when it is safe again if
 they are less than a minute old; routine ones are dropped.
 
+## Hearing the band
+
+Three commands turn the panadapter into something you can step through by
+ear. They speak on the Mac's own voice, like the four spoken-status
+commands, whether or not VoiceOver is running.
+
+| Command | What it does |
+|---|---|
+| **Next signal** | Tunes to the next signal above the dial and says the dial frequency, the strength and, when the band plan strip is on, the kind of segment ("in the CW segment"). |
+| **Previous signal** | The same, downwards. |
+| **Read the band** | Says how many signals are in view, then the strongest five with frequency (to 100 Hz) and strength, strongest first. Run it again while it is talking to stop it. |
+
+Where to find them: **Radio ▸ Speak**, the command palette (⌘K, type "next
+signal" or "read the band"), **Settings ▸ Keys** (no keys are assigned until
+you choose some), the Tuning Device action list, and the Stream Deck and
+MIDI button choices under "Spoken status".
+
+How it decides:
+
+- A signal is a stretch of the spectrum at least 12 dB above the band noise,
+  with about 1 kHz of quiet on either side; its strongest point is where it
+  "is". This is the same finder as **Seek** on the ◀ ▶ step buttons, so the
+  two agree. Only the part of the band shown on the panadapter is read, so
+  zoom and pan choose what is in view.
+- Two signals closer together than the receive filter is wide are heard
+  together, so they count as one, the stronger. Narrow the filter to
+  step through a CW pile-up one station at a time.
+- The signal the dial is already on is stepped over. Past the highest signal
+  **Next** starts again at the lowest and says "Back to the lowest signal";
+  **Previous** does the reverse. With one signal in view and the dial on it,
+  it says "Only one signal in view" and does not move. An empty span is "No
+  signals in view".
+- At most 24 signals are counted. A span with that many reads "At least
+  twenty four signals".
+- Strength is in S-units. A source without a level calibration (an audio or
+  IF feed) gives "decibels above the noise" instead.
+- In CW, AM, FM and the data modes the dial lands on the peak, to 10 Hz. In
+  USB and LSB it lands where a click on the peak would (Display ▸ click
+  choice), which is the strongest part of the voice, not its carrier: expect
+  to fine-tune by ear.
+
+The step moves the dial the way a click on the panadapter does, so the dial
+lock holds it and the voice says "The dial is locked". Nothing is read or
+tuned while transmitting. The speech follows the spoken-status rule: silent
+during a keyed voice transmission and while the App audio transmit source is
+armed.
+
+Limits: the signals come from one moment of the spectrum, so a station
+between words can be missed and a burst of noise can be counted. The mode is
+not guessed from the signal; the segment named is what the band plan lists
+at that frequency. With an inverting transverter "next" is still the next
+higher frequency on the air. **None of this has been heard on a speaker or
+tried by a blind operator yet.**
+
 ## Without colour
 
 With **Differentiate Without Colour** or **Increase Contrast** switched on in
@@ -75,7 +129,6 @@ waterfall and panadapter themselves, and spot colours on the maps.
 
 ## Not done yet
 
-See #560: adjustable custom controls and focus order, "next signal" and
-"read the band" commands, more audible meters, a Morse option for readouts,
-an interface scale and a high-contrast palette, and a guide written with
-blind testers.
+See #560: adjustable custom controls and focus order, more audible meters, a
+Morse option for readouts, an interface scale and a high-contrast palette,
+and a guide written with blind testers.

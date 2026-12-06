@@ -166,12 +166,13 @@ stream that has stopped. The messages:
 Web-888 on the same signal, so you can tell local noise from band
 conditions. It is the first part of #602.
 
-> **How far this has been tested.** The delay, the A/B switch and the
-> follow rule are covered by automated tests, and the whole path was run
-> against the loopback server inside HermitSDR's test suite. **It has not
-> been tried with a real KiwiSDR, a real radio or real speakers.** How
-> large the delay to a distant receiver is, and how steady, has not been
-> measured.
+> **How far this has been tested.** The delay, the A/B switch, the
+> follow rule and the delay measurement are covered by automated tests,
+> and the whole path was run against the loopback server inside
+> HermitSDR's test suite. **It has not been tried with a real KiwiSDR, a
+> real radio or real speakers.** How large the delay to a distant receiver
+> is, and how steady, has not been measured, and **Estimate** has only
+> ever been given generated audio.
 
 1. Connect your own radio as usual.
 2. Open **Radio ▸ Receiver Compare**, type the remote receiver's address
@@ -188,7 +189,8 @@ What the window shows and does:
   one you are listening to. The two S-meters are calibrated separately:
   compare how each moves, not the two numbers.
 - **Follow frequency / Follow mode.** With these on, the remote takes your
-  dial and mode once the dial has been still for about half a second. With
+  dial (plus RIT while RIT is on) and mode once the dial has been still
+  for about half a second. With
   them off, the remote keeps its own frequency and mode, which you set in
   the window. Following never moves the remote while a scan is running,
   and it leaves the remote where it was when your dial is outside
@@ -197,8 +199,28 @@ What the window shows and does:
 - **Delay.** Audio from a remote receiver arrives late. Move the slider to
   the right to hold the local audio back until the two line up, by up to
   3 seconds; to the left to hold the remote back instead. The window shows
-  what is applied ("Local delayed 250 ms") and **Reset** removes it. You
-  set it by ear: HermitSDR does not measure it.
+  what is applied ("Local delayed 250 ms") and **Reset** removes it. Set
+  it by ear, or press **Estimate** for a measured starting point.
+- **Estimate.** Compares the loudness rhythm of the last ten seconds of
+  both receivers' audio (the rise and fall of speech or music, not the
+  waveform, because the two receivers filter and level the signal
+  differently) and looks for the one delay, up to 3 seconds either way,
+  at which they line up. When there is one clear answer it shows, for
+  example, "About +420 ms (good match). Applied." and sets the delay to
+  it, in the slider's 10 ms steps; a plus sign means the remote is the
+  late one. Otherwise it says "No clear match" and leaves the delay as
+  you had it. Expect no clear match on a steady tone, a string of
+  identical dits, noise, silence on either side, two receivers that are
+  not on the same signal, or a delay of more than 3 seconds. It needs both
+  receivers to have been live for about 6 seconds without a break, uses
+  only audio already received, sends nothing to either receiver, and runs
+  only when you press the button: the delay never changes by itself. You
+  can still move the slider afterwards. In the automated tests, with
+  generated speech-like audio at different sample rates, gains and
+  filters, with added noise and with blocks arriving unevenly, the answer
+  was within 1 ms of the true delay; on real receivers, where the network
+  delay itself wanders, it will be coarser, and that has not been
+  measured.
 
 What changes while a comparison runs, and what does not:
 
@@ -221,8 +243,10 @@ What changes while a comparison runs, and what does not:
 The remote receiver is treated as in the rest of this page: tuning is
 paced, nothing scans it, nothing reconnects, and the session ends when
 nobody has clicked, typed or scrolled in HermitSDR for the time set in
-**Settings ▸ Hardware ▸ KiwiSDR ▸ End when idle for**. (Turning a hardware
-tuning knob alone does not count as activity for the comparison session.)
+**Settings ▸ Hardware ▸ KiwiSDR ▸ End when idle for**. Turning the dial by
+hand, including with a hardware tuning knob that sends no click or key,
+counts as well; CAT, scans and other automatic tuning do not. A
+transverter offset is not applied when following.
 The receiver that is already your connected radio cannot be compared with
 itself.
 
@@ -232,8 +256,8 @@ itself.
 - A saved-receiver list (one address is remembered; passwords are kept in
   the Keychain per host and port).
 - Auto-reconnect and a public Kiwi directory.
-- In Receiver Compare: a measured (automatic) delay, a waterfall for the
-  remote receiver, mixing both receivers at once or left / right, and
+- In Receiver Compare: a delay that tracks by itself (Estimate measures
+  once, when asked), a waterfall for the remote receiver, mixing both receivers at once or left / right, and
   diversity reception. These are follow-ups on #602.
 - Compressed (ADPCM) audio, and `wss://` (TLS) connections.
 - A warning before the idle limit ends a session.
@@ -249,9 +273,11 @@ itself.
   unattended" rule lives.
 - `Tests/DSPTests/KiwiLoopbackServer.swift` and `KiwiTests.swift`.
 - Receiver Compare: `HermitSDR/App/ReceiveCompare.swift` (delay, A/B
-  switch, follow rule), `ReceiveCompareService.swift` (the second link and
-  its receive chain), `ReceiveCompareModel.swift` and
-  `Views/ReceiveCompareView.swift`; `Tests/DSPTests/ReceiveCompareTests.swift`.
+  switch, follow rule), `ReceiveCompareDelay.swift` (the envelope rings
+  and the delay estimate), `ReceiveCompareService.swift` (the second link
+  and its receive chain), `ReceiveCompareModel.swift` and
+  `Views/ReceiveCompareView.swift`; `Tests/DSPTests/ReceiveCompareTests.swift`
+  and `ReceiveCompareDelayTests.swift`.
 
 The socket is Network.framework, not URLSession. KiwiSDR speaks plain
 `ws://`, and App Transport Security refuses that on URLSession.

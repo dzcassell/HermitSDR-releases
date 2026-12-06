@@ -20,6 +20,7 @@ What it finds:
 | `text` or `size` | **Text Size: Standard / Large / Extra Large** |
 | `main`, `settings`, `recordings` | Show Main Window, Settings…, Show Recordings Folder |
 | `restart`, `resync` or `reconnect` | **Restart Receive Stream**: the same as **Radio › Restart Receive Stream** (see [Menus.md](Menus.md)) |
+| `notch` | **Add RF Notch at the Dial** and **Remove Nearest RF Notch**: one RF notch on, or the nearest one off, the tuned receive frequency; a notice says what was done (see [RFNotches.md](RFNotches.md)) |
 | `clear peaks` or `peak hold` | **Clear Peak Trace**: restarts the peak-hold line on the spectrum, like the Clear Peaks button |
 
 With nothing typed, the last eight things you chose come first, then

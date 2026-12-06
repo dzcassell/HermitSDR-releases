@@ -42,6 +42,26 @@ decide that.
   **Speak full status** adds "in the CW segment" (or data, phone, beacon,
   satellite, a broadcast band) after the frequency.
 
+## Other windows
+
+The same strip is drawn in three more places. Each follows its own window's
+frequency span, and all of them obey the one **Band plan strip** switch, the
+plan, the licence-class dimming and the broadcast-band option described
+below; there is no separate setting per window.
+
+- **Sub Receiver (VFO B)** — just above the frequency scale, with
+  spot-frequency ticks and labels.
+- **Independent Receiver** windows — along the foot of the spectrum, across
+  that receiver's 48 kHz.
+- **Bandscope** — above the scale, across the whole 0–61.44 MHz panorama.
+  Spot ticks are left out there: at that span they would merge into a bar.
+
+In these windows the strip is a picture only. It never takes a click, so
+there is no click-to-tune on the ticks, no pointer readout, and no band-edge
+lines or out-of-band shading over the trace. With Differentiate Without
+Colour or Increase Contrast on, the segment letters appear here too where a
+segment is wide enough to hold them.
+
 ## Settings
 
 Open the **Display** button (waveform with magnifying glass) in the control

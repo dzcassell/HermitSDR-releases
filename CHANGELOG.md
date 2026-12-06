@@ -7,6 +7,36 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1205_003] — 2026-12-05
+
+Nothing in this release has been tried on a radio, heard on a speaker or
+tried with VoiceOver. It was tested on generated signals and, for the LoRa
+and ISM work, on recordings the contributor made off the air.
+
+### Added
+
+- **LoRa window (`Decode ▸ LoRa`, [docs](docs/LoRa.md)).** Receives LoRa packets (spreading factors 7 to 12, 62.5 to 500 kHz wide) anywhere in the sampled span on a radio that tunes 433 MHz or higher, and lists them in Devices, Networks and Packets tabs with CSV export. It reads the unencrypted headers and adverts of Meshtastic, LoRaWAN, MeshCore and Reticulum; it never decrypts and never transmits. Node IDs, device addresses, advertised names and positions, and payload hex are shown and exported; untick **Show node IDs and positions** (on by default, kept between launches) to hide them, and the tabs and CSV then carry only the network, packet type and radio parameters. *Decode a Recording* can run it over a file. Built from the Semtech SX1272/76 datasheets and AN1200.22 and the published papers named in the docs. Contributed by rezolytics.
+- **ISM Sensors: more of the span, a Signal Analysis tab, and Itron IDM meters ([docs](docs/ISM.md)).** The detector now watches the whole sampled span on wide spans, recognises LoRa bursts so they no longer flood the log, and drops the echoes a strong signal leaves in neighbouring channels. A new **Signal Analysis** tab groups unknown bursts by frequency and shape and shows how often they repeat and which bytes change. Itron ERT IDM utility-meter frames are decoded, following US patent 7,830,874 Table 2. Eleven more sensor formats are decoded as well: Oregon Scientific v3.0, Ecowitt WH51 and WH40, a 40-bit 433 MHz weather format, Nexus and Prologue 36-bit weather sensors, Efergy e2, Davis Vantage Pro2 / Vue, and Schrader, Toyota / Pacific and Ford / Continental tyre sensors. These eleven were tested on generated signals and the contributor's recordings only. Contributed by rezolytics.
+- **Show full sensor data (`ISM Sensors`).** A checkbox, on by default and kept between launches. On, utility-meter, tyre-sensor and energy-monitor bursts keep their payload hex, summaries, changing bytes and repeat interval in the Burst Log, Signal Analysis and CSV export. Untick it to hide them: those bursts then show only their name, frequency and counts, as before. It applies to bursts heard after you change it.
+- **Hearing the band** (#560, `docs/Accessibility.md`). Three new spoken commands in Radio ▸ Speak, the command palette, key mapping, tuning devices, Stream Deck and MIDI: **Next signal** and **Previous signal** tune to the neighbouring signal in the displayed span and speak its frequency and strength; **Read the band** speaks how many signals are in view and the strongest five, and stops if run again. No keys are assigned by default.
+- **Receiver Compare: Estimate.** A button that measures the delay between your receiver and the remote one from the last ten seconds of audio and applies it when the match is clear; otherwise it says so and leaves your setting alone. The remote now also follows RIT, and turning a hardware tuning knob counts as activity for the remote's idle clock.
+- **Heard-by: compare two time windows.** A new switch in the Heard-by panel compares, per band, how many stations heard you, median and best signal report and farthest distance between two time windows (presets from 15 minutes to 3 hours, or custom), and lists reporters gained and lost. To do this the app now keeps up to six hours of already-received reports in memory; nothing extra is fetched and nothing is written to disk.
+- **RF notches: two new commands.** "Add RF notch at the pointer or the dial" and "Remove the nearest RF notch" for key mapping, the command palette, Stream Deck, MIDI and tuning devices.
+- **Contest Calendar reads more repeat rules.** Calendars that repeat on forms such as "Saturday of the last full weekend", a numbered week or day of the year, or that change a series "from this date on", are now expanded instead of skipped (`docs/ContestCalendar.md` lists what is still skipped).
+
+### Changed
+
+- **RF notches: grabbing overlapping notches.** Where notch bars overlap, the narrowest one is picked, so a narrow notch inside a wide one can be dragged. A dragged notch stops at the edge of the visible span.
+
+### Not in this build
+
+- **Scan Hop** (stepping the receiver through a list of ISM or LoRa channels) is in the source but hidden and refused: the step that puts the radio back afterwards has not been run on a radio.
+
+### Fixed
+
+- A noisy Itron SCM meter frame, or a tyre-sensor frame whose checksum fails, is now recognised by its shape and follows the **Show full sensor data** setting like a good one, instead of always showing its hex as an unknown burst.
+- ISM status messages are now translated.
+
 ## [2026.1205_002] — 2026-12-05
 
 Nothing in this release has been tried on a radio, heard on a speaker or

@@ -38,6 +38,52 @@ Both switches are off until you turn them on, and they are remembered.
     source, reporter, locator, band, frequency, mode, signal report, distance,
     bearing, and whether the position is a locator or only a country.
 
+## Comparing two time windows
+
+Tick **Compare two time windows** in the panel to see whether a change you
+made (an antenna, a band, more power, a different time of day) changed who
+hears you. Pick a ready-made pair — the last 15 minutes against the 15
+minutes before, 30 against 30, the last hour against the hour before, or 3
+hours against 3 hours — or choose **Custom…** and set, for window A and
+window B separately, how long ago it starts and how long it lasts (5-minute
+steps, up to the six hours of reports kept). B is normally the later one.
+
+For each band with a report in either window the table shows, for A, for B
+and as the change (B minus A):
+
+- **Reporters** — how many different stations reported you;
+- **Median S/N** — the middle value of those stations' signal reports, taking
+  each station's best report in the window, so one station that reported you
+  many times counts once;
+- **Best S/N** — the strongest signal report;
+- **Farthest** — the greatest distance among reporters whose position is
+  known.
+
+A dash means that window has no figure (no reporter gave a signal report, or
+none has a position), and then no change is shown either. Below the table are
+the stations **gained** (in B, not in A) and **lost** (in A, not in B), each
+with the bands it reported you on.
+
+Things to keep in mind:
+
+- The comparison uses only reports the app has already received. It makes no
+  request of its own and does not change how often PSK Reporter is asked.
+- A report exactly on the instant where two windows meet is counted in the
+  earlier window only.
+- HermitSDR only learns about reports while Heard by is on. The first answer
+  from PSK Reporter covers the hour before, but gives only the most recent
+  report from each station, so a window that reaches back before you switched
+  the layer on can show too few; the panel says so when that applies. For a
+  fair before-and-after, leave Heard by on through both windows.
+- PSK Reporter is asked at most every five minutes, and reports reach it a
+  few minutes late, so very short windows are coarse.
+- "Lost" does not have to mean the path closed: you may simply not have
+  transmitted in the later window, or the station stopped monitoring.
+- Signal reports from different modes and sources (an FT8 report, an RBN CW
+  skimmer report) are not on one scale. Compare like with like.
+- Reports of a previous callsign, and everything after **Clear** or after
+  switching Heard by off, are forgotten for the comparison too.
+
 The status line says how old the PSK Reporter data is and when the next query
 is due. After an error it shows the error, keeps the reports it already has,
 and waits longer before trying again.
@@ -66,7 +112,8 @@ do appear, tagged WSPR.
 - No request is made while **Heard by** or **Ask PSK Reporter** is off, or
   while no callsign is set.
 - Reports are kept in memory for up to six hours and are written to disk only
-  when you export them.
+  when you export them. That includes the older reports the comparison keeps
+  after a newer one from the same station replaced them in the list.
 
 ## How often PSK Reporter is asked
 

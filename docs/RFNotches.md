@@ -25,7 +25,20 @@ Receive only. Nothing here touches the transmitter.
   - **Delete**, and **Delete All in View** (every RF notch whose centre is on
     screen, remembered ones included).
   - **RF Notches On** — the global switch.
-- **Move:** drag the handle (the small tab near the top of the bar).
+- **Move:** drag anywhere on the bar, on the panadapter or the waterfall,
+  or drag the handle (the small tab near the top of the bar). The centre
+  moves; the width, depth and Remember setting stay. A click on the bar
+  without dragging still tunes there, and a drag that starts off a notch
+  still pans the display. Where bars overlap, the drag takes the narrowest
+  one (then the one whose centre is nearer the pointer, then the one drawn
+  on top), so a narrow notch inside a wide one can be picked up; the
+  right-click menu follows the same rule. A notch dragged by its bar stops
+  with its centre at the edge of the screen rather than following the
+  pointer out of sight. A notch whose centre is already off screen can be
+  taken by the part of its bar that shows and pulled in. Grabbing the dial
+  marker (within 8 points of it), the frequency ruler or the level scale
+  comes first, as before, and ⌘-drag still tunes. The rules are unit-tested;
+  the drag has not been tried with a pointer.
 - **Width by dragging:** when the bar is wide enough on screen (zoom in),
   drag one of the dark grips at the handle's edges.
 
@@ -119,12 +132,31 @@ before. The automatic notch (DSP popover, "Auto-notch") is unchanged.
   whether it used the pointer or the dial. In SSB the dial is the carrier
   frequency, which is outside the passband: aim with the pointer there.
   The same action can be given to a tuning-device button.
+- **Two separate commands** (#573), for operators who want a key that only
+  ever adds and another that only ever removes:
+  - **Add RF notch at the pointer or the dial** places a session notch of
+    the default width at the same frequency the one-key action points at
+    (the pointer over the panadapter or waterfall, otherwise the tuned
+    receive frequency). It never removes a notch. A second press on exactly
+    the same frequency does nothing ("there is already an RF notch at …").
+    The limits above apply: a 257th notch, or a 33rd inside one passband,
+    is refused with the reason.
+  - **Remove the nearest RF notch** deletes the notch whose centre is
+    nearest that frequency, however far away, as long as its centre is on
+    the panadapter; a remembered one too. A notch on another band, or
+    panned off screen, is never taken out this way. With none on screen it
+    does nothing and says so.
+
+  Both are offered in the keyboard shortcuts list (the keyboard button in
+  the control bar; no key until you assign one), the command palette (⌘K, type "notch"; with the palette open the
+  pointer is not over the panadapter, so both work from the tuned receive
+  frequency, and the result is shown as a notice), the Stream Deck and
+  MIDI action menus (the key shows the number of notches) and the
+  tuning-device button actions. Unit-tested; not yet pressed on a device.
 
 ## Not included yet
 
 - Notch bars in the SUB panadapter and in the independent receiver windows
   (the notches are applied there; only the drawing is missing).
-- A Stream Deck key or MIDI pad that adds or removes one notch (it would need
-  a rule for which frequency it means).
 - Width, depth and "remember" of an existing notch cannot be changed through
   the Control API.
