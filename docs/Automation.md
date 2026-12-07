@@ -49,7 +49,7 @@ Open Shortcuts, add an action and search for HermitSDR.
 | Set Filter | Width and / or shift in Hz | Text |
 | Mute or Unmute | Mute / Unmute | Text |
 | Recall Bookmark | Bookmark name | Text |
-| Recall Receive Preset | Preset name (Radio › Receive Presets) | Text |
+| Recall Receive Preset | Preset name (Radio › Receive Presets), or a receive profile slot: Audiophile, Rag Chew, Contest, DX, Digi, User 1, User 2, User 3 | Text |
 | Start or Stop Audio Recording | Start / Stop | Text |
 | Start or Stop IQ Recording | Start / Stop | Text |
 | Start or Stop a Decoder | Start / Stop; FT8, FT4, CW, RTTY, Skimmer, NAVTEX, SSTV, Weather fax, ALE | Text |

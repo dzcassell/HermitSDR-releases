@@ -13,6 +13,8 @@ bit scrambler. The frames inside are AVLC (ICAO Doc 9776), an HDLC variant.
 Tune the VDL Mode 2 band (for example centered near `136.800` or `136.975 MHz`, or any wideband span covering `136.650–136.975 MHz` — `136.975 MHz` is the common signalling channel) and open
 Decode › Text & Messaging › VDL Mode 2. The skimmer automatically monitors `136.650`, `136.800`, `136.850`, and `136.975 MHz` simultaneously whenever they fall inside the sampled span (plus the dial centre frequency when tuning inside `136–137 MHz`), using a two-stage complex decimating channelizer so wideband SDR rates run efficiently.
 
+Under the header, **Frequencies** lists the same four channels as the header buttons and moves the dial to the one you pick; the **DIAL** line beside it shows the dial and mode and says whether the dial is on a listed frequency, how far off it is, or that it needs another mode, with **Fix dial** or **Set** *mode* to put it right. The verdict is arithmetic on the dial against the list, not a measurement of the signal. The skimmer reads the sampled span in any receive mode, so no mode is listed and the menu leaves the mode alone (the header buttons also turn Decode on). On a radio that does not tune that high the entries are disabled and say where the radio stops.
+
 Each row is one frame that passed its frame check:
 
 - the time and what the frame is: `ACARS`, an XID name such as `GSIF` or

@@ -22,7 +22,7 @@ Choose **Add…** and fill in:
 | Name, Notes | Free text. The notes show as the row's tooltip. |
 | Frequency, Mode | The receive frequency in MHz as the dial shows it (with a transverter selected: the RF, not the IF), and the mode: USB, LSB, CW, AM, SAM, FM, NFM, DSB, DATA-U or DATA-L. |
 | Filter width, Shift | Optional, in Hz. Left empty, the tune leaves the filter as it is. |
-| Receive preset | Optional: a saved receive DSP preset (Radio → Receive Presets) recalled with the tune. |
+| Receive preset | Optional: a saved receive DSP preset or one of the eight receive profile slots (Radio → Receive Presets) recalled with the tune. |
 | Alternate frequencies | Optional, up to eight, in MHz, separated by commas. They appear in the **Alternates** menu when the net is selected. |
 | Repeats | **Once**; **Daily** (or every 2–52 days); **Weekly** on the days you tick (or every 2–52 weeks); **Monthly** on the first, second, third, fourth or last given weekday (or every 2–52 months). |
 | First meeting | The date of the first meeting, in the net's own time zone. A net never meets before it, and "every 2 weeks" counts from its week. For **Once** it is the date. |

@@ -28,6 +28,10 @@ generated audio. [NRC statement on CHU](https://www.arrl.org/arrlletterissue?iss
   Decode category). Receive only: nothing here can arm or key.
 - The decoder runs while **Enable** is on (the dot is green). Pressing a
   frequency button tunes the radio and switches it on.
+- Under the header, **Frequencies** lists the selected station's carriers
+  (the same list as the frequency buttons) and tunes the one you pick
+  without switching the decoder on; the **DIAL** line beside it shows the dial and mode and says whether the dial is on a listed frequency, how far off it is, or that it needs another mode, with **Fix dial** or **Set** *mode* to put it right.
+  The verdict is arithmetic on the dial against the list, not a measurement of the signal.
 - Its sessions appear in **Decoder Activity** as `TIME`, with a bookmark
   for each confirmed minute.
 - **Ask The Crab** can read the window back ("what time does WWV say",
