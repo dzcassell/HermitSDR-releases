@@ -403,6 +403,176 @@ Nothing on the server was loosened for the browser.
   ≤ 10 spectrum rows/s at ≤ 1024 bins, 0.5 s of audio in flight per
   client, slow consumers closed.
 
+## Public listening: a receiver for each visitor (#484)
+
+The web console above is the operator's own radio in a browser: one dial,
+shared by everyone paired. **Public listening** is a different thing for a
+different audience. Each visitor gets a small software receiver of their
+own — frequency, mode, filter, AGC, volume — demodulated from the span the
+radio is already sampling. Several visitors listen to several signals at
+once and none of them moves the shack's dial. It is **off by default**, has
+its own switch, its own page and its own optional access code, and is
+separate from pairing.
+
+### Turn it on
+
+`Settings ▸ Public listening`. It needs the same two servers as the web
+console (the overlay server serves the page, the Control API carries the
+session) and the section offers the same one-click fixes.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Visitors | 1–16 at once | 4 |
+| Time limit | none, 5, 10, 15, 30, 60, 120 min per visit | 30 min |
+| Processor | 5, 10, 20, 40 % of one core per visitor | 10 % |
+| Modes | any of LSB, USB, CW, AM, SAM, DSB, FM, the data modes | all |
+| Range | lowest and highest MHz, or the whole sampled span | whole span |
+| Code | an optional access code, kept in the Keychain | none |
+
+The page is `http://127.0.0.1:<overlay port>/visitor` (and the LAN address
+when the overlay server's **Allow LAN** is on). *Copy link with access
+code* appends `#code=…`; a browser never sends the fragment to a server.
+The section lists every connected visitor — address, frequency and mode,
+whether they are listening, time left — with **Disconnect**, which ends
+that session at once. Switching **Public listening** off disconnects every
+visitor immediately with "public listening was closed by the station
+operator", stops serving the page and removes the IQ tap.
+
+### What a visitor can do
+
+Tune (click or drag the waterfall, ± buttons, arrow keys, a typed
+frequency), choose one of the allowed modes, a filter preset, an AGC speed
+and a volume, and press **Listen**. Tuning is clamped so the whole passband
+stays inside the sampled span, less 2 % at each edge, cut to the operator's
+range. A request past the edge is clamped, not refused. When the operator
+retunes, each visitor's receiver follows the span; when the radio leaves
+the allowed range the page says no receiver is available until it returns.
+
+The waterfall is shared: one reduction of the allowed part of the span,
+1024 bins, at most 10 rows a second, encoded once and sent as the same
+bytes to every visitor. Each visitor's passband marker is drawn in that
+visitor's own browser from their own state. A visitor sees their own
+S-meter (their passband), the number of listeners and the time they have
+left. They do not see the operator's frequency, mode, meters or settings.
+
+### What a visitor cannot do, and how that is enforced
+
+A visitor session is not a paired session with fewer permissions. It is a
+separate role, fixed during the handshake, and enforced on the Mac:
+
+* **A different secret.** The visitor's HMAC key is
+  `"hermitsdr-visitor-v1:" + access code` (just the prefix when no code is
+  set). The pairing code does not open a visitor session and the access
+  code does not open an operator session; a wrong access code counts
+  strikes in a book of its own, so a guessing visitor cannot cool down the
+  operator's address.
+* **No grant.** `welcome.granted` is `["listen"]` and `transmit.available`
+  is `false`. The session holds no Control, Audio or Spectrum permission,
+  is not written to the paired-client registry, does not appear under
+  Control API clients, so there is no **Allow TX** control for it, and the
+  server ignores a transmit approval addressed to it.
+* **An allow-list.** After the handshake a visitor may send `ping`, `bye`,
+  `getState`, `subscribe` (audio on/off, waterfall on/off — no bins, rate
+  or window of its own) and six commands: `tune`, `setMode`, `setFilter`
+  (width), `setFilterPreset`, `setAGC`, `setVolume`. These are applied on
+  the server to the visitor's own receiver settings. They are never turned
+  into a radio command: the code that applies them has no reference to the
+  radio.
+* **Everything else is refused and logged.** Any other Control API command,
+  every transmit message (`arm`, `ptt`, `txTune`, `setDrive`, …) and every
+  binary frame is answered `forbidden` — "… is not available to a visitor:
+  a visitor controls only its own receiver" — and written to the unified
+  log (subsystem `com.hermitsdr.app`, category `controlapi-audit`) as
+  `REFUSED out-of-role message "…" from visitor …`. The session checks
+  first; the server checks the role again before any command, subscription
+  or transmit request can reach the main actor.
+* **Rate limits** are the Control API's: 50 commands a second with bursts
+  of 100, slow consumers closed.
+
+### While the station transmits
+
+The existing web console's audio is the receiver's final mix, the same
+samples the shack speaker gets. While the station is keyed that mix has the
+receive audio muted and can carry the transmit monitor (the operator's
+processed microphone), CW sidetone and media-deck audio, and the console's
+dial is held.
+
+Visitors get none of that. A visitor's only input is receiver IQ; the
+microphone, the monitor and the transmit audio never enter a visitor's
+receiver. While the station is keyed, and for 150 ms after the key drops,
+each visitor's receiver demodulates nothing and sends digital silence, and
+the page says "The station is transmitting". The waterfall keeps running,
+as it does on the console.
+
+### Processor budget
+
+Each visitor's receiver is the app's ordinary receiver chain with its
+spectrum analyser off, on a low-priority queue of its own. The radio's
+signal thread only hands each receiver a reference to the IQ block; a
+receiver that falls more than 100 ms behind drops blocks rather than make
+anything wait. The bank measures each receiver's processor time. When the
+receivers in use average more than the budget, the next visitor is refused
+with "receiver full — the station's processor budget for visitors is in
+use; try again later"; a receiver that stays over its budget for five
+seconds is closed with the same message. A visitor over the **Visitors**
+cap is refused with "receiver full — this station allows N visitors at a
+time".
+
+Measured on 2026-12-08, optimised build (`swift test -c release`), Apple
+M5 Max (18 cores), generated IQ fed at real time for ten seconds, eight
+visitors listening on eight frequencies in USB, LSB, CW, AM, FM and SAM:
+at 192 kHz all eight receivers together used 5.4 % of one core (the worst
+single receiver 1.0 %), at 96 kHz 3.3 % (worst 0.7 %), with no dropped
+block; the slowest hand-off on the feeding thread took 0.08 ms. The default
+budget is 10 % of a core per visitor, 80 % for eight. Repeat it with
+`HERMITSDR_VISITOR_CPU=1` and `VisitorReceiverBankTests`
+(`HERMITSDR_VISITOR_CPU_RATE` picks the rate). Other machines and a busy
+Mac will differ; the budget is enforced from live measurement, not from
+this figure.
+
+### Exposure
+
+Loopback unless the overlay server's **Allow LAN** is on, exactly as for
+the console. HermitSDR opens no port on your router and runs no relay for
+this page. Putting it on the internet (port forwarding, a reverse proxy, a
+tunnel) is your decision and your responsibility: read *Honest limits*
+above first. The visitor page arrives over plain HTTP, the WebSocket is
+`wss://` with the shack's self-signed certificate, which each visitor's
+browser must accept once, and an access code sent as a link is as public as
+the link. Without an access code anyone who can load the page can listen
+and can occupy a visitor seat for the time limit.
+
+### Limits
+
+* A visitor receiver needs the span at a rate the receiver chain accepts
+  (12 kHz × a power of two, or the 10 MHz native rate) and follows the
+  main receiver's IQ only. It does not use a spare hardware DDC. At any
+  other rate the page says no receiver is available.
+* Wideband FM is not offered. AM, SAM and DSB filters stop at 11 kHz.
+* No noise reduction, notch, squelch or decoder for visitors.
+* The page's text is English, like the console page.
+* Visitor names are not asked for; the list shows addresses.
+
+### Checks
+
+* `swift test --filter VisitorRoleTests` — the role in the handshake, the
+  secrets not being interchangeable, every Control API command and every
+  transmit message refused for a visitor (and a source check that a new
+  command cannot be added without a refusal case), tuning limits, policy
+  bounds, the messages, the routes, and that the page forms only visitor
+  messages.
+* `swift test --filter VisitorListeningLoopbackTests` — the production
+  server on loopback with headless clients and generated IQ: three visitors
+  on three carriers in one span each hear their own while the shack's state
+  is unchanged and nothing is applied to the radio; silence while keyed;
+  every out-of-role message refused on the wire and logged; time limit,
+  Disconnect within a second, the close switch, the visitor cap, the
+  processor budget.
+* `swift test --filter VisitorReceiverBankTests` — the receiver bank:
+  silent until asked, drops instead of blocking, exact silence while keyed.
+  `HERMITSDR_VISITOR_CPU=1` with an optimised build runs the eight-visitor
+  measurement.
+
 ## Replay and Demo Mode
 
 Since this feature the Control API also binds during a file replay and in

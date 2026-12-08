@@ -7,6 +7,43 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1208_001] — 2026-12-08
+
+Live Streaming gains a Privacy choice that works in stream-key mode and the
+rest of the reliability list; a Cloud Router station can enroll itself and
+operators pick a station from a menu; and Public listening lets visitors
+listen from a browser, each with a receiver of their own.
+
+Nothing in this release has been tried on a real YouTube stream, a deployed
+router, a browser or a radio; the tests use constructed service answers, a
+loopback ingest, a router run on this Mac and generated IQ.
+
+### Added
+
+- **Live Streaming: Privacy in stream-key mode (#449).** The Privacy picker (Public / Unlisted / Private) now appears in stream-key mode too. Its first choice, **As set in YouTube Studio**, is the default and changes nothing. With a level chosen and a Google sign-in saved from account mode, HermitSDR finds the broadcast your key feeds and sets its privacy, and nothing else about it. If the key feeds several scheduled broadcasts and none is live, they are left alone and the log says so. Without a sign-in the page says the choice needs one. A privacy call that fails is a warning in the log and never stops a stream.
+- **Live Streaming: change Privacy while live (#449).** In both modes, changing the picker during a stream changes the running broadcast.
+- **Public listening (#484, [docs](docs/WebConsole.md)).** Visitors can listen from a browser, each with a receiver of their own (frequency, mode, filter, AGC, volume) inside the span the radio is sampling, with one shared waterfall. Off by default; Settings ▸ Public listening. Visitors are listen-only: they cannot reach the dial, the transmitter, the shack audio or any setting, and anything outside their own receiver is refused and logged. They hear silence while the station transmits. Limits: number of visitors, time per visit, allowed modes and range, an optional access code, a per-visitor processor budget with a "receiver full" refusal, a list of who is connected with Disconnect, and one switch that closes it for everyone. Measured: eight visitors on a 192 kHz span cost 5.4 % of one core on an M5 Max. Not verified: the page has not been opened in a browser, and the placement of visitors' receivers within the span has not been checked on a radio or with a transverter. Receivers on a spare hardware DDC are not built.
+- **Cloud Router: a station can enroll itself (#570, [docs](docs/CloudRouter.md)).** Ask the router's administrator to open enrollment, press **Enroll this station** in Station ▸ Cloud Router, and send them the Station ID shown. The station token field still works for older routers and for tokens the administrator issues. Needs a router with enrollment support.
+- **Cloud Router: Station menu for operators (#570).** **Check stations** lists the stations you have been given access to; each keeps its own pairing code and pinned certificate.
+- **Cloud Router: replacement credentials (#570).** When the administrator replaces or revokes the station's credential, the window says so and offers a Replacement field; paste the new token and sharing resumes.
+
+### Changed
+
+- **Live Streaming: encrypted ingest for YouTube (#449).** New YouTube destinations use YouTube's RTMPS address, and account mode publishes over it; existing destinations keep their address.
+- **Live Streaming: reconnects fit inside YouTube's minute (#449).** The reconnect attempts now span 56 s (was 113 s), inside the time YouTube allows before it ends a broadcast; in account mode a reconnected stream stops if YouTube has already ended the broadcast.
+- **Live Streaming: viewer chat is read at a pace the daily quota can carry (#449).** Every 10 s, slower when quiet; replies arrive up to 10 s later than before.
+- **Live Streaming: the backup ingest is described as what it is (#449).** A fallback used on reconnect, not a second simultaneous copy.
+- **Cloud Router: credentials are kept per router address (#570)** and are never sent to another address, including through a redirect. A credential saved by an earlier version moves once to the router configured when it is first read.
+- **Cloud Router: refusals in plain words (#570).** Closed enrollment, a conflict, a full router, an older router and a lost answer each say what to do next.
+
+### Fixed
+
+- **Live Streaming: stopping an account-mode stream that never went live (#449)** deletes the broadcast instead of leaving it scheduled in Studio.
+- **Live Streaming: YouTube unreachable while media flows (#449).** The stream stays up and the lamp reads LIVE? (unconfirmed) instead of failing.
+- **Live Streaming: a network failure during the Google token refresh (#449)** no longer sends you back to the browser sign-in.
+- **Live Streaming: YouTube errors in plain words (#449):** quota used up, live streaming not enabled, not permitted.
+- **Live Streaming: encoder rate and sign-off (#449).** The video encoder is held to 1.5× the chosen bitrate, the log warns when the bitrate is below YouTube's minimum for the picture size, and Stop signs off from each service before closing the connection.
+
 ## [2026.1207_001] — 2026-12-07
 
 Three issues finished from the desk, plus a batch of decoder-window work.
