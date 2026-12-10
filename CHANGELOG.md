@@ -7,6 +7,27 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1210_001] — 2026-12-10
+
+Three contributions from rezolytics: a fix for a crash in the LED meters, live
+CTCSS / DCS pills beside the tuning bar in FM, and VHF presets in the Paging
+window.
+
+The pills and the DSP popover were looked at on screen by the contributor.
+The meter crash was reported once, on macOS 27.2.1, and was not reproduced
+here, so the fix is judged by reading: the call that failed is no longer
+made. 157.710 and 157.890 MHz have not been heard off the air.
+
+### Added
+
+- **FM: live CTCSS / DCS pills.** With **Detect received CTCSS** or **Detect received DCS** on in **DSP ▸ FM**, a **PL** or **DCS** pill appears beside the decoder row in FM and NFM, in the Console and Classic layouts. It is bright while the tone or code is on the carrier and stays dimmed for 3 seconds after the station unkeys.
+- **Paging: VHF presets and Center VFO (`docs/POCSAG.md`).** The Paging window adds buttons for 157.710, 157.740 and 157.890 MHz beside 152.600 and the 929 MHz channels, and the Frequencies menu lists the same seven. **Center VFO** puts the frequency you are already on in the middle of the sampled span, sets NFM and turns Decode on.
+
+### Fixed
+
+- **Crash while a meter redraws (#669).** The LED meters measured their label and scale numbers with the system text engine on every redraw, and on macOS 27.2.1 that call could abort the app. The widths are now worked out from the text itself. Labels in Japanese are counted at their full width, so the scale numbers stay clear of them.
+- **DSP popover background.** The **DSP** popover is drawn on the solid window colour of the active palette instead of a translucent panel over the waterfall.
+
 ## [2026.1208_001] — 2026-12-08
 
 Live Streaming gains a Privacy choice that works in stream-key mode and the

@@ -31,7 +31,13 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1208_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1210_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1210_001
+
+- **FM: live CTCSS / DCS pills.** With **Detect received CTCSS** or **Detect received DCS** on in **DSP ▸ FM**, a **PL** or **DCS** pill appears beside the decoder row in FM and NFM, in the Console and Classic layouts. It is bright while the tone or code is on the carrier and stays dimmed for 3 seconds after the station unkeys.
+- **Paging: VHF presets and Center VFO (`docs/POCSAG.md`).** The Paging window adds buttons for 157.710, 157.740 and 157.890 MHz beside 152.600 and the 929 MHz channels, and the Frequencies menu lists the same seven. **Center VFO** puts the frequency you are already on in the middle of the sampled span, sets NFM and turns Decode on.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/73 detections for the DMG, SHA-256 `35925adad465db60e44acfe7ec4a2a5c487b76ec4e59bbd4d73102b74d9614e5`.
 
 ## New in 2026.1208_001
 

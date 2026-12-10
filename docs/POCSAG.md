@@ -27,12 +27,12 @@ reception: a transmitter that also sends POCSAG can end a FLEX frame early.
 On 152.600 MHz such frames stopped at a block boundary and the rest of the
 frame held the reversals that open a POCSAG transmission.
 
-Under the header, **Frequencies** lists the same four frequencies as the
-header buttons (152.600, 929.6125, 929.6625 and 929.9375 MHz) and moves
+Under the header, **Frequencies** lists the same seven frequencies as the
+header buttons (`152.600`, `157.710`, `157.740`, `157.890`, `929.6125`, `929.6625` and `929.9375 MHz`) and moves
 the dial to the one you pick; the **DIAL** line beside it shows the dial and mode and says whether the dial is on a listed frequency, how far off it is, or that it needs another mode, with **Fix dial** or **Set** *mode* to put it right. The verdict is arithmetic on the dial against the list, not a measurement of the signal. The decoder reads the centre of
 the sampled span in any receive mode, so no mode is listed and the menu
-leaves the mode alone (the header buttons also set NFM and turn Decode
-on). On a radio that does not tune that high the entries are disabled and
+leaves the mode alone (the header frequency buttons also set NFM and turn Decode
+on, and **Center VFO** centres the current VFO in the span, sets NFM and turns Decode on). On a radio that does not tune that high the entries are disabled and
 say where the radio stops.
 
 The list is kept in memory for the session. Nothing is written to disk,
