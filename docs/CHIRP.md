@@ -46,7 +46,11 @@ columns in another order or with extra columns still reads; a file without
 | Tone = `Cross`, `->Tone` | Tone squelch only | |
 | Tone = `Cross`, `Tone->` | Encode only | |
 | Tone = `Cross`, `Tone->Tone` | Encode and squelch on the receive tone | Reported when the two tones differ (memories hold one tone) |
-| `DTCS`, `DTCS-R`, `TSQL-R`, DCS cross modes | — | Reported; the channel imports without a tone |
+| `DTCS`, DtcsCode, DtcsPolarity | Receive DCS squelch on, code, RX polarity | Transmit DTCS encode is not supported (reported); RX polarity from 2nd char of `DtcsPolarity` (`R` = inverted) |
+| `Cross`, `->DTCS`, RxDtcsCode | Receive DCS squelch only | Lossless; RX polarity from 2nd char of `DtcsPolarity` |
+| `Cross`, `Tone->DTCS` | CTCSS transmit encode + receive DCS squelch | Lossless |
+| `Cross`, `DTCS->DTCS` | Receive DCS squelch only | Transmit DTCS encode reported as unsupported |
+| `DTCS-R`, `TSQL-R`, `DTCS->`, `DTCS->Tone` | — | Reverse squelch / TX-only DTCS reported as unsupported |
 | Mode | Receive mode | FM, NFM, WFM, AM, USB, LSB, CW direct; DIG/PKT → DATA-U; NAM → AM (6 kHz), CWR/NCW/NCWR → CW, RTTY/FSK → DATA-U, RTTYR/FSKR → DATA-L; DV/DMR/P25/DN/NXDN → NFM (carrier only); blank → FM. Every approximation is reported |
 | Comment | Notes | Up to 512 characters; line breaks become spaces |
 | Name | Name | Blank names become the frequency; longer than 120 characters is truncated (reported) |
@@ -79,7 +83,7 @@ displayed order for a displayed-results export); the Location column is not
 preserved from an earlier import. Formatting follows CHIRP's own writer:
 frequency and offset as MHz with six decimals (`146.520000`), tones as
 `88.5`-style floats, `023` / `NN` / `023` / `Tone->Tone` defaults in the DCS
-and cross columns, `TStep` 5.00 (25.00 for AM between 108 and 137 MHz), blank
+and cross columns (or `Cross` / `->DTCS` / `Tone->DTCS` when receive DCS squelch is set, writing `RxDtcsCode` and `NR`/`NN` RX polarity), `TStep` 5.00 (25.00 for AM between 108 and 137 MHz), blank
 Skip and Power, Comment from the notes, blank D-STAR columns, CRLF line ends,
 quotes only where a cell needs them.
 
@@ -88,6 +92,8 @@ quotes only where a cell needs them.
 | Encode on, squelch off | `Tone`, rToneFreq = tone |
 | Encode on, squelch on | `TSQL`, cToneFreq = tone |
 | Encode off, squelch on | `Cross` / `->Tone`, cToneFreq = tone |
+| Encode off, DCS squelch on | `Cross` / `->DTCS`, RxDtcsCode + RX polarity (`NN`/`NR`) |
+| Encode on, DCS squelch on | `Cross` / `Tone->DTCS`, rToneFreq + RxDtcsCode + RX polarity |
 | Duplex `+` / `-` | `Duplex` and the unsigned `Offset` |
 | Duplex `split` | `split` with the absolute transmit frequency in Offset |
 | Duplex `off` | `off` |

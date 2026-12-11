@@ -7,6 +7,27 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1211_001] — 2026-12-11
+
+Two contributions from rezolytics: a window that shows what an over-the-air
+digital TV station carries, and bank scanning with CTCSS / DCS in the Bookmark
+Scanner.
+
+Both were exercised on an Airspy R2 by the contributor. Here they were
+reviewed by reading and run through the automated tests; neither was tried on
+a radio or looked at on screen. In the scanner, tone and code gating and the
+priority channel are covered by generated signals and have not been checked
+off the air.
+
+### Added
+
+- **ATSC 1.0 TV: see what a digital TV station carries (#601, [docs](docs/ATSC.md)).** **Decode ▸ ATSC 1.0 TV (8-VSB)** opens a window for North American over-the-air digital television. Pick an RF channel from 2 to 36, press **Tune**, and turn on **Decode ATSC**. The window lists the virtual channels the station carries (for example 4.1 to 4.5), the programs and the video and audio streams in each, a packet count for every PID, and signal diagnostics. **Export CSV** and **Export JSON** save the lists. **Record .ts…** writes the station's transport stream to a file, about 145 MB a minute, and shows the size as it grows; if a write fails the recording stops and the window says why. **Watch** on a channel row, or **Stream UDP** for the whole station, sends the stream to `udp://127.0.0.1:1234` on this Mac only and opens VLC if it is installed; without VLC the window shows the address to open in another player. HermitSDR does not decode the picture or sound itself. It needs a receiver that supplies at least 6 MS/s of raw IQ: an Airspy R2 at 10 MS/s is what it was tried on, the Airspy Mini at 6 MS/s is untested, and SDRplay and RTL-SDR receivers cannot supply enough bandwidth, which the window says when one is connected. Turning Decode ATSC on or off restarts the receiver at the new rate, so audio pauses briefly. Decoding takes roughly one processor core and carries on with the window closed until Decode ATSC is turned off. Receive only. Contributed by rezolytics, who checked it off the air on two Boston stations with an Airspy R2. Not verified by the maintainers: it has not been tried on a radio or looked at on screen here, and the Japanese, German and Spanish text of the window has not been seen in place. The names of stream and service types stay in English.
+- **Bookmark Scanner: banks (`docs/BookmarkScanner.md`).** **Radio ▸ Bookmark Scanner** now scans banks of memories. Up to 32 named banks can be saved and ticked on or off together, up to 512 channels in one scan; the window shows which bank's threshold, timing and priority settings are in use (the first ticked bank's). A live deck at the top shows the scan state, the current channel and a signal bar with the threshold marked, with **Stop & Keep** and **Stop & Restore**. **Threshold**, **Hang** and the scan options can be changed while scanning. Locked-out channels are listed behind the lockouts badge and can be released one at a time. The Activity list sorts by **Recent** or **Most active**, counts hits per channel, and has **Tune** when the scan is paused or stopped. Bank editing moved to its own **Edit Banks** tab.
+- **Bookmark Scanner: CTCSS and DCS.** An FM or NFM memory can hold a receive DCS code (104 standard codes, normal or inverted) as well as a CTCSS tone. With **Require CTCSS / DCS match** on, which is the default, a carrier without the memory's tone or code does not stop the scan. **Search tone** shows and logs the tone or code heard on channels with open squelch, and **Save tone** stores it in the memory. Save is refused when the memory has transmit encode on with a different tone, and a memory with no encode setting is saved with encode off, so a tone that was only heard is never transmitted by a later recall. DCS is receive only.
+- **Bookmark Scanner: FFT pre-screen and priority channel.** On a span of 96 kHz or wider the scanner reads the live spectrum and skips quiet channels inside the span without retuning to them. When the ticked banks fit in 80% of the span, the centre is parked once and only the tuning marker moves; if every channel is quiet the scan waits on the spectrum. The pre-screen is on by default, including for lists saved by earlier versions, and it passes over a channel less than 5 dB above the noise floor of the span whatever the list's threshold is; untick **Use wideband FFT to skip quiet in-span channels** if weak stations are being missed. One memory can be the priority channel, checked every 1 to 60 seconds during dwells and holds.
+- **Bookmark Scanner keeps your RF gain.** Scan hops and Restore no longer apply the gain and attenuation saved in each memory, and changing gain during a scan no longer pauses it.
+- **CHIRP CSV: receive DCS (`docs/CHIRP.md`).** Import and export carry receive DCS codes and polarity (`DTCS`, and the `Cross` modes `->DTCS`, `Tone->DTCS`, `DTCS->DTCS`). A code outside the standard set is reported and imported with squelch off.
+
 ## [2026.1210_001] — 2026-12-10
 
 Three contributions from rezolytics: a fix for a crash in the LED meters, live
