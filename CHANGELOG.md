@@ -7,6 +7,25 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1212_002] — 2026-12-12
+
+More for the RDF signal hunt: a direction hint, the roads already driven,
+MassGIS map backgrounds, zoom on every map, and Japanese, German and Spanish
+text for the hunt. Checked with automated tests and a window rendered from a
+generated drive. Nothing in it has been tried on the road.
+
+### Added
+
+- **RDF Session: direction hint (#705, `docs/RDFSession.md`).** As points accumulate, Field view says which way the signal has been getting stronger ("Try heading NE (48°) · about 3.5 dB stronger per 100 m"), whether it is rising or falling, and where the strongest point so far is from here. The map draws the same direction as an orange arrow from the antenna (**Direction hint**), dashed when the evidence is weak. Along one straight road it can only say ahead or behind and suggests a cross street. It is a suggestion for where to drive next, not a bearing to the transmitter: buildings, hills and the antenna bend real signals.
+- **RDF Session: roads driven (#705).** **Roads driven** highlights in magenta every road the antenna has been along in the session, whether or not the signal was on the air, so you can see what is already covered. The line is saved beside the journal as `<name>.track.csv` and drawn again when the session is opened.
+- **RDF Session: MassGIS map backgrounds (#705).** **Map** now offers **MassGIS streets** and **MassGIS aerial photos** (Massachusetts only) beside **Apple Maps** and **No background**. MassGIS map pictures are kept on the Mac once seen, so a place you have looked at still draws with no internet.
+- **RDF Session: zoom on every map (#705).** Magnifier buttons beside **Fit** on all backgrounds; Apple Maps also shows its zoom control, scale and compass. The plain and MassGIS maps can be dragged, and pinched on a trackpad.
+
+### Changed
+
+- **RDF Session: Japanese, German and Spanish text for the signal hunt and the Bluetooth GPS (#702).** The 44 strings added in 2026.1212_001 are translated. Not reviewed by a native speaker.
+- The **Apple Maps (online)** checkbox became the **Map** menu. The choice is remembered.
+
 ## [2026.1212_001] — 2026-12-12
 
 RDF Session learns to hunt a nearby signal by itself and to read a Bluetooth

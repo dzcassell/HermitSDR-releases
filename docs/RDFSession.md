@@ -505,3 +505,72 @@ rate or its serial settings. The reader was tested with generated NMEA
 through a pseudo-terminal, not with the receiver itself: whether macOS 27
 creates the serial port after pairing, and what the receiver sends, are the
 first things to check with the unit in hand.
+
+
+## Map backgrounds, zoom and roads driven
+
+**Map** chooses what is drawn behind the measurements:
+
+- **No background**: a plain plot. Nothing is downloaded.
+- **Apple Maps**: Apple's street map, downloaded from the internet as you
+  look at it.
+- **MassGIS streets** and **MassGIS aerial photos**: the Commonwealth of
+  Massachusetts base map and its 2023 aerial photographs, from the MassGIS
+  public tile service (`tiles.arcgis.com`). They cover Massachusetts only;
+  elsewhere the background stays empty. HermitSDR asks the server only for
+  the map pictures of the area on screen. Each picture is kept on this Mac
+  (in the Caches folder, up to about 400 MB, oldest removed first), so a
+  place you have looked at once still draws with no internet. To prepare
+  for a drive without internet, look over the area at the zoom you will
+  use while you are still connected.
+
+Google Maps is not offered. Google's map pictures need a paid API key and
+its terms do not allow keeping them for offline use.
+
+**Zoom.** Every map has **−** and **+** magnifier buttons beside **Fit**.
+Apple Maps also shows its own zoom control, scale and compass. On the other
+backgrounds you can drag the map to move it and pinch on a trackpad to zoom.
+**Fit** returns to showing everything. Dragging is off while **Follow GPS**
+is on.
+
+**Roads driven** highlights, in magenta, every road the antenna has been
+along in the session, whether or not the signal was on the air, so you can
+see which roads are already covered. A point is added each time the antenna
+has moved 8 metres; a GPS loss of more than 15 seconds breaks the line. It
+needs a GPS position source. The line is saved beside the journal as
+`<name>.track.csv` (seconds into the session, latitude, longitude, and a 1
+where a new stretch starts) and is drawn again when the session is opened.
+That file can be loaded into a mapping program as it is. It is not part of
+the journal: deleting it loses only the highlight.
+
+## Direction hint
+
+While points accumulate, HermitSDR works out three things from them and
+shows them in Field view under the hunt strip:
+
+- **Try heading NE (48°) · about 3.5 dB stronger per 100 m.** The direction
+  in which the recent points (the newest 40, within 2 km) have been getting
+  stronger, found by fitting a tilted plane to their levels. The same
+  direction is drawn on the map as an orange arrow from the antenna
+  (**Direction hint**). It needs at least six points spread over some
+  distance. "Fair hint" means the points agree well; "weak hint" (a dashed
+  arrow) means they agree loosely.
+- **Stronger toward W along this road · try a cross street.** When all the
+  points lie along one straight road, they can only say whether the signal
+  is stronger ahead or behind. Driving a cross street gives the second
+  direction.
+- **Getting stronger / weaker / holding steady**, comparing the newest
+  three points with the three before, and where the **strongest point so
+  far** is from here.
+
+This is a suggestion for where to drive next. It is not a bearing to the
+transmitter and not a position estimate: buildings, hills, power lines and
+the antenna's own pattern bend real signals, and a rubber-duck antenna
+inside a vehicle reads differently as the vehicle turns. Treat it as "warmer
+this way", confirm it by driving, and expect it to change as points
+accumulate. No hint is shown when the levels vary by less than a decibel or
+do not follow any slope.
+
+Zoom, the driven-road line, the hint and the tile arithmetic are covered by
+automated tests; the window was rendered from a generated drive, once over
+real MassGIS tiles. None of it has been tried on the road.
