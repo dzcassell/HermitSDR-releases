@@ -20,7 +20,7 @@ Public operator guide: [How To RDF With HermitSDR](https://hermitsdr.com/support
    field initially follows the tuned frequency until filled. **Use current
    signal** selects the tuned channel for later snapshots without retuning it;
    each observation keeps a stable signal reference and its actual context.
-3. Choose **Manual position**, **iPhone GPS**, or **TH-D75 GPS (USB)**, then **New session…** and
+3. Choose **Manual position**, **iPhone GPS**, **Bluetooth / serial GPS** or **TH-D75 GPS (USB)**, then **New session…** and
    choose a new `.hrdf` file. Existing files are refused rather than overwritten.
    Opening the window alone starts no recording or location sharing.
 4. **Manual:** enter signed decimal latitude/longitude (north/east positive)
@@ -382,3 +382,126 @@ Keep the WAV beside its journal when copying the evidence. Nothing is uploaded.
 Repeat stops with an unchanged antenna/receiver setup to assess repeatability.
 This feature makes no source-location, transmitter-power or ground-wave coverage
 claim. Live road/GPS/SSB and receiver-gain acceptance remain operator work.
+
+
+## Signal hunt: automatic points while the signal is on the air
+
+For the common case: you are near a transmitter that comes on the air from
+time to time, it is by far the strongest thing in the passband, and you want
+to drive around and see where it gets stronger without pressing anything.
+
+1. Tune the receiver to the signal yourself. Choose **Signal hunt setup
+   (automatic)** (Session box, or the **Target** menu in Field view). It takes
+   the frequency and mode the receiver is on, sets **Capture** to **Automatic ·
+   signal on the air**, a 3 second GPS age, switches to Field view and, if a
+   Dual XGPS receiver is paired, chooses it as the position source. It does not
+   tune the receiver or start recording.
+2. Check the GPS line, then **New session…**.
+3. Drive. The Field view strip shows **Listening · signal off** or **ON THE
+   AIR · averaging** with the live level, and the count of points saved.
+
+**What is saved.** About five times a second the recorder looks at the
+channel level and at how far it stands above the noise. When that margin
+reaches the **Signal at least** setting (6, 10, 15 or 20 dB; 10 by default),
+the signal counts as on the air. While it stays on, the level is averaged
+(as power, not as decibels) and saved as one map point every **New point
+every** interval (1, 2 or 5 seconds; 2 by default), so a long transmission
+leaves a trail. Each point holds the mean antenna position over the samples
+it averaged, the mean, peak and lowest level, the margin over the noise, its
+length, the count of samples, how far the antenna moved, and, for a receiver
+that reports dBm, the S-meter number. Both settings can be changed while
+hunting.
+
+**Rules of the gate.** The signal goes off 4 dB below the on threshold.
+Pauses shorter than one second (gaps between words in sideband speech) stay
+inside one transmission and are left out of the average, so they do not pull
+the level down. A burst shorter than 0.6 seconds (a static crash) saves
+nothing. A point whose samples had no current GPS position is still saved,
+without coordinates, as a flagged gap. Samples taken off the target
+frequency, during the one-second settling after a setting change, in ADC
+overload, while transmitting or with a stale meter are not measured; the
+strip then reads **Not measuring** with the reason.
+
+**What the level is.** For a receiver with a dBm meter (Hermes-Lite 2, ANAN,
+SDRplay with manual gain and others) it is the reported pre-AGC channel
+power, and the margin is that power over the panadapter noise estimate. The
+S number uses the usual scale: S9 is −73 dBm below 30 MHz and −93 dBm above,
+6 dB per S unit, and it is only as good as the receiver's calibration. With a
+rubber-duck antenna on 27 MHz every reading is far lower than a proper
+antenna would give; what matters for a hunt is that the readings rise and
+fall together as you move, so keep the antenna, its placement and the gain
+unchanged for the whole drive. For the TH-D75 the level is the raw USB IF
+figure (IF dBFS, gain unknown), there is no S number, and the map colours
+the points by how far the channel stood above the background in the IF
+spectrum. Use **Fast** spectrum averaging on the D75.
+
+**What it assumes.** The strongest thing in the passband is the target.
+Nothing is identified. If another station of similar strength shares the
+channel, its transmissions make points too; use **Sample here** with speaker
+tags, or SSB stops, for that case (see above). **Sample here** still works
+during a hunt for marking a spot by hand. SSB stops are not available in an
+automatic session.
+
+**Map.** Hunt points draw like any other measurement. **Values** (beside
+Strength overlay, on by default) writes each point's figure next to it:
+"S9+12 · −61" for dBm, "+18 dB" for the D75's margin. Where figures would
+overprint, the strongest are kept. **Strongest sample** centres the
+strongest recorded point. Colours show strength where you sampled, not
+where the transmitter is.
+
+**Export.** **Export ▸ Map points CSV (short)…** writes one line per map
+point: point number, UTC time, latitude, longitude, level, units, S-meter
+number, peak, dB over noise, duration, transmission number, kind (hunt,
+sample or ssb_stop), speed, course, position age, frequency, mode, receiver
+and flags. The full **CSV…** keeps every column and adds `s_meter` and the
+`hunt_*` columns on the right; **GeoJSON…** adds `s_meter` and a `hunt`
+object. The `.hrdf` journal remains the complete record.
+
+Covered by automated tests with generated levels and positions, and the
+window was rendered from a generated drive. Not yet tried on a radio, on the
+road or with a real transmission.
+
+## Bluetooth / serial GPS (Dual XGPS150A)
+
+**Position ▸ Bluetooth / serial GPS** reads a GPS receiver that sends NMEA
+0183 text over a serial port. It was added for the Dual XGPS150A; any
+receiver that sends GGA and RMC sentences from a GPS (`GP`) or multi-system
+(`GN`) talker over a `/dev/cu.` port should work, including USB GPS
+receivers.
+
+XGPS150A setup, from its owner's manual:
+
+1. Slide the mode switch **toward the USB socket**. That is the position for
+   Mac and Windows computers; the other position is for iPhone and iPad and
+   will not give a serial port.
+2. Hold the power button about three seconds. The blue light blinks slowly.
+3. Pair it in **System Settings › Bluetooth**. It appears as
+   `XGPS150-xxxxxx` (the last six characters come from its serial number).
+   If a code is asked for, use `0000` or `1234`.
+4. In the RDF window choose **Position ▸ Bluetooth / serial GPS**, pick the
+   port whose name starts `XGPS150`, and **Connect GPS**. **New session**
+   also connects by itself when a port is chosen. The blue light stops
+   blinking once the Mac is reading it; the manual notes that macOS shows
+   the receiver as "Not Connected" until an application opens it.
+
+The GPS line reports what the receiver is doing: connecting, connected with
+no data, searching for satellites, or position fix with the satellite count
+and HDOP. The receiver cannot be connected to two devices at once: if it is
+still linked to a phone, switch Bluetooth off there or move away. The USB
+socket only charges it.
+
+HermitSDR only reads from the port; it sends the receiver nothing. Sentences
+without a valid checksum, with no fix, or marked estimated, manual or
+simulated are never a position. A position's age is counted from when this
+Mac received it. NMEA gives HDOP, not an accuracy in metres, so each point
+carries the note **GPS uncertainty not reported**; for a receiver that
+reports dBm that note alone no longer excludes a point from the map. When
+the receiver switches off or goes out of range, the last position is dropped
+at once and samples become flagged gaps until it returns (reconnect with
+**Connect GPS**). The **Speed** setting matters only for USB receivers.
+
+The manual does not state which sentences the XGPS150A sends, its update
+rate or its serial settings. The reader was tested with generated NMEA
+through a pseudo-terminal, not with the receiver itself: whether macOS 27
+creates the serial port after pairing, and what the receiver sends, are the
+first things to check with the unit in hand.

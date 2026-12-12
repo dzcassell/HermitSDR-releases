@@ -7,6 +7,23 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1212_001] — 2026-12-12
+
+RDF Session learns to hunt a nearby signal by itself and to read a Bluetooth
+GPS receiver. Checked with automated tests and a rendered window from a
+generated drive. Nothing in it has been tried on a radio, on the road or with
+the Dual XGPS150A itself. The new text is in English in every language for now.
+
+### Added
+
+- **RDF Session: Signal hunt, automatic map points while the signal is on the air (#702, `docs/RDFSession.md`).** For hunting a nearby transmitter that is by far the strongest thing in the passband. Tune to it, choose **Signal hunt setup (automatic)** in **Radio → RDF Session…** (Session box, or the **Target** menu in Field view), then **New session…** and drive. Whenever the channel stands far enough above the noise (**Signal at least**: 6, 10, 15 or 20 dB; 10 by default) its level is averaged and saved by itself as a map point every 1, 2 or 5 seconds (**New point every**; 2 by default), with the GPS position, the mean and peak level, the dB over noise and, for a receiver that reports dBm, the S-meter number. Pauses between words do not lower the average, and static crashes shorter than 0.6 seconds save nothing. The Field view strip shows **ON THE AIR · averaging** or **Listening · signal off** with the live level and the count of points. With a TH-D75 the points hold its raw IF level and are coloured by how far the signal stood above the background; there is no S number for it. The hunt takes the strongest signal to be the target and identifies nothing: with two stations of similar strength, use **Sample here** and speaker tags as before. Covered by automated tests with generated levels and positions; not tried on a radio or on the road.
+- **RDF Session: Bluetooth / serial GPS, for the Dual XGPS150A (#702).** **Position ▸ Bluetooth / serial GPS** reads a GPS receiver that sends NMEA text over a serial port. For the XGPS150A: slide its mode switch toward the USB socket, pair it in System Settings › Bluetooth, pick the port whose name starts `XGPS150` and **Connect GPS**. The GPS line shows searching, or a fix with the satellite count. HermitSDR only reads from the receiver. It gives no accuracy figure, so each point carries a note saying so. Tested with generated GPS text through a simulated port; not yet tried with the receiver itself.
+- **RDF Session: levels written on the map, and a short points export (#702).** **Values** (beside **Strength overlay**) writes each point's figure next to it, such as "S9+12 · −61"; where figures would overprint, the strongest are kept. **Export ▸ Map points CSV (short)…** saves one line per map point with the time, latitude, longitude, level, S-meter number, peak and dB over noise. The full CSV gains `s_meter` and `hunt_*` columns and the GeoJSON gains `s_meter` and `hunt`.
+
+### Changed
+
+- **RDF Session: a GPS without an accuracy figure no longer hides dBm points (#702).** A measurement from a receiver that reports dBm, positioned by a GPS that gives no accuracy in metres, used to be drawn as excluded. It is now drawn in colour and still carries the note **GPS uncertainty not reported**. TH-D75 sessions are unchanged.
+
 ## [2026.1211_002] — 2026-12-11
 
 Nine receive-side and station additions, started from a comparison with Lyra
