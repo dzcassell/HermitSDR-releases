@@ -57,6 +57,41 @@ Only owned test children were stopped, followed by expected-MAC read-only idle
 confirmation. The installed SquareSDR 2 streaming app was left alone. No RF
 transmission or independent coherent two-antenna null test was performed.
 
+## Gain and phase remembered per band (#691)
+
+The diversity gain and phase are kept separately for each band, in the
+radio's receive profile. The best null on 40 m is not the best null on
+20 m, so each band keeps its own.
+
+- Tune to another band and the pad moves to that band's gain and phase.
+- Whatever sets the pair writes the entry for the band the dial is on: the
+  pad, **Reset**, the assistant, and **Find null** (both Apply and Restore).
+- The bands are the amateur bands of the band buttons, 160 m to 70 cm.
+  Every frequency outside them (broadcast, utility, the gaps between bands)
+  shares one "general" entry. With a transverter selected the general entry
+  is used, because the dial is then an intermediate frequency.
+- A band that has never been set uses the pair the profile had before this
+  feature. A profile saved by an earlier version has one pair: it applies
+  on every band until it is changed on one, and changing it on one band
+  leaves the others as they were.
+- The gain range is unchanged (×0 to ×2).
+- Transmitting. Steering by hand while keyed reaches the combiner exactly
+  as before. A band change made while the transmitter is keyed, tuning or
+  two-toning does not move the steering; that band's pair is recalled when
+  the over ends. Find null stays unavailable while keyed.
+- After a band change, Find null's **Restore** is cleared: it described the
+  band just left.
+
+The pair is not kept per antenna selection; one entry per band is all that
+is stored.
+
+Software checks: `DiversityBandMemoryTests` (profile round trip, a profile
+written by the earlier version, band-change recall including the general
+entry, the keyed deferral, value limits, and Find null writing the current
+band's entry through the real Find-null model) and the receive-profile
+smoke. Not tried on a radio: the recall has not been watched on an ANAN
+and the control has not been looked at on screen.
+
 ## Find null (#294, first slice)
 
 The diversity panel's **Find null** button is a finite measurement, not a

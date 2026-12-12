@@ -66,9 +66,10 @@ the bars with the scale. A range never limits tuning or anything else.
 ## Band grid
 
 The grid button beside the Bookmarks star opens the band keys as a grid
-with a group selector: **Ham Bands**, **Ham Bands VHF/UHF** and
-**Broadcast Bands**. Each key shows the mode it lands in in small type and
-the band you are on is lit. Only bands the connected radio can tune are
+with a group selector: **Ham Bands**, **Ham Bands VHF/UHF**,
+**Broadcast Bands** and **CB 11 m (receive)**. Each key shows the mode it
+lands in in small type (an 11 m key shows its frequency) and the band you
+are on is lit. Only bands the connected radio can tune are
 offered, and a group with none is left out.
 
 - A ham key is the same band key as elsewhere: it returns to the band's
@@ -79,6 +80,30 @@ offered, and a group with none is left out.
   when it is selected). The bands follow the medium-wave channel plan in MW
   Stations: with the 9 kHz plan the grid shows the Region 1 allocations,
   long wave included; with the 10 kHz plan it shows Region 2.
+- **CB 11 m (receive)** (#692) has one key for each of the forty citizens
+  band channels, 26.965 to 27.405 MHz, numbered as the FCC numbers them
+  (47 CFR §95.963). The numbers are not in frequency order everywhere:
+  channel 23 is 27.255 MHz, 24 is 27.235 MHz and 25 is 27.245 MHz, and five
+  10 kHz steps in the lower half (26.995, 27.045, 27.095, 27.145 and
+  27.195 MHz) have no channel. Above the keys are **channel down** and
+  **channel up** arrows with a readout between them: `Channel 19 ·
+  27.185 MHz` when the dial is within 100 Hz of a channel, `Between
+  channels · nearest 19` elsewhere in the band. The arrows step by channel
+  number, so 22, 23, 24 goes 27.225, 27.255, 27.235 MHz as on a CB set, and
+  wrap from 40 to 1; from between channels the first press lands on the
+  nearest channel. The grid stays open while you step. Coming from another
+  band a key tunes the channel in AM; inside 11 m your mode is kept, so
+  sideband listening survives a channel change. The
+  group is offered when the radio tunes past 27.405 MHz, and opens by
+  itself when the dial is in 11 m and no group has been chosen.
+
+  11 m is for listening. These keys set the receive frequency and mode and
+  nothing else. 11 m was not added to the ham band table, so it has no band
+  memory or band stack and no band key in the console row, and the
+  open-collector outputs, the amplifier band follow and the transmit
+  policy treat 27 MHz exactly as before: as a frequency between bands. A
+  package test pins the band table and checks that a transmit policy of
+  confirmed amateur ranges still refuses every channel.
 
 ## Copy Link
 
