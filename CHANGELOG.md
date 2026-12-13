@@ -7,6 +7,29 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1213_001] — 2026-12-13
+
+RDF Field view, made ready to be the one window on an iPad in the vehicle: a
+step-by-step guide, a Help page in plain words, a GPS status line, a map that
+fills the window, and a direction coach with a compass and an optional voice.
+Checked with automated tests and windows rendered from generated sessions.
+Nothing in it has been tried on the road, with a real GPS receiver, or on an
+iPad, and the voice has not been heard.
+
+### Added
+
+- **RDF Session: step-by-step guide in Field view (#707, `docs/RDFSession.md`).** A strip at the top shows the six steps of a session (**Radio**, **Target**, **Position**, **Record**, **Measure**, **Review**) with a tick on each one done, and one sentence saying what to do next. While recording it warns in orange when the radio stops reporting a level, when the GPS has no fresh position, or when a hunt is running with no GPS, so points saved with no place on the map are no longer a surprise found in the list. **Guide** in the title row hides it.
+- **RDF Session: Help (#707).** A **Help** button opens a page in plain words: what the session does, what you need, the steps, how to read the screen and the map, what to check when something looks wrong, what the map cannot tell you, and where the files go, with a link to the public guide. It is ordinary text, so it can be read by touch where hover text cannot.
+- **RDF Session: GPS line in Field view (#707).** A status light (green ready, orange no fresh position, red not connected or failed, gray no GPS), the kind of receiver and its name (for example "Dual XGPS (Bluetooth) · XGPS150-1A2B3C"), and what it reports (satellites, fix). Beside it are the controls that used to need the setup column: **Position from**, the GPS receiver's port, **Connect GPS** / **Disconnect GPS**, and for a typed position the latitude, longitude and **Place pin**.
+- **RDF Session: direction coach (#709, `docs/RDFSession.md`).** During a hunt, Field view shows a north-up compass with an orange arrow pointing where the saved points have been getting stronger, and one large instruction beside it such as **Head west.** When the GPS reports a direction of travel (moving faster than about 7 km/h) the instruction says which way to turn: **Keep going west.**, **Turn left, head west.**, **Turn right, head west.** or **Turn around, head west.**, and a small marker on the compass rim shows the way you are driving. When the level is falling and no direction is known, it points back to the strongest point so far. The arrow is pale and the instruction starts **Weak hint.** when the evidence is thin. It is the same estimate as the existing direction hint: a suggestion for where to drive next, not a bearing to the transmitter.
+- **RDF Session: Voice (#709).** A **Voice** checkbox under the compass speaks the instruction when it changes, no more often than every ten seconds, and again once a minute while it stays the same. Off by default; the choice is remembered. It uses the Mac's system voice on the Mac's sound output and goes through the spoken-status guard, so it stays silent while transmitting or while App audio is the armed transmit source.
+
+### Changed
+
+- **RDF Session: Field view no longer scrolls as a page (#707).** The map takes all the room under the pinned controls. The map settings moved behind **Map options…**, with **Follow GPS** and **Strongest sample** kept beside it; the list of points and the details of the selected one are behind **Details**. **Play history** shows when a session is open and not recording.
+- **RDF Session: during a hunt the speaker tag, antenna setup label and note are folded behind Tags and notes (#707).** The note for the next observation can now be typed in Field view.
+- Japanese, German and Spanish text for the 111 new strings. Not reviewed by a native speaker.
+
 ## [2026.1212_002] — 2026-12-12
 
 More for the RDF signal hunt: a direction hint, the roads already driven,

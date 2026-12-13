@@ -285,6 +285,54 @@ D75 as the primary receiver, explicitly choose **Tune target**, then start a
 new journal with **TH-D75 GPS (USB)** selected. Menu 981 must be USB. The D75
 IF screen can show AM while HermitSDR demodulates LSB.
 
+From 2026.1213_001 (#707) Field view is laid out to be the one window shown on
+an iPad in a vehicle. It does not scroll as a page; the map takes the room the
+pinned controls leave.
+
+- **Guide** (title row, on by default): a strip of six steps, **Radio**,
+  **Target**, **Position**, **Record**, **Measure**, **Review**, each ticked
+  when done, with one sentence for the next step. While recording, an orange
+  line warns when the receiver stops reporting a live level, when a GPS source
+  has no fresh position, or when a session on **Manual position** has no
+  coordinates or is an automatic hunt (every point then lands on the typed
+  spot). The state is `RDFFieldGuide` (`Integration/RDF/RDFFieldGuide.swift`).
+- **Help** (title row): a plain-language page in a popover, with a link to the
+  public guide. It needs no hover.
+- **GPS line**: a status light (`RDFGPSLight`: green ready, orange no fresh
+  position, red not connected or failed, gray no GPS), the kind and name of
+  the receiver, and its report. Beside it: **Position from**, the serial GPS
+  port, **Connect GPS** / **Disconnect GPS**, and for **Manual position** the
+  latitude, longitude and **Place pin**. The position source is still fixed
+  for the length of a session. The uncertainty radius, maximum GPS age and
+  serial speed remain in the setup column (**Target ▸ Edit session setup…**).
+- **Map options…** holds the background, overlays, units and filters.
+  **Follow GPS** and **Strongest sample** stay beside it. **Details** shows
+  the list of points and the selected point's record under the map.
+- During a hunt the speaker tag, setup label and note sit behind **Tags and
+  notes**.
+
+### Direction coach (2026.1213_001, #709)
+
+During a hunt, Field view shows a north-up compass (`RDFCoachDial`) and one
+instruction (`RDFCoachWords.phrase`). `RDFCoach`
+(`Integration/RDF/RDFCoach.swift`) derives it from `RDFGuidance`:
+
+- a direction hint gives **Head west.**; with a GPS course at 2 m/s or more it
+  becomes **Keep going**, **Turn left**, **Turn right** or **Turn around**
+  (within 35° is ahead, beyond 145° is behind);
+- no direction but a falling level and a strongest point at least 50 m away
+  points back to that point;
+- no direction and a rising level says **Getting stronger. Keep going.**;
+- otherwise the compass shows three dots and nothing is said.
+
+**Voice** speaks the instruction through `SpokenStatus.requestText`, so the
+spoken-status guard applies (silent while keyed or while App audio is the
+armed transmit source). `RDFCoachAnnouncer` speaks on a change of compass
+sector or turn, at most every 10 s, and repeats after 60 s. Speech goes to the
+Mac's default sound output, not to an iPad shown over Sidecar. The coach
+carries the limits of the direction hint: it is not a bearing to the
+transmitter, and along one straight road it can only say ahead or behind.
+
 New sessions accept GPS positions up to three seconds old. Setup offers a
 10-second policy for slower sources; the chosen policy is saved in the header
 and each observation. Missing, clock-mismatched and stale fixes remain flagged
