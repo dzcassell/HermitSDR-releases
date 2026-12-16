@@ -51,8 +51,11 @@ Connect.
   **Replacement** field appears: paste the new token and press Save. It is
   stored in place of the earlier credential and the station reconnects with
   it. The Station ID stays the same.
+- The station ID and the enrollment belong to this Mac. They are not part of
+  a settings export, and a file that carries another Mac's is not believed.
 - **Remove** deletes this station's credential for this router from the
-  Keychain. The router still knows the station under its ID, so sharing again
+  Keychain. If an enrollment is still waiting for its answer, a late answer
+  is ignored. The router still knows the station under its ID, so sharing again
   needs a replacement token from the administrator.
 
 What the window says when enrollment does not go through:

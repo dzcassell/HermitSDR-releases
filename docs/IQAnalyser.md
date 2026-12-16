@@ -7,8 +7,8 @@ listen to it or decode it from exactly that time and frequency. The window
 reads a file and draws; it does not touch the live receiver, and the
 recording is never changed.
 
-It opens one recording at a time: a HermitSDR `.hiq` file, a Band DVR
-segment, a WAV I/Q file, or a SigMF pair.
+It opens a HermitSDR `.hiq` file, a Band DVR segment, a WAV I/Q file, a
+SigMF pair, or one recording that is split over several such files.
 
 ## Using it
 
@@ -38,6 +38,52 @@ segment, a WAV I/Q file, or a SigMF pair.
    there and press Decode. Decode a Recording shows the interval in an
    **INTERVAL** line; *Whole Recording* there removes it. *Zoom to
    Selection* fills the view with the rectangle.
+
+### A recording split over several files
+
+Files can be put together in four ways:
+
+- **Choose…** takes several files at once, in any order. This works for every
+  format, SigMF pairs included.
+- The **Band DVR** menu lists *runs* above the single segments: segments that
+  follow each other on the same centre and sample rate with at most 15 minutes
+  between them. The DVR starts a new file every 5 minutes.
+- **Open All Parts** appears when a scheduled recording with *Split files at*
+  is opened. The app names those parts `…_<label>.hiq`, `…_<label>-p2.hiq`,
+  `…_<label>-p3.hiq` in one folder.
+- **Open All Parts** also appears for a WAV file whose `auxi` chunk names the
+  next file, as the RFSpace layout defines it (see `IQImport.md`). The chain is
+  followed from the file you opened to the end, in its folder only. When the
+  next file is not there, the status line says so.
+
+File names of other programs are not interpreted. SigMF defines no way to say
+that several pairs are one recording in time (a collection groups recordings
+without ordering them), so select the pairs under *Choose…*.
+
+Each file is placed on the time axis by the start time it carries, to the
+sample. What the axis then shows:
+
+- **A gap**, including a missing middle part, is a grey band as long as the
+  missing time.
+- **An overlap** is a yellow band. The earlier file is drawn until it ends.
+- Lengths from half a second up are written beside the band. Shorter ones
+  (Band DVR files change over within a fraction of a second) keep a thin line.
+  The **Files** menu gives the gap or overlap before every file to the
+  millisecond; picking a file brings it into view.
+
+A start time is only as good as the recorder's clock. Some names carry whole
+seconds, so a small gap or overlap can be a rounding of the start time rather
+than missing signal.
+
+Files must share sample rate, centre, sample format, I/Q order and transverter
+setting. A file that differs from most of the others is left out, and the red
+line says which and why. A `.hiq` file without a start time is left out too:
+open it alone once and set its start. At most 2,048 files and 7 days are shown
+together.
+
+A click replays the file that was recording at that time, and replay loops at
+the end of that file. A click in a gap says that nothing was recorded.
+*Decode Selection…* needs a selection inside one file.
 
 ### Finer detail
 
@@ -71,11 +117,14 @@ press *Visible Time* to read that stretch completely.
 The file is read in pieces of at most 32 FFT lengths (131 072 samples, 1 MB
 for a 4096-point FFT) through one buffer that is reused, so memory use does
 not grow with the length of the recording. The finished picture holds at
-most 1024 × 4096 values (16 MB).
+most 1024 × 4096 values (16 MB). Of a split recording one file is open at a
+time. No FFT runs over the edge of a file, which would draw a false burst
+across the whole span: it is taken on each side of the edge instead. A file
+shorter than one FFT is therefore listed but not drawn.
 
 ## Limits
 
-- One recording at a time. Several files as one project are not supported.
+- One recording at a time, in one file or split over several.
 - A WAV I/Q or SigMF file that does not say its centre or start asks for
   them once, in the same sheet as File → Open IQ Recording (see
   `IQImport.md`). Its samples are read at the file's own rate.
@@ -108,6 +157,14 @@ rectangle gives the right sample interval and tuning, that Decode a
 Recording's job is fed exactly that interval, that cancelling stops the
 worker before its next read, and that every read stays inside the fixed
 window.
+
+`Tests/DSPTests/IQAnalyserPartsTests.swift` does the same for split
+recordings with generated files: tones on both sides of a gap and an overlap,
+a missing middle part, each reason for leaving a file out, files written by the
+Band DVR store itself, the app's part names over two days, an `auxi` chain that
+loops, 22 GB of sparse files read in pieces of at most 32 FFT lengths, and
+clicks and selections handed to the file they fall in. No split recording of
+another program has been opened.
 
 Not verified: the window has not been looked at or used on screen, and the
 click has not been tried against a live replay in the running app. No

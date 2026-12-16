@@ -62,7 +62,9 @@ instead of the exact spot clicked:
 - everywhere else: the nearest whole kilohertz
 
 A plain click is unchanged. The dial lock holds a Shift-click like any
-other click.
+other click. A Shift-click on the VFO line does the same as anywhere else;
+a Shift-drag measures a bandwidth instead of tuning
+(`docs/PanadapterMeasurements.md`).
 
 ## Station name at the VFO line
 

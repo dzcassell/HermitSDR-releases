@@ -96,7 +96,8 @@ a file edited by hand:
 - **Calibration.** Forward-power calibration, the NetSDR calibration unlock
   and the radio calibration file.
 - **This installation's own records.** Update and crash-report bookkeeping,
-  the anonymous usage identifier, window positions.
+  the anonymous usage identifier, window positions, and the Cloud Router
+  installation ID, station IDs and enrollment records.
 
 More rules apply to a restore:
 

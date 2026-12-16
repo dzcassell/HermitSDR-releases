@@ -33,8 +33,11 @@ Verified end-to-end through `AirspyDiscovery`, `AirspyLink`, and `IOUSBHostAirsp
 2. Open HermitSDR’s Connect sheet and select the Airspy USB entry.
 3. Use **Settings → Hardware** for gain, attenuation and supported bias-T controls.
 
-HF+ Discovery has separate HF and VHF bands. Stay within the applicable hardware
-band when tuning. The HF+ Dual Port and the Discovery use the same USB family.
+The HF+ and the HF+ Discovery have separate HF and VHF bands. Airspy publishes
+HF up to 31 MHz and VHF from 64 to 260 MHz for both, so nothing between 31 and
+64 MHz (6 m included) is received. The receiver accepts such a frequency without
+an error. HermitSDR does not stop you tuning there; it shows "No reception here"
+at the top of the spectrum. The HF+ Dual Port and the Discovery use the same USB family.
 The hardware measurements here were taken on the Discovery.
 
 ## Architecture

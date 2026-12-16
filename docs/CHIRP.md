@@ -100,9 +100,10 @@ quotes only where a cell needs them.
 | SAM, DSB | `AM` (reported) |
 | DATA-U, DATA-L | `DIG` (DATA-L reported: it reimports as DATA-U) |
 
-Filter width and shift, LNA gain, attenuation and FM deviation have no CHIRP
-column and are reported once per memory that carries them; sub-hertz
+Filter width and shift, LNA gain, attenuation, FM deviation and an on-air
+schedule have no CHIRP column and are reported once per memory that carries them; sub-hertz
 frequencies round to 1 Hz. The export status line names the count and the
-fields that had no column. A CHIRP export reimported into HermitSDR
+fields that had no column. An import never clears the schedule of a memory
+it matches or replaces. A CHIRP export reimported into HermitSDR
 reproduces the exported memories exactly (test-pinned with a 20-row fixture
 of 2 m / 70 cm repeaters, simplex, split, DCS, airband AM, DMR and D-STAR rows).

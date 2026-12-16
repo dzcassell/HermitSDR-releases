@@ -230,8 +230,12 @@ What changes while a comparison runs, and what does not:
   and streams go on as before, and they carry the local receiver only.
 - The **main speaker output is silent** and the local receiver is heard
   through the comparison switch instead, so that it can be delayed. Your
-  volume and mute apply to it. A second local output, if you have set one
-  up, still plays the local receiver undelayed.
+  volume and mute apply to it. If the radio's own audio output is on as
+  well (**Radio audio output** on an ANAN, or the HL2 audio codec board),
+  it plays the same audio as the comparison speaker: the selected receiver,
+  with the same delay. Its own level applies, not the Mac's volume and
+  mute. A sub-receiver sent to its own output device is not part of the
+  comparison and is left as it is.
 - While you transmit, the comparison is silent and the main speakers
   return, so sidetone and the transmit monitor are heard as usual. Hearing
   your own signal on the remote receiver is not offered.
@@ -275,7 +279,7 @@ itself.
   unattended" rule lives.
 - `Tests/DSPTests/KiwiLoopbackServer.swift` and `KiwiTests.swift`.
 - Receiver Compare: `HermitSDR/App/ReceiveCompare.swift` (delay, A/B
-  switch, follow rule), `ReceiveCompareDelay.swift` (the envelope rings
+  switch, follow rule, and what the radio's own output plays), `ReceiveCompareDelay.swift` (the envelope rings
   and the delay estimate), `ReceiveCompareService.swift` (the second link
   and its receive chain), `ReceiveCompareModel.swift` and
   `Views/ReceiveCompareView.swift`; `Tests/DSPTests/ReceiveCompareTests.swift`

@@ -13,10 +13,17 @@ only at set times (UTC)**. Choose the days and type a start and a stop as
 - The day belongs to the start: Monday 2300–0100 runs from Monday 23:00 UTC
   to Tuesday 01:00 UTC. The same start and stop means the whole 24 hours
   from that time; a stop of `2400` is the end of the day.
+- **Add Another Time** gives a memory more days and hours, up to four sets,
+  for a station with more than one broadcast. It is on the air when any of
+  them says so.
+- Under the times the editor says "On the air now, until 0200 UTC." or "Off
+  the air now. Next: Mo 0100 UTC, in 6 d 23 h."
 - While a scheduled memory is off the air its panadapter label is faded and
   has a dashed border; on the air it has a solid border. A memory without a
   schedule has no border and is always on. The list shows a clock beside
-  each scheduled memory, green while it is on.
+  each scheduled memory: filled and green while it is on, with a cross
+  while it is off. Its tip has the times and the next start, and VoiceOver
+  reads the state. Labels and clocks follow the UTC minute.
 - Recalling a memory always works, on the air or not.
 - **Bookmark Scanner** has a new setting per list, **Skip memories that are
   off the air**. It is off by default. With it on the scanner passes over
@@ -25,8 +32,12 @@ only at set times (UTC)**. Choose the days and type a start and a stop as
   list is off the air.
 
 Memories saved by earlier versions are read unchanged and are always on the
-air. The schedule travels in the JSON library export and import; the CSV
-spreadsheet and CHIRP exports do not carry it.
+air. The schedule travels in the JSON library export and import and in the
+settings backup. The CSV spreadsheet has it as text in its last column,
+`on_air_schedule_utc`. CHIRP has no column for it: an import that replaces a
+memory keeps that memory's schedule. A version before several times were
+possible keeps such a memory and uses its first set only; editing bookmarks
+there drops the others.
 
 ## Bookmark labels on the panadapter
 

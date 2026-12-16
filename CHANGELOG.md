@@ -7,6 +7,48 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1216_001] — 2026-12-16
+
+A round of fixes and receive-side additions, starting with the bouncing
+**Update Available!** chip, which now opens the update when you click it.
+Nothing in the transmit path changed. Checked with automated tests and demo
+builds. Nothing here has been tried on a radio, on the road, off the air or by
+ear, or with a live Discord, OBS or Soniox connection.
+
+### Added
+
+- **Help button in tool windows.** Tool and decoder windows have a **?** in the title bar that opens the manual at that tool's section.
+- **Panadapter ruler.** Shift-drag across the spectrum or waterfall to measure a signal's width. It never tunes, and the figure stays for a few seconds.
+- **Waterfall scroll-back length.** Choose how far back the waterfall goes, with the time and memory each choice needs, in **View ▸ Waterfall** and the Performance window. The default is unchanged.
+- **DCS code readout.** The FM controls show the last DCS code heard and its equivalent codes, and **Use for DCS Squelch** sets the receiver's squelch to it. Transmit settings are not touched.
+- **IQ Analyser opens recordings split over several files ([docs](docs/IQAnalyser.md)).** Gaps and overlaps are marked, and files that do not belong together are refused with the reason.
+- **Packet: IL2P at 9600 Bd (#591, [docs](docs/DigitalModes-Window.md)).** IL2P packets are decoded beside ordinary 9600 Bd packet, in either polarity, in Digital Modes, recordings and the KISS port. Receive only; checked with generated signals.
+- **Custom contest.** Set your own serial or fixed-text exchange, bands, modes, duplicate rule, points and multiplier for a contest HermitSDR does not know.
+- **Decoder logs: compression and a size limit.** Older decoder logs can be compressed, and the total size can be capped so the oldest are deleted first. Both are off by default, and a preview shows what would change before you agree.
+- **Bookmarks: up to four on-air times each**, with text saying whether the station is on now or when it is next on. The CSV export includes the schedule. If an older version of HermitSDR edits the bookmark, it keeps only the first time.
+- **Bookmark Scanner: hit table.** The activity list can be shown as a sortable table with count, highest and lowest level and when each was last heard. Search Scan's table now sorts too. Both copy as CSV, and a double-click tunes.
+- **Airspy HF+: coverage notice.** The spectrum says so when you tune between 31 and 64 MHz, where the receiver has no coverage.
+
+### Changed
+
+- **Receiver Compare: the radio's own audio output matches the Mac.** It plays the selected receiver with the same delay; before, it played the local receiver undelayed.
+- Bookmark labels no longer work out their schedules again on every redraw while you pan.
+- Shift-click close to the VFO line now snaps to the channel raster, as it does elsewhere on the spectrum.
+- Japanese, German and Spanish text for the new strings. Not reviewed by native speakers.
+
+### Fixed
+
+- **Update Available! chip (#716).** Clicking the bouncing chip opens the update. Before, most clicks on it fell through to the **Reset Layout** button underneath.
+- **RDF Session:** a slow disk no longer ends the recording. Samples wait in order, up to five minutes' worth, and the window says how many are waiting. If a write fails, the message says how many records were lost.
+- **RDF Session:** the roads-driven line is no longer cut off on a long drive. The file keeps every point, and the map draws a thinned copy. If the line cannot be saved, the window says so.
+- **Tuning aids:** beeps share one sound output opened in the background, so they no longer hold up the window.
+- **Cloud Router:** a settings file from another Mac no longer brings that Mac's station ID with it, and removing the station credential while enrolling now cancels the enrollment.
+- **Bookmarks:** replacing bookmarks from a CHIRP file no longer erases their on-air schedules.
+- **Discord:** HermitSDR stops retrying when Discord refuses for good, resumes a dropped session properly, and recovers when Discord stops answering.
+- **OBS:** a kick from OBS is respected, and a connection that closes or fails is no longer shown as connected.
+- **Receiver Transcription:** Soniox key and billing errors are shown.
+- Stopping Discord or OBS while it is still connecting no longer leaves a connection open.
+
 ## [2026.1215_001] — 2026-12-15
 
 A large round of fixes and receive-side work: more reliable RDF sessions, an

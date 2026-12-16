@@ -97,7 +97,9 @@ format" appendix (chunk id `auxi`, 164 bytes, little-endian):
 | 60 | 8 | unused |
 | 68 | 96 | next file name |
 
-HermitSDR needs the first 48 bytes and accepts a chunk that stops there.
+HermitSDR needs the first 48 bytes and accepts a chunk that stops there. The
+next file name is used by the IQ Analyser to offer a split recording as one
+(`IQAnalyser.md`): only a `.wav` name, without its folder, is taken from it.
 An all-zero start time means "no clock" and the start is asked for. A
 centre below 1 kHz is ignored (an unset field).
 

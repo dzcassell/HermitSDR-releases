@@ -8,6 +8,35 @@ sits in a channel and how the band compares with a trace stored earlier.
 Receive only: nothing here can arm, key or change the transmit path, and
 nothing leaves your Mac.
 
+## Quick bandwidth ruler (Shift-drag)
+
+For a reading that needs no panel, hold **Shift** and drag across the
+spectrum or the waterfall of the main window. The start, the end and the
+span between them are drawn while you drag, stay four seconds after you let
+go and then fade. With Reduce Motion on they disappear without the fade.
+
+- It only measures. It does not tune, move the filter or a notch, or
+  transmit, even when you start on the VFO line or a notch bar, and the dial
+  lock does not affect it.
+- The frequencies are the ones the pointer readout shows, so a transverter
+  is included; with an external rig's IF tap they follow the ruler labels.
+  The digits match the zoom: 10 Hz steps when a point of the screen is 10 to
+  100 Hz wide, down to 1 Hz zoomed in.
+- The ruler is anchored to frequencies: it stays on the signals if you pan
+  or zoom before it fades.
+- A Shift-click without a drag still tunes to the nearest channel
+  (`docs/TuningShorthand.md`).
+
+What already had a modifier there, and why plain Shift was free: ⌘-drag
+tunes (with ⇧, ⌥ and ⌃ as its speed keys), ⌥-drag on the waterfall rewinds,
+⌥-drag on the dB scale changes the range, and a right-click places a notch
+(Control is left alone because a Control-click is macOS's right-click). A Shift-drag did the same as
+a plain drag: it panned. Three places keep their own drag whatever is held:
+the yellow filter handles (Shift-drag there slides the passband), the dB and
+frequency scales, and the waterfall in 3D view. While Measure is open its
+markers take the pointer in the spectrum pane; use the ruler on the waterfall.
+The separate receiver windows do not have the ruler.
+
 ## Where
 
 Choose **Measure** at the top of the spectrum pane. A panel opens at the top

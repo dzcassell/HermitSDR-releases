@@ -12,7 +12,8 @@ separate, transmit-gated milestone and is deliberately absent here.
 ## Rule sets
 
 Rules are data (`ContestRuleSet`, `HermitSDR/Integration/Logbook/ContestRules.swift`),
-each with a version, the sponsor's URL and the revision transcribed. Three ship:
+each with a version, the sponsor's URL and the revision transcribed. Three ship, and
+a [custom contest](#custom-contest) takes the rules you enter:
 
 | Rule set | Exchange | Dupes | QSO points | Multiplier | Cabrillo |
 | --- | --- | --- | --- | --- | --- |
@@ -25,8 +26,34 @@ six bands 160–10 m. The logger shows when the dial is outside the contest's
 bands or the mode is not a contest mode, but it still logs — the sponsor's
 checker, not the logger, decides what counts.
 
-A serial-number exchange (`STX` / `SRX`) is supported by the model and
-tested with a synthetic rule set; no serial contest ships in this slice.
+### Custom contest
+
+For a contest that is not in the table, pick **Custom contest** and fill
+**Contest rules** from the sponsor's rules:
+
+- **You send** and **You receive**: a serial number, or a short text (up to 20
+  letters, digits, spaces and `/ - + .`). The text you send is the same for every
+  station and is entered under **Your exchange**.
+- **Signal reports**: whether RST is part of the exchange. Off also leaves it
+  out of the Cabrillo QSO lines.
+- **Work a station**: once per band, once per band and mode, or once in the
+  whole contest. Any further contact is a dupe: logged, worth nothing.
+- **Points** a contact, 0 to 100, for CW, phone and digital.
+- **Multiplier**: none (the score is the sum of the points), or CQ zones plus
+  countries, each once per band, counted as for CQ WW.
+- The **modes** and the **bands** (160 m to 70 cm) the contest allows.
+  A contact outside them is marked and still logged.
+
+The rules are locked while the contest runs and are kept with the session. One
+custom contest is kept at a time.
+
+The app does not name the contest for you. Contacts carry `CONTEST_ID`
+`CUSTOM`, and the Cabrillo sheet opens with `CONTEST: CUSTOM`: **type the name
+the sponsor asks for there before you export**, and check the claimed score
+if the sponsor has multipliers or points this window cannot express (states,
+prefixes, distance, bonus stations). Serials are written to `STX` / `SRX`, and
+the exchange, serial or text, to `STX_STRING` / `SRX_STRING`, so ADIF and
+Cabrillo both carry it. Call history does not pre-fill a custom exchange.
 
 **Known gaps against the sponsors' scoring.** CQ WW counts the WAE
 multipliers (IT9, GM/Shetland, TA1, 4U1V, JW/b) and IG9/IH9 as separate
@@ -53,7 +80,9 @@ the rule set's Cabrillo token and whose time lies inside the session. There
 is no second store: edit or delete a contact in the QSO Log and the score
 follows. A contact deleted from the recent list is removed through the same
 backed-up logbook replace as the QSO Log, and a serial already sent is never
-reused (the next serial only ever increases).
+reused (the next serial only ever increases). After a restart the counter
+carries on; if it is behind the session's logged contacts, the next serial is
+one past the highest one logged.
 
 If the rules are re-transcribed after a session started, the window says the
 edition changed and scores with the current one.
@@ -269,7 +298,7 @@ the sponsor's template
 ## Not in this slice
 
 ESM / F-key message sending (CW or voice), Winter Field Day, a shipped
-serial-number contest (CQ WPX), assisted/unassisted controls beyond the
+serial-number contest with its own multipliers (CQ WPX), assisted/unassisted controls beyond the
 Cabrillo header, shared serial allocation, per-radio contest profiles and
 restoring pre-contest receiver settings on exit. For call history: a shipped
 state QSO party rule set, automatic downloads of published files (by

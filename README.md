@@ -31,7 +31,26 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1215_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1216_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1216_001
+
+- **Help button in tool windows.** Tool and decoder windows have a **?** in the title bar that opens the manual at that tool's section.
+- **Panadapter ruler.** Shift-drag across the spectrum or waterfall to measure a signal's width. It never tunes, and the figure stays for a few seconds.
+- **Waterfall scroll-back length.** Choose how far back the waterfall goes, with the time and memory each choice needs, in **View ▸ Waterfall** and the Performance window. The default is unchanged.
+- **DCS code readout.** The FM controls show the last DCS code heard and its equivalent codes, and **Use for DCS Squelch** sets the receiver's squelch to it. Transmit settings are not touched.
+- **IQ Analyser opens recordings split over several files ([docs](docs/IQAnalyser.md)).** Gaps and overlaps are marked, and files that do not belong together are refused with the reason.
+- **Packet: IL2P at 9600 Bd (#591, [docs](docs/DigitalModes-Window.md)).** IL2P packets are decoded beside ordinary 9600 Bd packet, in either polarity, in Digital Modes, recordings and the KISS port. Receive only; checked with generated signals.
+- **Custom contest.** Set your own serial or fixed-text exchange, bands, modes, duplicate rule, points and multiplier for a contest HermitSDR does not know.
+- **Decoder logs: compression and a size limit.** Older decoder logs can be compressed, and the total size can be capped so the oldest are deleted first. Both are off by default, and a preview shows what would change before you agree.
+- **Bookmarks: up to four on-air times each**, with text saying whether the station is on now or when it is next on. The CSV export includes the schedule. If an older version of HermitSDR edits the bookmark, it keeps only the first time.
+- **Bookmark Scanner: hit table.** The activity list can be shown as a sortable table with count, highest and lowest level and when each was last heard. Search Scan's table now sorts too. Both copy as CSV, and a double-click tunes.
+- **Airspy HF+: coverage notice.** The spectrum says so when you tune between 31 and 64 MHz, where the receiver has no coverage.
+- **Receiver Compare: the radio's own audio output matches the Mac.** It plays the selected receiver with the same delay; before, it played the local receiver undelayed.
+- Bookmark labels no longer work out their schedules again on every redraw while you pan.
+- Shift-click close to the VFO line now snaps to the channel raster, as it does elsewhere on the spectrum.
+- Japanese, German and Spanish text for the new strings. Not reviewed by native speakers.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/73 detections for the DMG, SHA-256 `01ee011637d93313175d6144a9edf236d08cd9e56f60aca2bee4fbfec3e7f425`.
 
 ## New in 2026.1215_001
 

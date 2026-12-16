@@ -94,14 +94,16 @@ One row per channel: last and first heard (UTC), frequency, mode, peak and
 minimum level, peak over the noise floor, total duration and how many
 times it was found. Levels are antenna dBm on a calibrated radio (the same
 calibration as the pointer readout) and dBFS otherwise. The log holds 2,000
-channels for the session and is not saved; **Export CSV…** writes it:
+channels for the session and is not saved. Click a column heading to sort.
+**Copy CSV** puts the log on the clipboard and **Export CSV…** writes it:
 
 ```
 first_seen_utc,last_seen_utc,frequency_hz,frequency_mhz,mode,peak_dbm,minimum_dbm,peak_over_floor_db,duration_s,count
 2026-11-18T11:06:40Z,2026-11-18T11:07:43Z,118325000,118.325000,AM,-85.0,-97.0,25.0,9.4,2
 ```
 
-Right-click a row to **tune** to it (stops the scan), **save it as a
+Double-click a row to stop the scan and tune to it. Right-click a row to
+**tune** to it (stops the scan), **save it as a
 bookmark**, **add it to a Bookmark Scanner list** (the bookmark is made if
 needed), **lock it out** or remove it.
 

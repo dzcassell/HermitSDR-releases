@@ -46,8 +46,37 @@ and follows when you resize the window or change the waterfall speed.
 - The waterfall never stretches rows, so a span shorter than one row per
   pixel shows one row per pixel. At 30 rows a second a 400-pixel waterfall
   shows at least 13 seconds.
-- It cannot show more than the history the waterfall keeps. If 10 minutes
-  does not fit, it shows all it has.
+- It cannot show more than the history the waterfall keeps (**Scroll-Back
+  Length**, below). If 10 minutes does not fit, it shows all it has.
+
+## Scroll-back length
+
+**View › Waterfall › Scroll-Back Length**, or **Waterfall scroll-back** in
+**Station › Performance**, sets how much waterfall the app keeps. Every
+choice shows about how long it lasts at the current waterfall speed and what
+it costs in GPU memory:
+
+| Rows | At 30 rows/s | At 10 rows/s | Memory |
+| ---: | --- | --- | ---: |
+| 2,048 | 68 s | 3.4 min | 32 MB |
+| 4,096 | 2.3 min | 7 min | 64 MB |
+| 8,192 | 4.6 min | 14 min | 128 MB |
+| 16,384 (default, as before) | 9 min | 27 min | 256 MB |
+
+- The whole history is one GPU texture, and 16,384 rows is the tallest
+  texture every supported Mac accepts. That is why there is no longer choice.
+  Lower the waterfall speed to make the same memory last longer.
+- A change applies at once, without a pause in reception. Making it shorter
+  drops the oldest rows for good; making it longer keeps everything there and
+  fills up from then on. The scroll speed does not change.
+- The resource budget (`docs/PerformanceBudget.md`) still has the last word:
+  under memory pressure it can hold fewer rows than you chose. The
+  Performance window shows the rows in use.
+- Dragging the display past the edge of the sampled span uses a second
+  texture of the same size until two seconds after the drag.
+- This is the picture only. The RF time machine's own buffer is separate:
+  Option-click rewinds no further than that buffer reaches.
+- **Reset Display to Defaults** leaves the length alone.
 
 ## Peak hold decay
 

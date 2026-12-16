@@ -36,7 +36,13 @@ The scanner organises existing station memories into **banks** (such as *2m Repe
    recalling it never transmits a tone that was only heard), click the **`N` lockouts** badge to unlock individual channels,
    and sort Activity by **Recent** or **Most active** (with hit counts and one-click
    **Tune** when paused or stopped, which applies the saved memory and discards
-   pre-scan Restore).
+   pre-scan Restore). **Table** shows one row per memory instead: when it was
+   last heard (UTC), name, frequency, mode, highest and lowest level and count.
+   Click a heading to sort; double-click a row, with the scan paused or stopped,
+   to tune it like **Tune**. **Copy CSV** and **Export CSV…** take every row.
+   Levels heard during a hold are added when the scan moves on; levels below the
+   threshold are not counted. The table covers the current session: Clear or the
+   next Start empties it.
 
 | Control | Bounds / meaning |
 | --- | --- |

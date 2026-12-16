@@ -39,7 +39,8 @@ Public operator guide: [How To RDF With HermitSDR](https://hermitsdr.com/support
 6. Add a note for the next observation as needed. **Stop** closes the session;
    closing the window leaves an explicitly started session running. Stop ends
    RDF recording only; stop location sharing in the phone app separately when
-   finished. Quitting the app stops capture; a pending final write may need prefix recovery.
+   finished. Quitting the app stops capture; a pending final write may need prefix recovery,
+   and samples still waiting for a slow disk (the window says so) are lost.
 
 Positions and receiver data are written locally only after New session. The
 session file contains sensitive location history. No upload or telemetry of
@@ -149,10 +150,15 @@ A missing end marker is reported as unfinished recovery. A failed Open keeps
 whatever session was already displayed. This is not automatic append/resume.
 
 Bounds: 36,000 observations, 64 MiB on disk, 16 KiB per record and bounded text
-fields. The model permits one append in flight; if automatic capture overtakes
-storage, it stops instead of building an unbounded write queue. Successful rows
-are added to the map only after the append completes. A disk error stops
-recording and preserves whatever complete prefix was saved. Load and export
+fields. One append is in flight at a time. While it runs, continuous samples and
+hunt points wait in order, with the time and position of the moment they were
+taken. If the write takes about a second or more the window says in orange how
+many samples are waiting and that recording continues. Up to 300 can wait (five
+minutes at 1 Hz). Only a full queue ends the recording; the message says so, and
+the waiting samples are still written if the disk recovers. Stop also
+waits for them. Rows are added to the map only after the append completes. A
+disk error stops recording, keeps the complete prefix that was saved and says
+how many records were not. Load and export
 run on a utility task; append/fsync runs on a dedicated actor. No radio/audio
 real-time callback does file IO or map work. Session files are created with
 owner read/write permissions and existing symlinks/files are not overwritten.
@@ -597,6 +603,13 @@ needs a GPS position source. The line is saved beside the journal as
 where a new stretch starts) and is drawn again when the session is opened.
 That file can be loaded into a mapping program as it is. It is not part of
 the journal: deleting it loses only the highlight.
+
+The length of the drive is not limited. The file keeps every point; the app
+holds at most 20,000 of them for drawing (all of them up to about 160 km) and
+beyond that thins the whole road evenly, keeping the ends of every stretch.
+Opening a long session reads the file piece by piece in the background and
+thins it the same way. If the file cannot be written, the window says that the
+roads are not being saved; the measurements are not affected.
 
 ## Direction hint
 

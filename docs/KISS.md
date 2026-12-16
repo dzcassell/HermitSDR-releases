@@ -63,7 +63,7 @@ not been verified: [DigitalModes-Window.md](DigitalModes-Window.md) ›
 FX.25 error-corrected packet.
 
 Stations that send IL2P (the NinoTNC's packet format, which is not AX.25
-on the air) are decoded as well, on both ports and in either polarity. A
+on the air) are decoded as well, on all three ports and in either polarity. A
 client receives the AX.25 frame the packet carried: unchanged when the
 sender wrapped the whole frame (header type 0), rebuilt from the IL2P
 header when the sender translated it (type 1). A rebuilt frame has the

@@ -98,6 +98,8 @@ hermitsdr-<log>_<UTC period>_<number>.csv
   same period.
 - Quitting and starting again inside a period carries on in that period's
   newest file. The header is not written twice.
+- A finished file that has been compressed has `.gz` added to its name:
+  `hermitsdr-ft8_2026-12-02_001.csv.gz`.
 - The names sort by time, and a file's age can be read from its name.
 
 ## What is in the files
@@ -310,8 +312,8 @@ A folder you chose may hold your own files. A file is removed only when
 2. The log's folder is a real folder, not a symbolic link.
 3. The file is directly in that folder. Subfolders are never looked into.
 4. It is an ordinary file: never a symbolic link, never a folder.
-5. Its whole name is exactly the pattern above for **that** log, with a real
-   date. `hermitsdr-ft8_2026-01-01_001.csv.bak`, `…_001 copy.csv`,
+5. Its whole name is exactly the pattern above for **that** log (with or
+   without `.gz`), with a real date. `hermitsdr-ft8_2026-01-01_001.csv.bak`, `…_001 copy.csv`,
    `…_001.CSV`, a file of another log, and anything else in the folder are
    left alone.
 6. It is not the file being written.
@@ -322,7 +324,71 @@ A folder you chose may hold your own files. A file is removed only when
 
 A file dated in the future, or a Mac clock that has jumped backwards,
 removes nothing. A file under **Never (one file)** has no end date and is
-never pruned. When in doubt, the file stays.
+never pruned by age. When in doubt, the file stays.
+
+## Compressing finished files
+
+**Compress**, off by default for every log, replaces finished files with
+gzip copies (`.csv.gz`). A double-click in the Finder unpacks one. Text like
+this usually shrinks to a fifth or less.
+
+- **Finished** means that nothing will be added: the file's period has ended,
+  or a later number of the same period exists. The file being written is
+  never compressed.
+- It runs when the switch is turned on, when the app starts and each time the
+  log starts a new file, one file after another in the background. Logging
+  carries on meanwhile.
+- The copy is written as `….csv.gz.partial`, put on the disk, read back,
+  unpacked and compared with the original byte for byte. Only then does it get
+  its final name, and only after that is the original deleted. If the app or
+  the Mac stops at any point, the original, the finished copy or both are
+  there. The next run completes the work.
+- The copy keeps the original's modification time, so **Keep** treats it as
+  the same file. Prune Now, the total cap and the file count include it.
+- Left alone: links, files another program has locked, files that change
+  meanwhile, files that iCloud Drive has moved off this Mac, and a file whose
+  `.csv.gz` already exists with other contents. If you unpack a file in the log's folder, your
+  unpacked copy stays until it is as old as **Keep** allows or the total cap
+  reaches it.
+- A full disk, a read-only folder or a missing volume stops the run and is
+  shown in the log's block. The next new file tries again.
+- Quitting stops a compression at once; its file stays as it was.
+
+## Total size cap
+
+**Total cap**, off by default, limits what one log's files take up together.
+When the log passes the cap, the oldest finished files are deleted until it
+fits. This is checked when the app starts, when the log starts a new file and
+as the current file grows.
+
+- Picking a cap first shows which files it would delete now. Nothing is set or
+  deleted until you press **Set Cap and Delete**. A cap that would delete
+  nothing now is set at once. After that, files go without asking.
+- The file being written counts, but is never deleted. If it alone is larger
+  than the cap, every finished file goes and the log stays over the cap. Use a
+  **Size limit** or a shorter **New file** period well below the cap.
+- The age comes from the period in the name; for **Never (one file)** logs
+  split by a size limit, from when a file was last written.
+- A cap deletes under **Keep for ever** too.
+- Rules 2 to 6 above hold here as well. If a file cannot be deleted, the run
+  stops there; no newer file is deleted in its place.
+- With **Compress** on, files are compressed first and the cap is applied to
+  what is left.
+- The cap belongs to the folder it was confirmed for. After a change of folder
+  it does nothing until you press **Review…** and confirm the list for the new
+  one. A folder that is missing or unreadable cannot be checked and gets no cap.
+
+## Importing settings
+
+A settings file (Settings export and import) never starts or speeds up the
+deletion of logs on this Mac:
+
+- A log already on here in the same folder keeps this Mac's total cap, keeps
+  its files at least as long as before, and stays compressed only if
+  **Compress** is on in both.
+- A log the file switches on, or moves to another folder, starts with
+  **Keep: For ever**, no cap and no compression. Set them again if you want them.
+- A file with no log settings in it leaves this Mac's log settings as they are.
 
 ## When the folder has a problem
 
@@ -363,15 +429,17 @@ and the settings copy are kept. They stay where they are in this version.
   check character.
 - Moving recordings, received images, the logbook and exports under the
   master folder.
-- Compressing finished files; a total size cap per log.
 - A retention other than the listed choices, and a size limit other than
-  1 MB, 10 MB, 100 MB or 1 GB, can only be set in the settings file.
+  1 MB, 10 MB, 100 MB or 1 GB, can only be set in the settings file. A total
+  cap written there by hand needs `totalCapFolder`, the log's folder, with it.
 
 ## What was and was not verified
 
 Naming, rollover (including the year boundary), the size-limit numbering,
 relaunching inside a period, retention arithmetic, every pruning rule
-above, an unwritable, full and vanished folder with recovery, a full
+above, compression stopped after every step, the total cap, links and other
+people's files in the folder, a full test volume, an unwritable, full and
+vanished folder with recovery, a full
 queue, a folder changed while logging and the CSV quoting are covered by
 automated tests on a temporary folder with a controlled clock. Each log's
 columns and a sample line are pinned by a test, and so is the cutting of

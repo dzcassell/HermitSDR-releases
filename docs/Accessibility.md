@@ -151,6 +151,10 @@ launch. [HermitSDR with VoiceOver](VoiceOver.md) says how to use them.
   frequency means within 10 Hz or a quarter of a spectrum bin, whichever is
   larger. RIT and transverters are allowed for.
 
+The app opens the sound output at the first beep, keeps it while the aid is
+on, follows a change of the Mac's default output device and closes it when the
+aid is switched off.
+
 The cues are short sounds the app plays on the Mac's default output, like the
 spoken status, and have no connection to the receive audio. They cannot
 appear in a recording, a stream, the remote-listener feed or a transmission.
