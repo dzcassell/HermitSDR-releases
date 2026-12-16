@@ -7,13 +7,13 @@ listen to it or decode it from exactly that time and frequency. The window
 reads a file and draws; it does not touch the live receiver, and the
 recording is never changed.
 
-This is the first milestone. It opens one HermitSDR `.hiq` recording or one
-Band DVR segment at a time.
+It opens one recording at a time: a HermitSDR `.hiq` file, a Band DVR
+segment, a WAV I/Q file, or a SigMF pair.
 
 ## Using it
 
-1. **Recording.** *Choose…* a `.hiq` file, or pick a segment from the *Band
-   DVR* menu. The picture starts building straight away, with a progress
+1. **Recording.** *Choose…* a `.hiq`, WAV I/Q or SigMF file, or pick a
+   segment from the *Band DVR* menu. The picture starts building straight away, with a progress
    bar. *Cancel* stops it.
 2. **Read the picture.** Move the pointer over it: the status line shows
    the RF frequency, the UTC date and time, and the distance from the
@@ -75,10 +75,15 @@ most 1024 × 4096 values (16 MB).
 
 ## Limits
 
-- One `.hiq` recording or Band DVR segment at a time. Several files as one
-  project, and WAV I/Q, SigMF or other formats, are not opened here yet.
-  (File → Open IQ Recording and Decode a Recording do open WAV I/Q and
-  SigMF.)
+- One recording at a time. Several files as one project are not supported.
+- A WAV I/Q or SigMF file that does not say its centre or start asks for
+  them once, in the same sheet as File → Open IQ Recording (see
+  `IQImport.md`). Its samples are read at the file's own rate.
+- A `.hiq` file whose header holds no start time shows a *Start (UTC)* line.
+  The offered time is when the file was last written, less its length. What
+  you set is remembered on this Mac and used for the times in this window;
+  the recording is not changed, and replay and Decode a Recording still use
+  the header.
 - The dial handed to Decode a Recording is the middle of the rectangle.
   Many sound-card modes expect the dial below the signal (for example
   FT8 with the dial at the bottom of the sub-band): correct the dial in

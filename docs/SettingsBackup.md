@@ -107,12 +107,24 @@ More rules apply to a restore:
 - **The receiver is never unmuted** by a restore.
 - **Opt-ins and confirmations can be switched off by a restore, never on.**
   Usage reports, automatic crash reports, the automatic update check,
-  weather alerts and their explanation, the Meshtastic alert and command
-  confirmations, experimental modes, PSK Reporter and WSPRnet uploads, the
+  weather alerts and their explanation, the Meshtastic alert, command
+  and crab-question confirmations, background mesh monitoring, the saved
+  mesh inbox, mesh chat on the waterfall and on the OBS overlay, experimental modes, PSK Reporter and WSPRnet uploads, the
   Heard By and MUF look-ups, POTA / SOTA spots, Club Log live rankings, the
   automatic FCC station refresh, Discord, the Crab's web search and co-host,
-  RF Vision and the Speaker Tracker. Switch them on again by hand where you
-  want them.
+  RF Vision, the Speaker Tracker, and public listening (its access code is
+  never in the file). Switch them on again by hand where you want them.
+- **A file never lets a mesh node in.** Ask the Crab by mesh, Mesh commands
+  and **Accept broadcast commands** follow the same rule, also in the copy of
+  the mesh command settings saved with each radio. While one is on here, its
+  allow list stays this Mac's own. While it is off, the list in the file
+  comes back but does nothing until you switch the feature on, so check it
+  first.
+- **A file never starts alerts to the mesh.** The same holds for **Send
+  alerts to mesh**, also in the copy saved with each radio. While it is on
+  here, all its settings stay this Mac's own. While it is off, the events
+  and destination in the file come back but send nothing until you switch
+  it on.
 - **Transmit audio is checked before it is written.** If the transmit audio
   settings in a file are not in a form this version can read, the whole
   transmit section is left out and the window says so; the settings in use

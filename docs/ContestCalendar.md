@@ -96,7 +96,8 @@ iCalendar:
 
 ### What is skipped
 
-Skipped entries are counted, and the window shows the count. Nothing is
+Skipped entries are counted. Under the source line the window shows "N events
+were left out…"; click it to see each event by name with the reason. Nothing is
 approximated: a guess about a sponsor's schedule would be shown as fact.
 
 - Cancelled events (`STATUS:CANCELLED`).

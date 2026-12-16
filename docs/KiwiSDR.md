@@ -190,7 +190,9 @@ What the window shows and does:
   compare how each moves, not the two numbers.
 - **Follow frequency / Follow mode.** With these on, the remote takes your
   dial (plus RIT while RIT is on) and mode once the dial has been still
-  for about half a second. With
+  for about half a second. Through a transverter or converter the remote
+  takes the RF frequency on your dial, not the radio's IF, and the other
+  sideband when the converter inverts. With
   them off, the remote keeps its own frequency and mode, which you set in
   the window. Following never moves the remote while a scan is running,
   and it leaves the remote where it was when your dial is outside

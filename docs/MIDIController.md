@@ -50,6 +50,8 @@ source selection to limit which devices can send shared controls.
 | --- | --- | --- |
 | Endless encoder | **Tune VFO (wheel)** | One tune step per detent (the row's fixed step, or the control bar's), signed by the encoder's convention. Speed acceleration: ≥ 8 detents/s multiplies the step ×4, ≥ 20/s ×10 (both editable under *Wheel acceleration*, or off). Goes through `tuneBy(source: .tuningDevice)`, so the dial lock (#138) holds it. |
 | Endless encoder | **AF volume** | ±2 % per detent, clamped 0–100 %. |
+| Endless encoder | **Multi-function encoder** | Turns whichever receive setting is its job now; see below. |
+| Button | **Next encoder job** | Moves the multi-function encoder to its next job. |
 | Endless encoder | any deck action | Each detent, either direction, is one press (down then up). |
 | Knob / fader / pitch wheel | **AF volume** | **Pickup:** the knob does nothing until it passes within 4 % of the current volume, then follows the knob exactly. Pickup restarts when the document is edited, the controller is unplugged or the feature is switched off. |
 | Knob / fader | any deck action | A switch: crossing 50 % upward presses, crossing back releases. |
@@ -59,6 +61,38 @@ source selection to limit which devices can send shared controls.
 
 Rows are keyed by control: learning a control that already has a row
 replaces it; a control maps to exactly one action.
+
+## Multi-function encoder (#540, #573)
+
+One encoder for several receive settings. Give the encoder the action
+**Multi-function encoder** and a button **Next encoder job**. The menu on the
+encoder's row shows the job it has now, lets you pick another, and has a tick
+for each job the button steps through.
+
+| Job | One detent |
+| --- | --- |
+| Tune VFO | One tuning step of the control bar, with wheel acceleration; held by the dial lock |
+| AF volume | 2 % |
+| Filter width | One width step of the mode |
+| RIT | 10 Hz, with wheel acceleration; switches RIT on |
+| RF gain | 1 dB, inside the connected radio's range |
+| Squelch | 1 dB of the level squelch, or 1 point of the FM noise squelch while that is on. Never switches a squelch on |
+| Sub-receiver volume | 2 % |
+
+Every job is a receive setting, and no transmit setting can be added to the
+list. The job is shared by every encoder that has the action, and it is
+remembered. A mapping file that uses either action is saved as version 4;
+older builds say it is newer than they support and leave it alone.
+
+## Value pop-up (#540, #573)
+
+When a controller (MIDI, Stream Deck or tuning device) changes a receive
+setting whose control is not on screen, the setting and its new value show for
+two seconds over the panadapter. It takes no clicks and no keyboard focus. It
+covers volume, mute, noise blanker, noise reduction, auto-notch, filter width,
+RIT, RF gain, squelch threshold, sub-receiver volume, VFO B, tuning step, RF
+notches, voice squelch, RX antenna and the encoder's job. The main dial, band
+and mode are always on screen and do not pop up.
 
 ## Encoder divisor and ignored controls (#540)
 

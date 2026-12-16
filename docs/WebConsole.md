@@ -427,7 +427,7 @@ session) and the section offers the same one-click fixes.
 | Processor | 5, 10, 20, 40 % of one core per visitor | 10 % |
 | Modes | any of LSB, USB, CW, AM, SAM, DSB, FM, the data modes | all |
 | Range | lowest and highest MHz, or the whole sampled span | whole span |
-| Code | an optional access code, kept in the Keychain | none |
+| Code | an optional access code, kept in the Keychain; if it is set but the Keychain does not give it back, public listening stays closed | none |
 
 The page is `http://127.0.0.1:<overlay port>/visitor` (and the LAN address
 when the overlay server's **Allow LAN** is on). *Copy link with access

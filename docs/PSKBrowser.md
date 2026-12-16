@@ -96,6 +96,21 @@ tells you about the noise, not the transmitter.
   signal, which removes two-phase modulation and not four-phase.) A PSK125
   signal is 250 Hz wide: a PSK31 or PSK63 signal within 150 Hz of its
   carrier overlaps it and is not listed separately.
+- **PSK31 signals close together.** Two PSK31 signals of about the same
+  strength get a line each from 40 Hz apart (35 Hz in the tests; at 30 Hz
+  neither was listed). When one is 10 dB weaker than the other it got its
+  own line with complete text from 40 Hz apart in the measured run; the
+  tests insist on it only from 60 Hz, because between 40 and 50 Hz the
+  result changed while the search was being tuned. At 35 Hz the weaker one
+  had a line but its text was incomplete, and at 30 Hz only the stronger
+  was listed. The second signal of a close
+  pair appears a second or two after the first. A second signal that sits
+  within 1.5 Hz of 31.25 or 46.9 Hz from the first is not listed: a PSK31
+  signal leaves false carriers at exactly those offsets, and a decoder
+  tuned there would print the first station's text a second time. PSK63
+  and PSK125 signals are not separated this way; they still need to be
+  about a signal's width apart. All of this is from generated signals. It
+  has not been tried on PSK signals off the air.
 - **The receive filter is the search window.** Signals outside the filter,
   or within 40 Hz of its edges, are not looked for.
 - **Tuning with the browser on.** A small dial move — a 1 Hz or 10 Hz step,
@@ -175,10 +190,41 @@ checked on the air or against a recording of real PSK activity.
   Decode a Recording output are unit-tested on generated signals. The
   caption hook into a live stream and the Control API keys in the running
   app are compiled, not exercised.
+- Close PSK31 signals (`Tests/DSPTests/PSKBrowserCloseSignalsTests.swift`,
+  generated signals with different text on each, 45 s, at 37 dB and at
+  25 dB over the noise). "Two" means each signal had its own line on its
+  own carrier with its own text complete; "before" is the same audio with
+  the new search switched off.
+
+  | Apart | Equal strength, before | Equal strength, now | One 10 dB weaker, before | One 10 dB weaker, now |
+  |---|---|---|---|---|
+  | 30 Hz | none or one line | no line at all | one line | one line (the stronger) |
+  | 35 Hz | one line | two | one line | two lines, the weaker's text incomplete |
+  | 40 Hz | none or one line | two | one line | two |
+  | 45 Hz | none | two | one line | two |
+  | 50 Hz | one line | two | one line | two |
+  | 60 Hz | one line | two | one line | two |
+  | 70 Hz | two | two | one line | two |
+  | 80 Hz | two | two | two | two |
+
+  The equal-strength results from 40 Hz are asserted with two noise seeds
+  each; the 10 dB results are asserted from 60 Hz and are one run each
+  below that. In no case did two signals give a third line. Three signals 40 Hz apart
+  gave three lines. One signal alone gave exactly one line while idling for
+  40 s and while sending, at 51, 37, 25 and 17 dB over the noise. Two
+  idling signals (40, 50 and 60 Hz apart, equal and 10 dB apart) gave lines
+  only on the two carriers. When one station of a pair 40, 50 or 60 Hz
+  apart stopped and the other carried on, the line of the one that stopped
+  gained no characters and kept its frequency. Twelve pairs 45 Hz apart
+  (24 signals) gave 24 lines.
 - **Cost of 24 simultaneous signals: 1.07 to 1.16 s of processing for 60 s
   of audio — about 1.9 % of one processor core** (five runs, 1.78 to
   1.93 %), measured on a Mac mini (M4 Pro) in the unoptimised test build,
   while other builds were running. The released app is compiled with
   optimisation and has not been measured separately; the panel shows the
   live figure. With no PSK signal present the browser costs one small
-  spectrum four times a second.
+  spectrum four times a second. The close-signal search (#573) left the
+  channel filter the same length; on a Mac with an M5 Max, with other
+  builds running, the 24-signal test above took 1.62 to 1.70 % of a core
+  in three runs after the change (it was not measured on that machine
+  before it) and 24 signals in twelve close pairs took 1.63 %.

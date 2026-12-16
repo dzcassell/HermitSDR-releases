@@ -321,14 +321,18 @@ instruction (`RDFCoachWords.phrase`). `RDFCoach`
   becomes **Keep going**, **Turn left**, **Turn right** or **Turn around**
   (within 35° is ahead, beyond 145° is behind);
 - no direction but a falling level and a strongest point at least 50 m away
-  points back to that point;
+  points back to that point (**The strongest point is behind you** or **ahead
+  of you** when the course is known, otherwise **Go back toward the strongest
+  point**);
 - no direction and a rising level says **Getting stronger. Keep going.**;
 - otherwise the compass shows three dots and nothing is said.
 
 **Voice** speaks the instruction through `SpokenStatus.requestText`, so the
 spoken-status guard applies (silent while keyed or while App audio is the
 armed transmit source). `RDFCoachAnnouncer` speaks on a change of compass
-sector or turn, at most every 10 s, and repeats after 60 s. Speech goes to the
+sector or turn, at most every 10 s, and repeats after 60 s. A new direction
+within 40° of the spoken one, or losing the GPS course when the vehicle stops,
+is not news; with no current GPS position nothing is said. Speech goes to the
 Mac's default sound output, not to an iPad shown over Sidecar. The coach
 carries the limits of the direction hint: it is not a bearing to the
 transmitter, and along one straight road it can only say ahead or behind.
@@ -545,8 +549,10 @@ Mac received it. NMEA gives HDOP, not an accuracy in metres, so each point
 carries the note **GPS uncertainty not reported**; for a receiver that
 reports dBm that note alone no longer excludes a point from the map. When
 the receiver switches off or goes out of range, the last position is dropped
-at once and samples become flagged gaps until it returns (reconnect with
-**Connect GPS**). The **Speed** setting matters only for USB receivers.
+at once and samples become flagged gaps until it returns. While a session is
+recording, HermitSDR opens the port again by itself every 10 seconds when it
+was lost or has sent nothing for 15 seconds; outside a session use
+**Connect GPS**. The **Speed** setting matters only for USB receivers.
 
 The manual does not state which sentences the XGPS150A sends, its update
 rate or its serial settings. The reader was tested with generated NMEA
@@ -584,7 +590,8 @@ is on.
 **Roads driven** highlights, in magenta, every road the antenna has been
 along in the session, whether or not the signal was on the air, so you can
 see which roads are already covered. A point is added each time the antenna
-has moved 8 metres; a GPS loss of more than 15 seconds breaks the line. It
+has moved 8 metres; a GPS loss of more than 15 seconds breaks the line, a
+stop at a traffic light does not. It
 needs a GPS position source. The line is saved beside the journal as
 `<name>.track.csv` (seconds into the session, latitude, longitude, and a 1
 where a new stretch starts) and is drawn again when the session is opened.
@@ -616,7 +623,9 @@ transmitter and not a position estimate: buildings, hills, power lines and
 the antenna's own pattern bend real signals, and a rubber-duck antenna
 inside a vehicle reads differently as the vehicle turns. Treat it as "warmer
 this way", confirm it by driving, and expect it to change as points
-accumulate. No hint is shown when the levels vary by less than a decibel or
+accumulate. After a change of gain, attenuation, antenna or signal tag the hint
+starts again from the points taken since, because levels before and after are
+not comparable. No hint is shown when the levels vary by less than a decibel or
 do not follow any slope.
 
 Zoom, the driven-road line, the hint and the tile arithmetic are covered by

@@ -7,6 +7,67 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1215_001] — 2026-12-15
+
+A large round of fixes and receive-side work: more reliable RDF sessions, an
+updater that no longer leaves the microphone silent, VoiceOver and low-vision
+support on the receive console, Meshtastic extras, and a first station-device
+driver for the 4O3A Antenna Genius. Nothing in the transmit path changed.
+Checked with automated tests and windows looked at in demo mode. Nothing here
+has been tried on a radio, on the road, with a real mesh node, antenna switch
+or MIDI controller, or with VoiceOver, and no new sound has been heard.
+
+### Added
+
+- **VoiceOver on the receive console (#560, [guide](docs/VoiceOver.md)).** The dial, panadapter, filter, notches, meters and lists have names, spoken values and up/down control, and picture buttons on the receive side are named. The guide says what works and what still needs a pointer. It has not been tried by a blind operator yet; reports are very welcome.
+- **Tuning aids by ear (#560).** Two tones for receiving: an S-meter peaking tone and a zero-beat cue for CW, AM, SAM and DSB. Switch them on in **Radio ▸ Speak**, ⌘K, Settings or with a key you assign. They are off at every launch, play on this Mac's output only, and are silent while transmitting.
+- **Status read-outs in Morse (#560).** Settings offers voice or Morse for the spoken status, with speed and pitch.
+- **Large Readout (#560).** **Radio ▸ Large Readout** shows the frequency, mode, filter and S-meter in figures that fill the window.
+- **Display settings (#560, [docs](docs/Accessibility.md)).** HermitSDR follows Increase Contrast and Reduce Transparency, and underlines the lit band, mode and filter keys when colour alone is not enough.
+- **Ask the Crab by mesh (#156, [docs](docs/Meshtastic.md)).** Meshtastic nodes you list can send the crab a direct question and get a one-text answer from receiver reports. It cannot tune, transmit, change settings or give your location. Off by default.
+- **Meshtastic inbox (#156).** The last 500 texts for up to 30 days, with the choice to keep monitoring after the window closes and to save the inbox on this Mac.
+- **Meshtastic on the map, waterfall and OBS overlay (#156).** Nodes that report a position can be shown on Stations Heard, and texts sent to everyone on the primary channel can run on the waterfall and the overlay. All are off by default; direct messages and other channels are never shown.
+- **Station grid from a Meshtastic node (#156)**, after you confirm it.
+- **Station Devices: 4O3A Antenna Genius (#478, [docs](docs/AntennaGenius.md)).** Shows both radio ports, antenna names and AUTO, and selects an antenna with a click. It can also pick the antenna for each band when the radio changes band, with a separate receive antenna if you want one; that is off by default, and HermitSDR does not switch while it is transmitting. A demo switch lets you try the panel without hardware.
+- **IQ Analyser opens WAV I/Q and SigMF files ([docs](docs/IQAnalyser.md))** as well as `.hiq`, and a recording without a start time can be given one. The file is not changed.
+- **MIDI: multi-function encoder.** One encoder can tune, or set AF volume, filter width, RIT, RF gain, squelch or sub-receiver volume, and a button moves to the next job. A mapping file that uses this cannot be opened by older versions.
+- **Contest Calendar says why an event was left out.** Click the count to see each event and the reason.
+- **Ask the Crab** can set the DSC profile: automatic, HF or VHF.
+
+### Changed
+
+- **Decoder windows: one prominent start control.** The control that starts a decoder is now a filled button, amber until it is decoding and green while it is, drawn the same way in every decoder window. The symbol changes too, so colour is not the only cue.
+- **PSK signal browser: PSK31 signals close together get a line each (#573, [docs](docs/PSKBrowser.md#limits)).** Two signals nearer than about 60 Hz used to be listed as one, or not at all. On generated signals, equal pairs now separate from 40 Hz apart. Not tried on real signals yet.
+- **Value pop-up for more settings.** When a controller changes a receive setting whose control is not on screen, the new value shows for two seconds.
+- **Stations Heard:** point at an aircraft to see its route; click to keep it.
+- **Receiver Compare** follows the RF frequency through a transverter.
+- Japanese, German and Spanish text for 435 new strings, including Cloud Router, Receiver Compare, NAVTEX and NAVDAT status text that was English only. Not reviewed by native speakers.
+
+### Fixed
+
+- **Silent microphone after an in-app update (#711).** macOS could still point to the deleted previous version and refuse the microphone, so transmit audio was silent. The updater now tells macOS which copy is installed, and HermitSDR removes macOS's leftover records of its own deleted copies after it starts. Because an update is installed by the version before it, the first update done entirely the new way is the next one.
+- **RDF Session:** a GPS that drops out or falls silent during a session is reconnected by itself.
+- **RDF Session:** pressing **Sample here** during a signal hunt could end the recording.
+- **RDF Session:** an old position could look fresh after the Mac had slept.
+- **RDF Session:** the direction hint disappeared after a gain, antenna or tag change. It now starts again from the points taken since.
+- **RDF Session:** the roads-driven line no longer breaks at traffic lights.
+- **RDF Session:** the voice coach repeats itself less, is silent without a GPS position, and no longer says "behind you" when the point is ahead.
+- **RDF Session:** saved map pictures draw on a poor connection, and error pages are never saved as map pictures.
+- **Public listening:** if the access code could not be read from the Keychain, the station opened to everyone. It now stays closed and says why. Importing a settings file can no longer switch public listening on.
+- **Bookmark Scanner:** switching off hold on voice or the tone requirement during a hold no longer drops a strong signal.
+- **Noise profile:** a failed save is now reported.
+- **Meshtastic:** old mesh commands that a node was holding are no longer carried out when HermitSDR connects.
+- **Settings restore:** a restored settings file or radio profile can no longer switch on mesh commands or alerts to the mesh.
+- **FT8 and FT4:** free text messages were given a made-up sender, which could reach the spotting network and the heard log. They now name no sender.
+- **Cloud Router:** a connection closed while it was still opening could keep the station busy, and a station that had stopped could still be shown as ready.
+- **Remote access:** a remote client that stops responding is released after about 15 seconds, so another one can connect. If the listener fails, the Cloud Router no longer announces the station.
+- **Ask the Crab:** when a long chat ran out of room, an action such as logging a QSO could be carried out twice.
+- **Lumen pictures:** a damaged block could crash the app or spoil the picture.
+- **Feedback:** a report the service refuses no longer holds up the others.
+- **Radio calibration:** measurement files saved by Excel or Numbers can be imported.
+- Noise reduction, RNNoise and DeepFilter each recover by themselves from a block of invalid samples.
+- ALE Monitor's channel buttons and the Contestia controls were cut off or tight against the window edge.
+
 ## [2026.1213_001] — 2026-12-13
 
 RDF Field view, made ready to be the one window on an iPad in the vehicle: a

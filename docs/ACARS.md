@@ -260,6 +260,10 @@ flight card uses the same table for the code after `DEP` / `ORIGIN` /
 tip on Stations Heard and the HFDL flight card add the airport's name, city
 and country.
 
+On Stations Heard the route is drawn lightly while the pointer is on an
+ACARS / VDL2 or HFDL aircraft. A click keeps it on the map, and a second click
+removes it. **Routes** switches both off.
+
 - **Source**: [OurAirports](https://ourairports.com/data/), `airports.csv`
   (<https://davidmegginson.github.io/ourairports-data/airports.csv>). Its
   terms of use: "All data is released to the Public Domain, and comes with

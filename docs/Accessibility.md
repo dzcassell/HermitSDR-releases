@@ -1,9 +1,10 @@
 # Accessibility
 
 What HermitSDR does for operators who use VoiceOver or who cannot rely on
-colour. This is a first slice of issue #560. **None of it has been tried
-with VoiceOver running or checked by a blind or low-vision operator yet**:
-it is built from Apple's accessibility documentation and unit tests.
+colour (issue #560). **None of it has been tried with VoiceOver running or
+checked by a blind or low-vision operator yet**: it is built from Apple's
+accessibility documentation and unit tests. For a step-by-step guide to
+operating by ear, see [HermitSDR with VoiceOver](VoiceOver.md).
 
 Already in the app before this: four spoken-status commands (Radio ▸ Speak:
 frequency, mode and filter, S-meter, full status), optional band-change
@@ -66,8 +67,9 @@ commands, whether or not VoiceOver is running.
 | **Read the band** | Says how many signals are in view, then the strongest five with frequency (to 100 Hz) and strength, strongest first. Run it again while it is talking to stop it. |
 
 Where to find them: **Radio ▸ Speak**, the command palette (⌘K, type "next
-signal" or "read the band"), **Settings ▸ Keys** (no keys are assigned until
-you choose some), the Tuning Device action list, and the Stream Deck and
+signal" or "read the band"), the **Keyboard
+shortcuts** button in the main window (no keys are assigned until you choose
+some), the Tuning Device action list, and the Stream Deck and
 MIDI button choices under "Spoken status".
 
 How it decides:
@@ -107,7 +109,81 @@ at that frequency. With an inverting transverter "next" is still the next
 higher frequency on the air. **None of this has been heard on a speaker or
 tried by a blind operator yet.**
 
-## Without colour
+## Custom controls
+
+The controls HermitSDR draws itself have a name, a value that reads as words
+and, where they can be turned or dragged, VoiceOver's up and down:
+
+- **Frequency** is one element ("7.074 megahertz") and not a row of single
+  digits. Up and down move by the tuning step; its actions move by 1 or 10
+  kilohertz or open the entry field. The flywheel in the classic layout is
+  adjustable too.
+- **Panadapter and waterfall**: up and down tune; actions for next and
+  previous signal, reading the band and zoom.
+- Receive filter width, RF notches (up and down move one by 10 Hz; Wider and
+  Narrower are actions), the diversity weight, the AGC line, the filter edges
+  and the pane dividers.
+- Meters are one element with their reading. A reading in the danger zone
+  adds "in the red". A meter with nothing to show says "no reading".
+- Rows you click (spots, decodes, devices, packets, threads) are buttons, and
+  the chosen one is "selected". An FT8 decode and its Reply button are
+  separate, so pressing the decode only tunes.
+- Picture buttons and unlabelled menus on the receive side have names.
+
+`AccessibleControlsRatchetTests` fails when a new view adds a bare click, a
+drag with no up and down, an unnamed drawn surface or an unnamed picture
+button. It reads the source; it cannot hear VoiceOver. Transmit views are on
+its exception list.
+
+## Audible tuning aids
+
+**Radio ▸ Speak**, ⌘K, assignable keys, or **Settings ▸ General ▸
+Accessibility ▸ Tuning aid**. One at a time, receive only, and off at every
+launch. [HermitSDR with VoiceOver](VoiceOver.md) says how to use them.
+
+- **S-meter peaking tone**: a 70 ms beep every quarter second, one semitone
+  for each decibel over a 36 dB window (220 to 1,760 Hz) that slides with the
+  signal. It rises at once and falls by at most 12 dB a second, so it holds
+  between syllables and CW elements.
+- **Zero-beat cue** (CW, AM, SAM, DSB): the strongest carrier at least 10 dB
+  above the noise within half the filter width of the receive frequency (at
+  least 250 Hz), measured on the spectrum and placed between bins. On
+  frequency means within 10 Hz or a quarter of a spectrum bin, whichever is
+  larger. RIT and transverters are allowed for.
+
+The cues are short sounds the app plays on the Mac's default output, like the
+spoken status, and have no connection to the receive audio. They cannot
+appear in a recording, a stream, the remote-listener feed or a transmission.
+They are silent in every transmission (TUNE, two-tone and CW included), while
+App audio is the armed transmit source, and while VOX is on with the
+transmitter armed; a beep that is sounding is cut when you arm or key into one
+of those.
+
+## Morse read-outs
+
+**Settings ▸ General ▸ Accessibility ▸ Status read-outs ▸ Morse** gives the
+four status items and the band-change announcement in Morse, 10 to 45 words a
+minute, 300 to 1,200 Hz. The text is short: `7.074 USB 2.7K S9 +10 SAFE`
+(SAFE or ARMED is the transmitter; SQL SHUT is a closed voice squelch). Below
+1 MHz the frequency is in kilohertz, `475K`. Sentences with no short form,
+such as Read the band, are still spoken. The rules for when a read-out is
+refused are the same as for the voice, with one more below, and the CW keyer is
+not involved.
+
+Morse is refused, with a message, while VOX is on with the transmitter armed:
+an open microphone could hear it and key the radio. A spoken read-out is not
+refused then, so use headphones with VOX.
+
+## Large Readout
+
+**Radio ▸ Large Readout** shows the frequency, mode, filter and S-meter in
+figures that fill the window (the frequency to the nearest 10 Hz, so the figures
+stay large), white on black or black on white whatever the
+palette is, with the level as a solid bar in an outline. **Keep in front**
+holds it above other windows. It shows "Transmitting" in place of the level
+while you transmit.
+
+## Display settings
 
 With **Differentiate Without Colour** or **Increase Contrast** switched on in
 System Settings ▸ Accessibility ▸ Display:
@@ -120,15 +196,24 @@ System Settings ▸ Accessibility ▸ Display:
   notched: every other division is half height.
 - **Status pills.** The coloured dot becomes a symbol: a tick for OK, a
   warning triangle for caution, a stop sign for a fault, a dash for idle.
+- **Band, mode and filter keys.** The lit key is underlined as well as tinted.
 
-Increase Contrast also draws the band plan strip at full strength on a
-near-black backing and makes the unlit divisions of bar meters easier to see.
+Increase Contrast also makes text full black or white, strengthens quiet text,
+disabled text and borders in every palette, draws the band plan strip at full
+strength on a near-black backing and makes the unlit divisions of bar meters easier to see.
 
 Still colour-only, among others: the red scale numbers of bar meters, the
 waterfall and panadapter themselves, and spot colours on the maps.
 
+**Reduce Transparency** makes the plates behind text over the panadapter and
+waterfall solid: the filter and level readouts, the station label, the AGC
+label, the band plan letters and the health text. Panels the Mac draws follow
+the setting by themselves.
+
+**Text size** (Settings ▸ General) scales the app's text to 112 or 125 %.
+
 ## Not done yet
 
-See #560: adjustable custom controls and focus order, more audible meters, a
-Morse option for readouts, an interface scale and a high-contrast palette,
-and a guide written with blind testers.
+See #560: the focus order of the main window, names for the transmit views,
+announcing transmit on and off, an interface scale beyond text size, and a
+check of all of this by blind and low-vision operators.
