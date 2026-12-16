@@ -7,6 +7,22 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1216_002] — 2026-12-16
+
+More from the GPS in RDF Session: the position, speed and heading in large
+digits, the quality of each fix, GPX and KML export, and a spoken warning when
+the GPS drops out. Nothing in the transmit path changed. Checked with automated
+tests and generated drives. The new read-out, alerts and exports have not been
+tried with a real GPS, on the road, by ear, or in Google Earth.
+
+### Added
+
+- **RDF Session: GPS position in large digits ([docs](docs/RDFSession.md#gps-position-read-out)).** With a GPS as the position source, the top of the window shows latitude, longitude and the number of satellites in seven-segment digits, in the full view and in Field view. The digits go blank, with the reason, when there is no fresh fix.
+- **RDF Session: speed and heading.** They stand beside the position, in mph or km/h by the Mac's region. Heading is blank when you are not moving.
+- **RDF Session: GPS fix quality.** Each point keeps the satellite count and HDOP. Points with a weak fix are marked in the list, in the details and in the exports. They still count on the map.
+- **RDF Session: GPX and KML export.** **Export…** saves the map points and the roads driven for GPS programs and Google Earth.
+- **RDF Session: GPS alerts.** While recording, a spoken warning says when the GPS is lost and when it is back. On by default; switch it off with **GPS alerts** in Field view, or in the **Session** box. Silent while you transmit voice.
+
 ## [2026.1216_001] — 2026-12-16
 
 A round of fixes and receive-side additions, starting with the bouncing

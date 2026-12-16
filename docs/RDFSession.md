@@ -281,6 +281,42 @@ position. CSV/GeoJSON retain all unit/provenance metadata. See
 [Uniden SDS100](UnidenSDS100.md). No classifier or emitter localization is added.
 
 
+## GPS position read-out
+
+With a GPS as the position source, a strip under the title row, in the full
+view and in Field view, shows the antenna's latitude and longitude in large
+seven-segment digits (decimal degrees, five decimals, about one metre) and the
+number of satellites in use. The digits are green while the position is fresh.
+When there is no fix, or it is older than **Maximum GPS age**, they go blank
+and the strip says why in orange: an old position is never shown as the
+present one. The Bluetooth / serial GPS and the TH-D75 report a satellite
+count; an iPhone does not. **Manual position** has no strip.
+
+**Speed and heading** stand beside the position: miles or kilometers per hour,
+by the Mac's region setting, and the direction of travel in degrees from true
+north. Heading stays blank below 2 m/s (about 4.5 mph), where a GPS course is
+noise. It is the way the vehicle moves, never the way an antenna points.
+
+**Fix quality.** Each saved point keeps the GPS's satellite count and HDOP (how
+well the satellites are spread; lower is better, and it is not meters). Fewer
+than five satellites or an HDOP above 5 is a **weak GPS fix**: the satellite
+count turns orange, the point gets a warning sign in the list, and its details say it may
+be tens of meters off. Weak points are marked, not thrown away: they still
+count in the overlay and the driving hints. A signal-hunt point averages
+several positions and keeps the worst of them. Both CSV files end with
+`gps_satellites` and `gps_hdop`; GeoJSON adds `gps_fix_weak`. Sessions saved
+before this have no figures, and older versions still open new sessions.
+
+**GPS alerts.** While recording, HermitSDR says **GPS lost** after five seconds
+without a fresh position, repeats it once a minute, and says when it is back.
+If no position arrives in the first 15 seconds of a recording it says so too.
+It is on by default: positions missed on a drive cannot be added later. Switch
+it off with **GPS alerts** beside the compass of a signal hunt in Field view,
+or **Say when the GPS is lost or back** in the **Session** box of the
+full view. It uses
+the spoken read-outs' voice and their guard, so it stays silent while you
+transmit voice, and whenever the transmitter could pick it up.
+
 ## Field controls (next preview after 2026.1120_001)
 
 **Field view** pins target/mode, GPS readiness, reusable speaker tag, physical
@@ -514,6 +550,13 @@ sample or ssb_stop), speed, course, position age, frequency, mode, receiver
 and flags. The full **CSV…** keeps every column and adds `s_meter` and the
 `hunt_*` columns on the right; **GeoJSON…** adds `s_meter` and a `hunt`
 object. The `.hrdf` journal remains the complete record.
+
+**GPX…** and **KML for Google Earth…** save the map points and the roads
+driven. Each point is named with its S number and level and describes the rest.
+In KML the points are colored from blue (weakest) to red (strongest), each
+receiver on its own scale; Google Earth fetches the dot picture from Google. A
+very long drive is thinned to 20,000 road points, as on the map. These files
+hold the places you drove: look before sharing one.
 
 Covered by automated tests with generated levels and positions, and the
 window was rendered from a generated drive. Not yet tried on a radio, on the
