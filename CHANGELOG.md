@@ -7,6 +7,31 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1217_001] — 2026-12-17
+
+RDF Session gets ready for the road: a Bluetooth GPS stays connected, a new
+session records without a button, and a voice says when nothing is being
+measured. Nothing in the transmit path changed. The GPS link was checked with a
+Dual XGPS150A whose Bluetooth link was cut on purpose: the position was back in
+about two seconds each time. The rest was checked with automated tests and
+generated drives, not yet on the road, on a radio or by ear.
+
+### Added
+
+- **RDF Session: spoken alerts for measuring.** During a signal hunt a voice says when the signal is too strong for the receiver, when the receiver is off the target frequency or lost, and when it is measuring again. One switch, **Spoken alerts**, covers these and the GPS alerts.
+
+### Changed
+
+- **RDF Session: new sessions record automatically.** Capture starts as **Automatic · signal on the air**. Before, it was **Sample here button**, which saves nothing until you press it.
+- **RDF Session: gain changes keep the map together.** Points stay in view and the direction hint goes on after a change of RF gain or attenuation that the dBm meter corrects for, after the radio reconnects, and after you return to earlier settings.
+- **RDF Session: file names.** A new session is named with its date and time, and ends in one `.hrdf` instead of two.
+
+- **RDF Session: a Bluetooth GPS reconnects by itself ([docs](docs/RDFSession.md#bluetooth--serial-gps-dual-xgps150a)).** HermitSDR now talks to a paired receiver directly instead of through the serial port macOS makes for it, and keeps it connected from **Connect GPS** until **Disconnect GPS**, whether or not a session is recording. macOS asks once whether HermitSDR may use Bluetooth; if you refuse, the old way is used.
+
+### Fixed
+
+- **RDF Session: "connected · no data yet" that never ended.** After the receiver dropped the link or called the Mac by itself, the macOS serial port could open and carry nothing until the Mac's Bluetooth service restarted.
+
 ## [2026.1216_002] — 2026-12-16
 
 More from the GPS in RDF Session: the position, speed and heading in large

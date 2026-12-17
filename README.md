@@ -31,7 +31,16 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1216_002** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1217_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1217_001
+
+- **RDF Session: spoken alerts for measuring.** During a signal hunt a voice says when the signal is too strong for the receiver, when the receiver is off the target frequency or lost, and when it is measuring again. One switch, **Spoken alerts**, covers these and the GPS alerts.
+- **RDF Session: new sessions record automatically.** Capture starts as **Automatic · signal on the air**. Before, it was **Sample here button**, which saves nothing until you press it.
+- **RDF Session: gain changes keep the map together.** Points stay in view and the direction hint goes on after a change of RF gain or attenuation that the dBm meter corrects for, after the radio reconnects, and after you return to earlier settings.
+- **RDF Session: file names.** A new session is named with its date and time, and ends in one `.hrdf` instead of two.
+- **RDF Session: a Bluetooth GPS reconnects by itself ([docs](docs/RDFSession.md#bluetooth--serial-gps-dual-xgps150a)).** HermitSDR now talks to a paired receiver directly instead of through the serial port macOS makes for it, and keeps it connected from **Connect GPS** until **Disconnect GPS**, whether or not a session is recording. macOS asks once whether HermitSDR may use Bluetooth; if you refuse, the old way is used.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/73 detections for the DMG, SHA-256 `c30f89fc6f91fc8a54251e6782dc93c30fdf75d0bf278c628e8b4383bb972a5d`.
 
 ## New in 2026.1216_002
 

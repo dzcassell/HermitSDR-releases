@@ -29,9 +29,10 @@ Public operator guide: [How To RDF With HermitSDR](https://hermitsdr.com/support
    saves exactly one observation. A manual pin is never sampled automatically
    while driving. Invalid coordinates cannot be captured. The initial setup
    and each changed setup need one second to settle.
-5. **iPhone:** pair using **Radio → iPhone Location…** first. **Sample here
-   button** is the default capture mode, including GPS sources: position updates
-   do not create measurements. Press Sample here when the chosen signal/speaker
+5. **iPhone:** pair using **Radio → iPhone Location…** first. **Automatic ·
+   signal on the air** is the default capture mode (see the signal hunt below);
+   it stays as you chose it when you open a saved session. With **Sample here
+   button**, position updates do not create measurements. Press Sample here when the chosen signal/speaker
    is audible. Optional **Continuous 1 Hz GPS** records once per second. It saves explicit quality flags during
    missing/stale GPS or receiver readings, instead of reusing an old position
    or inventing zero power. The phone can be in the car, but an antenna offset
@@ -96,8 +97,13 @@ SDRplay hardware AGC is excluded because it can change front-end gain; use
 manual hardware gain for this first version. Reported power can remain in an
 excluded row for diagnosis, but it cannot produce a colored usable map symbol.
 
-Every changed receiver context starts a new setup and a one-second settling
-period. Reconnect starts a fresh setup as well. The view follows the latest
+Every changed receiver context starts a one-second settling period and, as a
+rule, a new setup. Three things keep the setup they had, so the points already
+on the map stay in view and the direction hint goes on: a change of RF gain or
+attenuation that the dBm meter corrects for exactly, the same radio
+reconnecting, and returning to settings used earlier in the session. Raw IF
+levels are still kept apart when the gain changes. After moving the antenna,
+enter a new setup label. The view follows the latest
 setup independently for each receiver by default; explicitly choose **All setups** to inspect the combined
 history. Filter widths, antennas or calibration changes can make groups
 incomparable even when both report dBm.
@@ -307,13 +313,17 @@ several positions and keeps the worst of them. Both CSV files end with
 `gps_satellites` and `gps_hdop`; GeoJSON adds `gps_fix_weak`. Sessions saved
 before this have no figures, and older versions still open new sessions.
 
-**GPS alerts.** While recording, HermitSDR says **GPS lost** after five seconds
+**Spoken alerts.** While recording, HermitSDR says **GPS lost** after five seconds
 without a fresh position, repeats it once a minute, and says when it is back.
 If no position arrives in the first 15 seconds of a recording it says so too.
 It is on by default: positions missed on a drive cannot be added later. Switch
-it off with **GPS alerts** beside the compass of a signal hunt in Field view,
-or **Say when the GPS is lost or back** in the **Session** box of the
-full view. It uses
+it off with **Spoken alerts** beside the compass of a signal hunt in Field view,
+or **Say when the GPS or the measuring stops** in the **Session** box of the
+full view. During a signal hunt the same switch also covers measuring: after
+four seconds HermitSDR says that the receiver is off the target frequency (any
+change of the dial counts; **Tune target** puts it back) or lost, and that it
+is measuring again; and it says when the signal overloads the receiver, so you
+can turn the gain down. It uses
 the spoken read-outs' voice and their guard, so it stays silent while you
 transmit voice, and whenever the transmitter could pick it up.
 
@@ -598,16 +608,30 @@ Mac received it. NMEA gives HDOP, not an accuracy in metres, so each point
 carries the note **GPS uncertainty not reported**; for a receiver that
 reports dBm that note alone no longer excludes a point from the map. When
 the receiver switches off or goes out of range, the last position is dropped
-at once and samples become flagged gaps until it returns. While a session is
-recording, HermitSDR opens the port again by itself every 10 seconds when it
-was lost or has sent nothing for 15 seconds; outside a session use
-**Connect GPS**. The **Speed** setting matters only for USB receivers.
+at once and samples become flagged gaps until it returns. The **Speed**
+setting matters only for USB receivers.
 
-The manual does not state which sentences the XGPS150A sends, its update
-rate or its serial settings. The reader was tested with generated NMEA
-through a pseudo-terminal, not with the receiver itself: whether macOS 27
-creates the serial port after pairing, and what the receiver sends, are the
-first things to check with the unit in hand.
+**Reconnecting.** From **Connect GPS** until **Disconnect GPS**, recording or
+not, HermitSDR keeps a paired Bluetooth receiver connected. When the link
+ends, or no data comes for 6 seconds, it drops the link and connects again
+after 1 second, then at growing intervals up to 10 seconds. A GPS read
+through a port (USB, or Bluetooth without permission) is opened again every
+10 seconds, and only while a session records.
+
+**Why not the macOS port.** The port name identifies the receiver, but
+HermitSDR talks to it directly over Bluetooth. On macOS 27, when the receiver
+ends the link or calls the Mac by itself, the `/dev/cu.` port can stop
+working: it opens, but no data arrives until the Mac's Bluetooth service
+restarts. This is why macOS asks whether HermitSDR may use Bluetooth. If you
+refuse, the port is used; change it in **System Settings › Privacy & Security
+› Bluetooth**. Other programs that read the `/dev/cu.` port cannot use the
+receiver at the same time.
+
+macOS holds back Bluetooth data while a menu is open in HermitSDR. The
+position is then not updated, and continues when the menu closes.
+
+Seen with a Dual XGPS150A (2026-12-17): it sends GGA, GSA, GSV, RMC and its
+own `$GPPWR` sentences, about once a second.
 
 
 ## Map backgrounds, zoom and roads driven
