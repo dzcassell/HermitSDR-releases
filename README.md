@@ -31,7 +31,12 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1218_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1218_002** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1218_002
+
+- **After an in-app update, the new version reopens itself the normal way.** Right after an update, macOS could refuse permissions you had already given: Go Live failed with "The user declined TCCs for application, window, display capture", or the microphone was silent. Quitting and reopening the app cured it. Now, about three seconds after an update starts the new version, it quits and macOS opens it again as it would from the Dock, so you will see the window appear, close and appear again. The fix is in the version being installed, so it first acts on the update **to** this release. Not yet checked with a real in-app update followed by Go Live or a microphone test.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/73 detections for the DMG, SHA-256 `10bc5f33e146711e480d1ccc1c6b9fb0d76108a51ec121928c6eb4ba99e8fc8a`.
 
 ## New in 2026.1218_001
 

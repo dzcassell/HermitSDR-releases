@@ -7,6 +7,12 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1218_002] — 2026-12-18
+
+### Fixed
+
+- **After an in-app update, the new version reopens itself the normal way.** The updater starts the new version directly so it can confirm a healthy start and roll back if not. macOS could then tie that copy's privacy permissions to the old, deleted copy: on 2026-12-18, right after the update to 2026.1218_001, Go Live failed with "The user declined TCCs for application, window, display capture" although Screen Recording was allowed. Quitting and reopening the app is the workaround on older versions. The same cause gave a silent microphone after updates on 2026-12-04 and 2026-12-14; the LaunchServices repair in 2026.1215_001 did not cover it. Now, once the startup check has passed (about three seconds), the new version quits cleanly and macOS opens the installed app as it would from the Dock. You will see the window appear, close and appear again. Rollback on a failed start is unchanged, and a quit during the check still keeps the new version and leaves the app closed. The fix is in the version being installed, so it first acts on the update **to** this release. Checked with a package test of the reopen step and the update-rollback gate on a signed Release build. NOT checked: a real in-app update followed by Go Live or a microphone check; the macOS permission record at the time of the failure could not be read, so the cause is inferred from the earlier measured cases.
+
 ## [2026.1218_001] — 2026-12-18
 
 Six receive-side additions and a crash fix from an operator's automatic report: a globe in Heard by, NAVDAT error correction, a saved picture in the IQ Analyser, a frame-time readout with a measured speed pass, every satellite system in RDF Session, and more choices in File Save Locations. Nothing in the transmit path changed. Everything was checked with automated tests, generated signals and off-screen pictures; none of it has been tried on a radio, with a real GPS, or looked at in the running app.
