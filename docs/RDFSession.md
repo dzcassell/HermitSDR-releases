@@ -576,9 +576,9 @@ road or with a real transmission.
 
 **Position ▸ Bluetooth / serial GPS** reads a GPS receiver that sends NMEA
 0183 text over a serial port. It was added for the Dual XGPS150A; any
-receiver that sends GGA and RMC sentences from a GPS (`GP`) or multi-system
-(`GN`) talker over a `/dev/cu.` port should work, including USB GPS
-receivers.
+receiver that sends GGA and RMC sentences over a `/dev/cu.` port should work,
+including USB GPS receivers. Every satellite system is read, not only GPS:
+see [Satellite systems](#satellite-systems).
 
 XGPS150A setup, from its owner's manual:
 
@@ -596,8 +596,9 @@ XGPS150A setup, from its owner's manual:
    the receiver as "Not Connected" until an application opens it.
 
 The GPS line reports what the receiver is doing: connecting, connected with
-no data, searching for satellites, or position fix with the satellite count
-and HDOP. The receiver cannot be connected to two devices at once: if it is
+no data, searching for satellites (with the number in view, when the receiver
+says), or position fix with the satellite count, HDOP and the systems in use,
+for example `GPS + GLONASS`. The receiver cannot be connected to two devices at once: if it is
 still linked to a phone, switch Bluetooth off there or move away. The USB
 socket only charges it.
 
@@ -632,6 +633,43 @@ position is then not updated, and continues when the menu closes.
 
 Seen with a Dual XGPS150A (2026-12-17): it sends GGA, GSA, GSV, RMC and its
 own `$GPPWR` sentences, about once a second.
+
+### Satellite systems
+
+From 2026.1218, GGA and RMC are accepted from every talker: `GP` (GPS), `GL`
+(GLONASS), `GA` (Galileo), `GB` and `BD` (BeiDou), `GQ` (QZSS), `GI` (NavIC),
+`GN` (several systems combined) and any other two-letter talker that is not
+a manufacturer's own (`P…`). Before, only `GP` and `GN` were read, so a
+receiver that reported under another talker gave no position. GLL and VTG
+are not read: a position needs the date and the valid flag of RMC.
+
+**One position each second.** Some receivers report the same fix under
+several talkers, for example `$GPGGA`, `$GLGGA` and `$GNGGA`. One talker is
+used at a time, separately for GGA and for RMC:
+
+- the first talker heard, until a better one is found;
+- a talker with a valid fix before one without, at once. A system that has
+  no fix of its own (`$GLGGA` with quality 0) does not clear the position;
+- `GN` before any single system, at once, and it stays as long as it is sent;
+- between two single systems, the one with more satellites, or as many and a
+  lower HDOP, but only after it has been better for 10 seconds without a
+  break, so the choice does not change from second to second;
+- when the talker in use has been silent for 2.5 seconds, the one that is
+  reporting. Some receivers send `GP` with GPS alone and `GN` otherwise.
+
+**Satellite counts.** The count shown and saved is the one in GGA. When the
+receiver's GSA sentences list more satellites from two or more systems (a
+GGA may count one system, or stop at 12), that larger number is used. A
+satellite is counted once, whether GSA lists it under `GP` and again under
+`GN`, with or without the system number of NMEA 4.10. Where GSA follows GGA,
+this count and the list of systems are one second behind. The number in
+view comes from GSV, counted once for each satellite across talkers and,
+with NMEA 4.10, across signals. A receiver that sends neither GSA nor GSV
+shows the count from GGA and no systems, as before. The files are unchanged:
+`gps_satellites` holds the count described here.
+
+Checked with generated sentences only (each talker, mixed talkers, NMEA
+4.10 fields). Not tried with a receiver that reports more than GPS.
 
 
 ## Map backgrounds, zoom and roads driven
@@ -703,9 +741,9 @@ transmitter and not a position estimate: buildings, hills, power lines and
 the antenna's own pattern bend real signals, and a rubber-duck antenna
 inside a vehicle reads differently as the vehicle turns. Treat it as "warmer
 this way", confirm it by driving, and expect it to change as points
-accumulate. After a change of gain, attenuation, antenna or signal tag the hint
-starts again from the points taken since, because levels before and after are
-not comparable. No hint is shown when the levels vary by less than a decibel or
+accumulate. After a change of antenna, filter or signal tag, or a gain change
+the dBm meter does not correct for, the hint starts again from the points taken
+since, because levels before and after are not comparable. No hint is shown when the levels vary by less than a decibel or
 do not follow any slope.
 
 Zoom, the driven-road line, the hint and the tile arithmetic are covered by

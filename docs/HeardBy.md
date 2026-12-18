@@ -38,6 +38,39 @@ Both switches are off until you turn them on, and they are remembered.
     source, reporter, locator, band, frequency, mode, signal report, distance,
     bearing, and whether the position is a locator or only a country.
 
+## The globe
+
+In the panel, switch from **Summary** to **Globe** to see the same reports on
+a globe centred on your own station (the white dot).
+
+- Each receiving station is a dot and, with **Paths** ticked, a great-circle
+  line from your station to it. A hollow dot means the position is only the
+  station's country. Older reports are fainter.
+- **Colour by Band** uses the same band colours as the map and the list.
+  **Colour by Signal** runs from red (weak, −30 dB) to green (strong, +10 dB);
+  grey means the station gave no signal report.
+- Drag to turn the globe; north stays up. Pinch, or use the magnifier
+  buttons, to zoom (up to 4×). The target button goes back to your station.
+  A flick lets the globe coast briefly; with Reduce Motion switched on in
+  macOS it stops at once.
+- Point at a station for its callsign, band, mode, signal report, age,
+  distance, bearing and locator; click it to keep that box while you move
+  the pointer away. The top right corner shows the locator and position
+  under the pointer.
+- Stations on the far side are hidden, and a path stops at the edge of the
+  globe: turn the globe to follow it.
+- The darker part is where it is night now, shading in gradually from sunset
+  to the end of astronomical twilight (sun 18° below the horizon).
+  It is a geometric picture from the date and time, not a propagation
+  forecast.
+
+The globe shows exactly what the list below it shows: the reports inside
+**Show the last**, at most the newest 300 with a position. It makes no
+request of its own. The land outline is the small Natural Earth map already
+in the app; no map service is contacted. VoiceOver reads the globe as one
+picture with the number of stations and the farthest one; the list under it
+has every report as text.
+
 ## Comparing two time windows
 
 Tick **Compare two time windows** in the panel to see whether a change you

@@ -5,11 +5,15 @@ folder you choose, start a new file on a schedule, and remove its own old
 files after a time you set. Everything is **off until you switch it on**.
 Receive side only: nothing here transmits, tunes or uploads.
 
-Eleven logs exist (#619): FT8 / FT4, Aircraft Messages, AIS, DSC, APRS,
-NAVTEX, RTTY, the weak-signal modes of Digital Modes (WSPR, JS8, JT65, JT9,
-Q65), ALE, the CW Skimmer and FM broadcast RDS. The decoders that cannot
-log yet, and moving recordings and images under the same folder, are listed
-under [Not covered yet](#not-covered-yet).
+Eighteen logs exist (#619, #573): FT8 / FT4, Aircraft Messages, AIS, DSC,
+APRS, NAVTEX, RTTY, the weak-signal modes of Digital Modes (WSPR, JS8, JT65,
+JT9, Q65), ALE, the CW Skimmer, FM broadcast RDS, radiosondes, HFDL, packet,
+ADS-B, UAT, Background Decoder Jobs and the Super Skimmer. The decoders that
+cannot log yet are listed under [Not covered yet](#not-covered-yet).
+
+The same pane also says where new recordings, received images, waterfall
+captures and the FT8 heard-list export are saved: see
+[Recordings, pictures and exports](#recordings-pictures-and-exports).
 
 ## Where to find it
 
@@ -20,8 +24,8 @@ under [Not covered yet](#not-covered-yet).
   controls of Digital Modes, the NAVTEX / SITOR window, the RTTY decoder
   window, Digital Modes while WSPR, JS8, JT65, JT9 or Q65 is selected,
   the ALE window, the Radiosondes window, the Background Decoder Jobs
-  window, the HFDL, ADS-B and UAT windows, the OmniSkimmer panel (CW
-  Skimmer text) and the FM broadcast controls (RDS). The Packet / APRS
+  window, the HFDL, ADS-B and UAT windows, the Super Skimmer window, the
+  OmniSkimmer panel (CW Skimmer text) and the FM broadcast controls (RDS). The Packet / APRS
   controls carry a second chip, **LOG AX.25**, for frames that are not
   APRS. Click the chip to switch that log on or off.
   Hold the click, or right-click, for **Show in Finder** and **Log File
@@ -55,6 +59,7 @@ under [Not covered yet](#not-covered-yet).
 | ADS-B aircraft positions | `<master>/ADS-B` |
 | UAT aircraft positions | `<master>/UAT` |
 | Background decoder job decodes | `<master>/Background Decoder Jobs` |
+| Super Skimmer decodes | `<master>/Super Skimmer` |
 
 - **Choose…** points the master folder, or one log, somewhere else.
   **Use Default** puts it back.
@@ -88,7 +93,8 @@ hermitsdr-<log>_<UTC period>_<number>.csv
 | Never (one file) | `all` | `hermitsdr-aprs_all_001.csv` |
 
 `<log>` is `ft8`, `aircraft-messages`, `ais`, `dsc`, `aprs`, `navtex`,
-`rtty`, `weak-signal`, `ale`, `cw-skimmer` or `rds`.
+`rtty`, `weak-signal`, `ale`, `cw-skimmer`, `rds`, `radiosondes`, `hfdl`,
+`packet`, `adsb`, `uat`, `decoder-jobs` or `super-skimmer`.
 
 - Every boundary is a **UTC** boundary: the top of the hour, 00:00 UTC,
   Monday 00:00 UTC, the first of the month 00:00 UTC. A week that spans the
@@ -290,6 +296,22 @@ in one file; `job` is the job's name. `time_utc` is the start of the slot,
 and `drift_hz` are filled for WSPR only. These decodes are not in the FT8
 log or the WSPR log, which hold the main receiver's.
 
+### Super Skimmer decodes (`super-skimmer`)
+
+`time_utc, monitor, band, frequency_hz, snr_db, call, grid, message`
+
+One line per FT8 decode from a Super Skimmer monitor receiver, as the Super
+Skimmer window lists it. `time_utc` is the start of the 15-second slot,
+`monitor` the receiver's number in the window (RX 1 to RX 4), `band` the
+band that receiver was parked on and `frequency_hz` the signal itself.
+`call` and `grid` are empty when the message carries none. The window lists
+every decode of every slot and merges nothing, and the file does the same:
+a station calling CQ for ten minutes is a line every time it is decoded, as
+in the FT8 log. Only a message handed over twice for the same slot of the
+same monitor is written once. These decodes are not in the FT8 log, which
+holds the main receiver's. The monitors hear the radio only, never a
+recording.
+
 Columns are only ever added at the end; the existing ones keep their names
 and order.
 
@@ -407,10 +429,66 @@ Writing happens off the decoder's path, behind a queue of 2,048 lines per
 log. If the disk cannot keep up, further lines are dropped and counted
 rather than making the receiver wait.
 
+## Recordings, pictures and exports
+
+The files you keep are not logs. HermitSDR never prunes, compresses, caps,
+moves, renames or deletes them; this part of the pane only says where **new**
+ones are saved.
+
+| Kind | What it covers | Usual folder | In the master folder |
+| --- | --- | --- | --- |
+| Recordings (audio and IQ) | IQ recordings (`.hiq`), audio recordings (WAV), gated recordings, scheduled recordings, the saved IQ buffer, IQ excerpts, the Wave Editor's receive recordings, the second receiver's recordings | `~/Documents/HermitSDR Recordings` | `<master>/Recordings` |
+| Received images | SSTV, Weather Fax, Meteor LRPT and MFSK pictures | `~/Documents/HermitSDR Recordings` | `<master>/Received Images` |
+| Waterfall captures | The panadapter picture from Save and Share, and the one automation asks for | `~/Documents/HermitSDR Recordings` | `<master>/Waterfall Captures` |
+| FT8 heard list (ADIF) | The FT8 panel's export of stations heard | `~/Documents/HermitSDR Recordings` | `<master>/Exports` |
+
+Each kind has three choices:
+
+- **Usual folder** (the default for everybody): where it has always been
+  saved. Nothing changes for an existing installation, and a new one
+  starts the same way. The Debug build's usual folder is
+  `~/Documents/HermitSDR Dev Recordings`.
+- **Master folder**: the kind's own subfolder of the master folder at the
+  top of the pane. Change the master folder later and new files follow it.
+- **Choose…**: any folder of yours.
+
+What to expect:
+
+- **Files already saved stay where they are.** After a change, older
+  recordings are still in the old folder; open them from there. The Received
+  Images window and the Gated Recordings window keep listing what is in the
+  usual folder as well as the new one.
+- A change applies to the next file saved. A recording that is running
+  finishes in the folder it started in.
+- **A folder that is missing or cannot be written to is reported, and
+  nothing is saved**: the recording does not start, the picture or export
+  fails with a message naming the folder, and the pane shows the problem in
+  red. HermitSDR does not quietly save somewhere else. A folder you chose
+  is never made again when it is missing, because that usually means an
+  unplugged disk; plug it in, or pick another folder. The same holds for a
+  master folder you chose. The usual folder and the default master folder
+  in Documents are created when needed.
+- A settings file from another Mac (Settings import) does not change where
+  this Mac saves these files.
+- Tips and captions elsewhere in the app still name the usual folder.
+- File ▸ Show Recordings Folder, and the panels that open a recording, start
+  in the recordings folder chosen here.
+
+Satellite pass captures are IQ recordings and follow the Recordings choice.
+
+Still in the usual recordings folder, whatever is chosen here: Auto-Clips
+(`Clips`), the Signal History log (`Signal History`), QRSS captures (which
+have their own folder setting in the QRSS window),
+the Wave Editor's microphone and transmit-monitor recordings, and everything on the
+transmit side (`HermitSDR Airchecks`, `HermitSDR TX Telemetry`). NBEMS files
+(`HermitSDR NBEMS`) and YouTube transcripts (`HermitSDR Transcripts`) keep
+their own folders. Anything saved through a save dialog goes where you put
+it.
+
 ## Other saved files
 
-The pane lists, read-only, where recordings, received images, the logbook
-and the settings copy are kept. They stay where they are in this version.
+The pane lists, read-only, where the logbook and the settings copy are
+kept. They stay where they are in this version.
 
 ## Not covered yet
 
@@ -419,7 +497,7 @@ and the settings copy are kept. They stay where they are in this version.
   no decode to make a line of.
 - The raw ADS-B and UAT message lists and UAT's FIS-B products (the
   aircraft positions have logs).
-- The Super Skimmer and tone signalling.
+- Tone signalling.
 - The Decoder Activity window: it shows what each decoder is doing (a
   session starting, progressing and ending), not decodes, and what those
   decoders hear is already in their own logs.
@@ -427,8 +505,9 @@ and the settings copy are kept. They stay where they are in this version.
   devices and messages and need a decision on what a file may hold first.
 - Packet frames from the KISS ports and a TH-D75; DSC calls with a bad
   check character.
-- Moving recordings, received images, the logbook and exports under the
-  master folder.
+- Choosing a folder for clips, the Signal History log, satellite pass
+  captures, the logbook and the files saved through a save dialog (their
+  dialogs still open where they did).
 - A retention other than the listed choices, and a size limit other than
   1 MB, 10 MB, 100 MB or 1 GB, can only be set in the settings file. A total
   cap written there by hand needs `totalCapFolder`, the log's folder, with it.
@@ -446,8 +525,13 @@ columns and a sample line are pinned by a test, and so is the cutting of
 the RTTY, CW Skimmer and RDS streams into lines, the pacing of the ADS-B
 and UAT position lines, and that an ACARS message over HFDL and an APRS
 packet are each written to one log only. The radiosonde, HFDL, packet,
-ADS-B, UAT and decoder job logs have not written a file from a live
-decoder. The pane and
+ADS-B, UAT, decoder job and Super Skimmer logs have not written a file from
+a live decoder. Where recordings, pictures and exports go (no choice, the
+master folder followed through a change, a chosen folder, the Dev build, a
+missing, unwritable or wrong-kind folder reported and never replaced, an
+imported settings file) is covered by automated tests on a temporary
+folder; no recording, picture or export has been saved by the running app
+into a folder chosen there. The pane and
 the chips were compiled but not looked at on screen in this version, and no
 log has yet been run against a live decoder across a real rollover or an
 unplugged volume.

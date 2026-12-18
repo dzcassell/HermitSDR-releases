@@ -90,13 +90,41 @@ the end of that file. A click in a gap says that nothing was recorded.
 - **FFT** (512, 1024, 2048, 4096) is the number of frequency columns. More
   columns separate close signals better and smear short bursts over more
   time. It takes effect the next time the picture is built.
-- **Whole File** builds the picture again from the whole recording.
+- **Whole File** shows the picture of the whole recording again.
   **Visible Time** builds it from only the stretch of time in view, so a
   zoomed view gets up to 1024 rows of its own in place of a few stretched
   ones.
+- **Rescan** reads the whole recording again and replaces the saved picture
+  (see below).
 - **Min**, **Max** and *Auto* set which levels map to the darkest and the
   brightest colour. Levels are dB below a full-scale signal in the file,
   not dBm.
+
+### The saved picture
+
+The picture of a whole recording is saved when it is finished. *Whole File*
+after *Visible Time*, choosing the same recording again, and opening it on
+another day then show the picture at once, without reading the samples. The
+status line ends in *saved picture* in place of the time the build took.
+
+- A saved picture is used only while every file of the recording has the
+  path, size and modification time it had when the picture was made, and the
+  FFT size is the same. A recording that was moved, renamed, written again
+  or lengthened is read again. For a split recording that holds for each
+  file, and for a SigMF pair for both files.
+- Changing **Min**, **Max** or the size of the window never reads the file:
+  the picture is coloured again from the levels in memory.
+- A *Visible Time* picture is not saved.
+- Pictures are kept in `~/Library/Caches/HermitSDR/IQAnalyser`
+  (`HermitSDR Dev` for a development build), never beside the recording. A
+  picture is 4 MB at 1024 columns and at most 16 MB. The folder holds at
+  most 256 MB; beyond that the picture used longest ago is removed. macOS
+  may empty a Caches folder when the disk is full, and the folder can be
+  deleted at any time: the pictures are then built again.
+- A saved file that is damaged, cut short or not a picture is removed and
+  the recording is read again.
+- A recording that changed while it was being read (one still being
+  written) is drawn but not saved.
 
 ## How the picture is made
 
@@ -143,7 +171,8 @@ shorter than one FFT is therefore listed but not drawn.
   end plays the last moments and starts again from the beginning.
 - The tuned frequency is kept inside the middle 96 % of the recorded span,
   as for any replay, so a click at the very edge tunes just inside it.
-- The picture is not saved: opening the recording again builds it again.
+- The saved picture holds the levels only. Zoom, the mark, the selection and
+  the Min and Max settings are not saved with it.
 - Levels are relative to full scale in the file. They are not calibrated.
 
 ## Verification
@@ -165,6 +194,21 @@ Band DVR store itself, the app's part names over two days, an `auxi` chain that
 loops, 22 GB of sparse files read in pieces of at most 32 FFT lengths, and
 clicks and selections handed to the file they fall in. No split recording of
 another program has been opened.
+
+`Tests/DSPTests/IQAnalyserCacheTests.swift` covers the saved picture with
+generated recordings: a picture read back from its file equals a fresh build
+cell for cell; a change of size, date, path, FFT size, rows or sample rate,
+or of any one file of a split recording or SigMF pair, gives another key; 16
+kinds of damaged, cut-short and foreign files are refused and removed; the
+folder stays inside its budget and loses the picture used longest ago first;
+and the window's model shows a saved picture after *Visible Time*, after
+choosing the file again and in a new model, while *Rescan* reads the file.
+Measured in the package tests (debug build) with a 6 GB
+recording of silence at 1536 kS/s: the first picture took 0.92 s to build at
+1024 columns and 1.42 s at 4096; the saved picture came back in 0.003 s and
+0.011 s from its file, and in under a millisecond from memory. That file is
+sparse, so its reads cost almost nothing: a real recording of that size on a
+disk takes longer to build, and gains more. No real recording was timed.
 
 Not verified: the window has not been looked at or used on screen, and the
 click has not been tried against a live replay in the running app. No
