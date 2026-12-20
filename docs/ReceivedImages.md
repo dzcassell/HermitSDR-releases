@@ -2,7 +2,8 @@
 
 **Decode ▸ Received Images** is the library of every picture the SSTV,
 Weather Fax and MFSK decoders have saved. The decoders still write their
-PNGs exactly where they always have — `~/Documents/HermitSDR Recordings`
+PNGs where they always have — `~/Documents/HermitSDR Recordings`, unless
+**Settings ▸ File Save Locations** names another folder for received images —
 with names such as `SSTV-MartinM1-20261102-143501.png`,
 `WEFAX-20261102-150000.png` or `MFSK-MFSK32-20261102-151212.png` — and the
 library keeps a small metadata index beside them so they can be browsed,

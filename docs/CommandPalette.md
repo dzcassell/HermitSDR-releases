@@ -18,6 +18,7 @@ What it finds:
 | a frequency, optionally with a mode (`27.385 lsb`, `14074`, `7200 khz usb`) | **Tune to …** as the first row |
 | `mode` or a mode name | **Mode: USB**, **Mode: LSB**, … for the modes the current radio offers |
 | `text` or `size` | **Text Size: Standard / Large / Extra Large** |
+| `scale` or `zoom` | **Interface Scale: 100 % / 115 % / 130 % / 150 %**: text and controls together (see [Accessibility.md](Accessibility.md)) |
 | `main`, `settings`, `recordings` | Show Main Window, Settings…, Show Recordings Folder |
 | `restart`, `resync` or `reconnect` | **Restart Receive Stream**: the same as **Radio › Restart Receive Stream** (see [Menus.md](Menus.md)) |
 | `notch` | **Add RF Notch at the Dial** and **Remove Nearest RF Notch**: one RF notch on, or the nearest one off, the tuned receive frequency; a notice says what was done (see [RFNotches.md](RFNotches.md)) |

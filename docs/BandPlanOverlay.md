@@ -166,3 +166,8 @@ conventions for the US plan).
   bandwidth, so the readout has nothing to quote; the IARU plans carry the
   figure from their published tables.
 - Nothing is downloaded and no service is contacted.
+
+## Verification
+
+- **Tables, lookup and geometry (`BandPlanOverlayTests`):** every plan's segments, the shared lookup, the strip's rectangles, band edges, shading and ticks.
+- **Golden images (`BandPlanStripGoldenTests`):** six pictures of the strip in `Tests/DSPTests/Fixtures/BandPlanStrip` — 20 m in the US plan dimmed for a General, the same with Differentiate Without Colour, the bottom edge of 40 m in Region 1, 40 m in Region 1 against Region 2, and 20 m in Region 3 on the Light palette with Increase Contrast, a mirrored axis and an operator-file segment. They pin every rectangle the strip fills (wash, backing, segments, dashed band-edge lines, spot ticks, kind dividers, letter plates), which the overlay takes from the same list the test paints. A pixel may differ from its fixture by one count per channel. Not in the pictures: any text (band names, segment letters, spot labels, the pointer readout), the rounded corners of the letter plates, and SwiftUI's own drawing; the overlay view is compiled only by the app. To regenerate after an intended change, run `HERMITSDR_RECORD_BANDPLAN_GOLDENS=1 python3 tools/swiftpm.py test --filter BandPlanStripGoldenTests`, then look at each changed image before committing it.

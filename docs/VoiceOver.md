@@ -161,17 +161,79 @@ which does transmit.
    text just above **Save**, and the form stays open.
 4. The log is a table. Type in **Search contacts** to find a station.
 
+## Step through the band by ear
+
+Three commands stand in for looking at the panadapter. They use the Mac's
+voice whether or not VoiceOver is running.
+
+| Command | What you hear |
+|---|---|
+| **Next signal** | The receiver tunes to the next signal above the dial; then the frequency, the strength and, with the band plan strip on, the kind of segment. |
+| **Previous signal** | The same, downwards. |
+| **Read the band** | How many signals are in view, then the strongest five with frequency and strength, strongest first. |
+
+- Find them in **Radio ▸ Speak**, with Command-K (`next signal`, `read the
+  band`), or as actions on the **Panadapter and waterfall** element. They
+  have no keys until you give them some with the **Keyboard shortcuts**
+  button; three free function keys beside F5 to F8 work well.
+- Any other spoken command cuts a reading short, and **Read the band** a
+  second time stops it.
+- Only what the panadapter shows is read: zoom in for one part of the band,
+  out for all of it. With nothing there you hear "No signals in view".
+- Past the highest signal **Next signal** goes back to the lowest and says
+  so. The dial lock holds these commands like any other tuning.
+- You can also ask the crab: "next signal", "read the band", "band up", or
+  "how do I read the band". It runs the same commands and answers with the
+  sentence that was spoken. "Announce band changes" switches on the spoken
+  band name after each band change (also **Radio ▸ Speak ▸ Announce Band
+  Changes**).
+
+[Accessibility](Accessibility.md) says how signals are picked.
+
 ## Low vision
 
 - **Radio ▸ Large Readout** opens a window with the frequency, mode, filter
   and S-meter in figures that grow with the window. Choose black on white or
   white on black, and **Keep in front** to hold it above the other windows.
 - **Text size** in Settings ▸ General: Standard, Large (112 %) or Extra
-  Large (125 %).
+  Large (125 %). It enlarges text and the cells that hold it.
+- **Interface scale** in Settings ▸ General, under Accessibility: 100 %,
+  115 %, 130 % or 150 %. It enlarges the console itself: text, buttons and
+  the rows they sit in, meter rows, label columns, the gaps between
+  controls, the frequency dial, and the scale, cursor read-out and labels
+  over the panadapter. 100 % is the designed layout. The same choice is in
+  **View ▸ Appearance** and in Command-K (type `scale`). See below for what
+  it does to the layout.
 - HermitSDR follows **Increase Contrast**, **Differentiate Without Colour**
   and **Reduce Transparency** from System Settings ▸ Accessibility ▸ Display.
   [Accessibility](Accessibility.md) says what each one changes.
 - The **Light** palette has dark text on a light ground.
+
+### Interface scale and the layout
+
+Interface scale and Text size multiply: 150 % with Extra Large draws text at
+nearly twice its designed size. The main window does not grow by itself, so
+at a large scale more of the console is reached by scrolling:
+
+- The header row, the status bar at the bottom and the row of tuning
+  controls scroll sideways when they are wider than the window.
+- The Receiver and Transmitter banks at the sides get wider and scroll up
+  and down.
+- The frequency dial and the power and SWR meters stay in view; the tuning
+  controls between them get the room that is left.
+- A larger window, or hiding a side bank (Command-Option-1 and
+  Command-Option-2), gives the panadapter its room back.
+
+What does not grow: the waterfall and spectrum picture itself, window
+sizes, and the controls the Mac draws (pop-up menus, checkboxes, slider knobs, the menu bar). For those use
+**System Settings ▸ Displays ▸ Larger Text** or **Accessibility ▸ Zoom**.
+
+**Nobody has yet looked at the whole console on screen at each scale.** The
+arithmetic is tested and a bank of the shared controls was rendered at each
+scale and checked for cut-off text, but a row that overlaps or a control
+that cannot be reached at 150 % is possible. If you find one, please report
+it, and set the scale back with Command-K, `scale`, **Interface Scale:
+100 %**.
 
 ## What does not work yet
 

@@ -216,8 +216,22 @@ the setting by themselves.
 
 **Text size** (Settings ▸ General) scales the app's text to 112 or 125 %.
 
+**Interface scale** (Settings ▸ General ▸ Accessibility, View ▸ Appearance,
+⌘K) enlarges the console to 115, 130 or 150 %: text, control heights, gaps,
+label columns, meter rows, the frequency dial and the panadapter's scale and
+labels. It multiplies with Text size. The main window's minimum size does not
+change: the header, status bar and tuning controls scroll sideways and the
+side banks scroll vertically once they no longer fit. Controls the Mac draws
+(pop-up menus, checkboxes, slider knobs) and fixed heights of 400 points or
+more (window and pane sizes) keep their size. [VoiceOver](VoiceOver.md) has the operator's description. For
+developers: `InterfaceSizing` in `App/TextSize.swift` holds the arithmetic;
+`InstrumentMetrics` gaps and heights and literal `.frame(height:)` values
+under 400 points follow it (`Views/ScaledFonts.swift`); a computed height
+uses `.interfaceScaled`. The setting is `interface.scale.v1` (a whole
+percentage). The whole console has not been viewed on screen at each scale.
+
 ## Not done yet
 
 See #560: the focus order of the main window, names for the transmit views,
-announcing transmit on and off, an interface scale beyond text size, and a
-check of all of this by blind and low-vision operators.
+announcing transmit on and off, and a check of all of this by blind and
+low-vision operators.

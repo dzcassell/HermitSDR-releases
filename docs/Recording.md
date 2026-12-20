@@ -18,7 +18,8 @@ operator, the crab or — since #289 — a schedule:
   from the RF time machine (`docs/Clips.md`).
 
 Files land in `~/Documents/HermitSDR Recordings` (the Dev build uses its
-own folder) and are named by UTC timestamp, dial and — for IQ — rate:
+own folder) unless **Settings ▸ File Save Locations** names another
+recordings folder, and are named by UTC timestamp, dial and — for IQ — rate:
 `20261022-030000_9420kHz_192k.hiq`, `20261022-030000_9420kHz_audio.wav`.
 
 ## Record only when open (gated recording, #430)
@@ -153,7 +154,7 @@ the scheduler's log.
 | Name | Shown in the table, the header chip and the log; also written into the file name (`…_192k_BBC-WS.hiq`, `…_audio_BBC-WS.wav`, ASCII letters, digits and dashes, at most 24 characters). |
 | Start (UTC) + duration | Hour and minute in UTC; 1–1440 minutes. A window may cross UTC midnight (`23:45–00:15`). |
 | Days | **Daily**, a set of **weekdays**, or one **date** (a UTC calendar day; the entry shows *expired* afterwards). |
-| Record | **Audio (WAV)**, **IQ (.hiq)** or **both** — the same recorders as the header buttons — or **Signal strength log (CSV)**: no audio or IQ file, only [Signal History](SignalHistory.md)'s CSV log for the scheduled time (one row per log interval, in `Documents/HermitSDR Recordings/Signal History`). A signal log is refused while you already have a log running, is never split, and ends early if you stop the log yourself. |
+| Record | **Audio (WAV)**, **IQ (.hiq)** or **both** — the same recorders as the header buttons — or **Signal strength log (CSV)**: no audio or IQ file, only [Signal History](SignalHistory.md)'s CSV log for the scheduled time (one row per log interval, in the Signal History log's folder, `Documents/HermitSDR Recordings/Signal History` unless Settings ▸ File Save Locations says otherwise). A signal log is refused while you already have a log running, is never split, and ends early if you stop the log yourself. |
 | Preset | Optional dial RF and demodulator mode applied when the capture starts, through the same path as a bookmark or broadcast tune (a transverter profile maps and range-checks the RF). **Restore afterwards** puts the dial and mode back when the capture ends. |
 | Split files at | Optional size roll-over, 16–65536 MB: when the current file reaches the limit the recorder is closed and reopened on a numbered part (`…_BBC-WS-p2.hiq`), with no gap longer than a stats tick. The larger of the IQ and audio files decides. |
 | Enabled | Off keeps the entry without firing it (*off* in the next-run column). |

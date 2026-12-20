@@ -2,10 +2,14 @@
 
 The PSK decoder in the Digital Modes window copies one signal — the one at
 its audio centre. The **PSK signal browser** copies all of them: every PSK31,
-PSK63 and PSK125 signal inside the receive filter gets its own line of text, with
-its frequency, strength and callsign, and you click the one you want.
+PSK63 and PSK125 signal — and every QPSK31, QPSK63 and QPSK125 signal —
+inside the receive filter gets its own line of text, with its frequency,
+strength and callsign, and you click the one you want. Switched to **Wide
+span**, it looks across the whole sampled span instead of one passband.
 
-It only listens. Nothing here transmits, keys the radio or moves the VFO.
+It only listens. Nothing here transmits or keys the radio. In **Passband**
+it never moves the VFO; in **Wide span** a click on a line tunes to that
+signal, and that is the only thing that does.
 
 ## Turning it on
 
@@ -14,8 +18,11 @@ It only listens. Nothing here transmits, keys the radio or moves the VFO.
    3 kHz.
 2. Open **Decode › Digital Modes** and choose **PSK / QPSK**.
 3. Switch **Browser** on (beside the variant picker).
+4. Leave the picker in the browser's header on **Passband** (the default,
+   and how the browser has always worked), or choose **Wide span** — see
+   [Wide span](#wide-span) below.
 
-The switch is remembered. The browser is separate from the **Decode**
+Both choices are remembered. The browser is separate from the **Decode**
 switch: the single decoder above and the browser below run independently.
 
 ## What each line shows
@@ -23,9 +30,9 @@ switch: the single decoder above and the browser below run independently.
 | Column | Meaning |
 | --- | --- |
 | dot | green while the signal is being copied, grey once it has stopped |
-| audio Hz | where the signal sits in the passband |
+| audio Hz | where the signal sits in the passband (Passband only; a wide-span line has no audio offset) |
 | kHz | its frequency on the dial (through a transverter if one is set) |
-| mode | PSK31, PSK63 or PSK125, worked out from the signal itself |
+| mode | PSK31, PSK63, PSK125, QPSK31, QPSK63 or QPSK125, worked out from the signal itself; `-R` after a QPSK mode means the other sideband (see [QPSK](#qpsk)) |
 | dB | the signal over the noise, measured in the signal's own bandwidth |
 | Q | decision quality, the same figure the single decoder shows |
 | IMD | the station's intermodulation, when it can be read (see below) |
@@ -38,12 +45,90 @@ stops, so you can still read what was sent; if the station comes back on the
 same frequency it carries on in the same line.
 
 **Click a line** to put the single PSK decoder on that signal: the mode is
-set to PSK31, PSK63 or PSK125, the audio centre moves there and Decode turns on.
-The VFO stays where it is.
+set to the line's (QPSK with the phase sense the line was copied in), the
+audio centre moves there and Decode turns on. The VFO stays where it is.
+A **Wide span** line is somewhere else in the span, so there the click
+tunes the VFO to put the signal on the decoder's present audio centre and
+leaves the audio centre alone. If the dial is locked the click does
+nothing.
 
 The summary above the lines shows how many signals are listed, how many of
-the 24 demodulators are in use, and how much of one processor core the
-browser is taking.
+the 24 signals allowed have a demodulator (Passband) or how many of the 6
+regions are being decoded and where the search is listening (Wide span),
+and how much of one processor core the browser is taking.
+
+## QPSK
+
+QPSK31, QPSK63 and QPSK125 signals are browsed like the BPSK ones and need
+no setting. The decoder for them is the one the single PSK decoder uses.
+
+- **Which mode a signal is** is decided from what it sends. While a station
+  idles, BPSK and QPSK are the same signal, so an idling line reads `PSK31`
+  (or keeps the mode it last sent text in). When text starts the browser
+  tries the signal three ways at once — BPSK and QPSK in both phase senses —
+  and shows nothing until one of them has made its case: a QPSK decoder
+  prints only when the phases follow its error-correcting code and include
+  quarter turns, which no BPSK signal does, and its second character
+  settles it; BPSK is accepted when its
+  decoder has printed, the QPSK decoders have not, and forty symbols have
+  gone by with hardly a quarter turn among them. The text held meanwhile is
+  then shown at once. This costs a delay on the first characters of each
+  over — about a second on a 31-baud signal — and the mode is decided again
+  for every over, so a station that changes mode is followed.
+- **Sidebands.** QPSK is sideband sensitive: the same station turns its
+  phase one way heard on USB and the other way heard on LSB. The browser
+  decodes both ways whichever sideband the receiver is on. The receiver's
+  sideband only decides the name: a QPSK signal sent the usual way (on the
+  upper sideband) reads `QPSK31` on either, and one sent the other way
+  round reads `QPSK31-R`. BPSK has no sense and is never marked.
+- **A QPSK signal joined in mid-over** is found too. (A carrier is found by
+  squaring the signal, which removes two-phase modulation; for four-phase
+  text the browser also looks at the fourth power.)
+- QPSK needs a stronger signal than BPSK here, as it does in the single
+  decoder: see [How it was tested](#how-it-was-tested).
+
+## Wide span
+
+**Passband** hears what the receiver hears: the signals inside the receive
+filter. **Wide span** takes the whole sampled span — everything on the
+panadapter at zoom 1, 48 kHz to 1.5 MHz wide — and lists every PSK and QPSK
+signal it finds there, each with its own radio frequency. The receiver's
+mode, filter and dial do not matter to it, and tuning inside the span does
+not disturb the list.
+
+It cannot afford a decoder on every hertz of a wide span, so it works in
+three steps:
+
+1. **Where is anything?** The span is split into ~375 Hz channels by the
+   same channelizer the CW skimmer uses (on the GPU), and each channel's
+   power is compared with the span's noise floor. This costs the same
+   whatever is on the band.
+2. **A scout** — one browser — is put on each active 2.4 kHz region in turn
+   for 2.4 seconds. Regions whose channels already look like PSK to a quick
+   test go first. A region where the scout finds nothing is left alone for
+   20 seconds, then 40, up to 160.
+3. **Regions with PSK in them are kept and decoded**, up to **6 at a time**
+   (about 15 kHz of spectrum), each with up to 16 signals. A region is given
+   up when it has had no signal for 20 seconds and its lines have aged out,
+   or sooner if all 6 places are taken and another region needs one.
+
+What to expect:
+
+- On a quiet span a PSK segment is found within a few seconds of switching
+  on. On a span full of CW, FT8 and SSB the scout has to visit those too,
+  2.4 seconds each, so a weak PSK signal can take a minute or two to be
+  found the first time. The summary shows where the scout is listening.
+- Lines show radio frequency, mode, S/N, quality, IMD, age, callsign and
+  text exactly as in Passband. Callsigns go to the waterfall labels, the
+  heard map, Needed DX and (if you have it on) PSK Reporter in the same way.
+- **The sample rate must be a multiple of 12 kHz** (48, 96, 192, 384, 768,
+  1536 kHz all are). At any other rate the panel says so and lists nothing.
+- **Live signals only.** Wide span reads the radio's samples as they arrive
+  (or a replayed I/Q file); it does not follow the time machine, and
+  **Decode a Recording** uses the passband browser.
+- Moving the span (a band change, or tuning far enough that the panadapter
+  recentres) clears the list: the same offsets are then other stations.
+- Signals in the outer 3 % of the span at each edge are not looked for.
 
 ## Callsigns
 
@@ -91,11 +176,12 @@ tells you about the noise, not the transmitter.
 - **Up to 24 signals at a time.** When more are present, the strongest that
   arrived first keep their demodulators and the rest are counted in the
   summary as "over the limit" until one frees up.
-- **PSK31, PSK63 and PSK125.** The QPSK modes are not browsed; use the
-  single decoder for those. (The browser finds a carrier by squaring the
-  signal, which removes two-phase modulation and not four-phase.) A PSK125
-  signal is 250 Hz wide: a PSK31 or PSK63 signal within 150 Hz of its
-  carrier overlaps it and is not listed separately.
+- **Wide signals.** A PSK125 or QPSK125 signal is 250 Hz wide: a 31- or
+  63-baud signal within 150 Hz of its carrier overlaps it and is not listed
+  separately.
+- **QPSK signals close together.** The close-signal search below is for
+  BPSK31. Two signals of which one is QPSK31 need to be about 70 Hz apart
+  (see the table under [How it was tested](#how-it-was-tested)).
 - **PSK31 signals close together.** Two PSK31 signals of about the same
   strength get a line each from 40 Hz apart (35 Hz in the tests; at 30 Hz
   neither was listed). When one is 10 dB weaker than the other it got its
@@ -131,8 +217,10 @@ tells you about the noise, not the transmitter.
   gain a few random characters, exactly as the single decoder does. They are
   not callsign-shaped by any realistic chance, and a callsign needs `DE` and
   a repeat, so they do not create stations.
-- **One passband.** This first version looks at the audio passband of the
-  main receiver only. Skimming a whole 48–192 kHz span for PSK is not built.
+- **Wide span decodes 6 regions at a time.** More than six separate
+  2.4 kHz stretches of PSK activity at once is more than it decodes; the
+  rest are counted as "over the limit" and tried again every ten seconds.
+  Passband is still limited to the receive filter.
 
 ## Asking, reading and replaying it
 
@@ -163,7 +251,75 @@ tells you about the noise, not the transmitter.
 
 All figures below are from synthetic signals run through the browser faster
 than real time (`Tests/DSPTests/PSKBrowserTests.swift`). It has **not** been
-checked on the air or against a recording of real PSK activity.
+checked on the air or against a recording of real PSK activity, and that
+goes for QPSK browsing and Wide span too: no off-air QPSK signal and no
+real wide span has been through them, and the window has not been looked
+at on screen.
+
+QPSK browsing (`Tests/DSPTests/PSKBrowserQPSKTests.swift`; the generated
+QPSK signals are built the way the transmit modulator builds them, and
+were not checked against another program's QPSK):
+
+- Four BPSK31 and five QPSK31 signals at once, 18 dB apart in strength,
+  seven of them drifting 1 to 3 Hz a minute, one QPSK signal in the other
+  phase sense: nine lines, each with its own mode, callsign and text and no
+  character that was not sent. The same in more noise with four noise
+  seeds: 36 lines of 36, no wrong mode, no character that was not sent.
+- The same audio as heard on the other sideband: the same lines and names.
+  A signal sent in the other sense reads `QPSK31-R`.
+- QPSK63 and QPSK125: found and named.
+- BPSK text is unchanged by QPSK browsing — the same characters — and the
+  first of it appeared about 1.0 s later (2.9 s instead of 1.9 s after the
+  signal came up, PSK31).
+- A station that sent one over in BPSK and the next in QPSK: one line,
+  renamed, both texts whole.
+- A QPSK31 signal joined in mid-over (no idle to find it by): found, named,
+  its text clean from the first whole character.
+- Weak QPSK31 on its own, five noise seeds each: whole text at 20 dB over
+  the noise in 31 Hz and above in all five; at 17 dB in four of five, with
+  no wrong character and no wrong mode. (BPSK31 is copied further down.)
+- Next to another signal, each with different text:
+
+  | Apart | QPSK31 beside PSK31 | Two QPSK31 |
+  |---|---|---|
+  | 40 Hz | two lines, the QPSK text not whole | two lines, neither text whole |
+  | 50, 60 Hz | two lines, the QPSK text incomplete, a few wrong characters | two lines, neither text whole, a few wrong characters |
+  | 70, 80, 100 Hz | both whole | both whole |
+
+  A QPSK31 signal 20 dB weaker than a BPSK31 and a QPSK31 signal 100 Hz
+  either side of it: three lines, all text whole. In that test the strong
+  BPSK station's line gained one wrong character when it stopped while the
+  weak neighbour was still sending; the same audio does the same with QPSK
+  browsing off.
+- Twenty minutes of noise: no line. A carrier, a keyed carrier, two-tone
+  FSK and 8-tone FSK with QPSK browsing on: no line. (The 8-tone signal,
+  tones 31.25 Hz apart, got an empty PSK125 line before this change; a
+  check on the signal's envelope now refuses it.)
+
+Wide span (`Tests/DSPTests/PSKWideBrowserTests.swift`, generated I/Q):
+
+- Seven PSK31, PSK63 and QPSK31 signals in four places of a 48 kHz span,
+  with a carrier, a keyed carrier and an FSK signal elsewhere in it: seven
+  lines, each on its own radio frequency (within 3 Hz) with its mode,
+  callsign and text; nothing else was ever listed. The scout made 16 visits.
+- A signal where two regions overlap: one line. More active places than the
+  limit: never more than the limit decoded. A region whose station stopped:
+  given up. Six minutes of noise on a 48 kHz span: no line and no scout
+  visit.
+- **Cost, 192 kHz span, PSK in six places (the limit), 24 signals, all 24
+  identified.** Optimised (release) test build on a Mac with an M5 Max,
+  other builds running: 0.70 s of processing for 60 s of span — **about
+  1.2 % of one processor core** — with the channelizer on the CPU, 2.1 %
+  with it on the GPU (at this span the GPU round trip costs more than it
+  saves; the app uses the GPU, as the skimmer does); an empty span 0.3 %
+  and 1.3 %. The unoptimised test build: 40 % (CPU) and 16 % (GPU). One
+  run each. Wider spans cost more in the channelizer and were not measured.
+- **Cost of QPSK browsing in the passband:** the 24-signal test below took
+  0.45 % of a core in the optimised build and 4.3 % in the unoptimised one
+  (it was about 1.7 % unoptimised before, on the same machine): while a
+  signal's mode is undecided it runs three demodulators, not one.
+
+Passband, BPSK:
 
 - Eight simultaneous PSK31 signals inside 2 kHz, 30 dB apart in strength
   (the weakest 15 dB over the noise in its own bandwidth), at a realistic

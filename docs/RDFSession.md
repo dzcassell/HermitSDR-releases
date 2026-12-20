@@ -2,8 +2,11 @@
 
 **Radio → RDF Session…** records where and how the tuned channel was measured.
 It is a local field notebook, measurement map and replay viewer. It does not
-identify a transmitter, separate co-channel signals, estimate a source location,
-move the receiver or propose a route. Channel activity is not signal identity.
+identify a transmitter, separate co-channel signals, take bearings, move the
+receiver or propose a route. Channel activity is not signal identity. An
+optional **Transmitter estimate** shades where a path-loss model of the
+strength points places the source; it is a model estimate, never a fix (see
+[Transmitter estimate](#transmitter-estimate)).
 
 Available from 2026.1120_001. GPS field operation and RF calibration remain
 operator acceptance checks; the map displays sampled antenna positions.
@@ -177,8 +180,9 @@ acceptance still needs a passenger-operated laptop and a real supported radio:
 verify meter calibration/gain handling, GPS position/age during a drive, manual
 position changes and session recovery. Keep the phone and antenna positions in
 mind. This feature does not require or authorize an RF transmission. Target
-fingerprinting, multi-emitter separation, localization and guidance are later
-features to build on these saved observations.
+fingerprinting, multi-emitter separation, bearings and route guidance are later
+features to build on these saved observations. A strength-only estimate of the
+transmitter's area was added later (see [Transmitter estimate](#transmitter-estimate)).
 
 ## Software verification on 2026-11-19
 
@@ -284,7 +288,8 @@ layer, allowing D75 IF dBFS and scanner RSSI together without conversion.
 Co-located antennas share position only after an explicit operator choice,
 recorded as `positionSharedWithReceiverID`; otherwise each feed needs its own
 position. CSV/GeoJSON retain all unit/provenance metadata. See
-[Uniden SDS100](UnidenSDS100.md). No classifier or emitter localization is added.
+[Uniden SDS100](UnidenSDS100.md). No classifier is added, and scanner RSSI is
+left out of the transmitter estimate: its scale is not known to be decibels.
 
 
 ## GPS position read-out
@@ -576,8 +581,8 @@ road or with a real transmission.
 
 **Position ▸ Bluetooth / serial GPS** reads a GPS receiver that sends NMEA
 0183 text over a serial port. It was added for the Dual XGPS150A; any
-receiver that sends GGA and RMC sentences over a `/dev/cu.` port should work,
-including USB GPS receivers. Every satellite system is read, not only GPS:
+receiver that sends RMC sentences, or GLL where it sends no RMC, over a
+`/dev/cu.` port should work, including USB GPS receivers. Every satellite system is read, not only GPS:
 see [Satellite systems](#satellite-systems).
 
 XGPS150A setup, from its owner's manual:
@@ -640,12 +645,38 @@ From 2026.1218, GGA and RMC are accepted from every talker: `GP` (GPS), `GL`
 (GLONASS), `GA` (Galileo), `GB` and `BD` (BeiDou), `GQ` (QZSS), `GI` (NavIC),
 `GN` (several systems combined) and any other two-letter talker that is not
 a manufacturer's own (`P…`). Before, only `GP` and `GN` were read, so a
-receiver that reported under another talker gave no position. GLL and VTG
-are not read: a position needs the date and the valid flag of RMC.
+receiver that reported under another talker gave no position.
+
+**GLL and VTG.** From 2026.1219, a receiver that sends GLL (position) and
+VTG (course and speed) in place of RMC gives a position as well:
+
+- **RMC stays the position sentence** wherever it is sent. GLL is used only
+  when no RMC, valid or void, has arrived for five seconds. A void RMC means
+  no fix, and a GLL sent beside it does not bring one back.
+- A GLL counts only with status `A`. Status `V`, a mode of `N` (not valid),
+  `E` (estimated), `M` (manual) or `S` (simulated), and the old form of the
+  sentence that has no status field are no fix; a void GLL clears the
+  position at once, as a void RMC does.
+- As with RMC, a GGA of the last five seconds that reports no satellite fix
+  refuses the position, and a good one adds altitude, satellite count and
+  HDOP. A receiver that sends GLL alone gives a position with none of those,
+  so its points have no fix quality.
+- **VTG** supplies the speed and the true course that the position sentence
+  does not carry: always for GLL, and for an RMC whose own speed or course
+  field is empty. A number is read only beside its unit letter (`T` true
+  course, `N` knots, `K` kilometers per hour; knots first). The magnetic
+  course is not used. A VTG older than five seconds is not used.
+- GLL has a time of day and no date. Nothing shown or saved depends on it:
+  the age of a position is counted on this Mac's clock from the moment the
+  sentence arrived, as for RMC.
+- One talker at a time is used for GLL, and one for VTG, by the rules below.
+
+A receiver that sends GGA alone, with neither RMC nor GLL, still gives no
+position.
 
 **One position each second.** Some receivers report the same fix under
 several talkers, for example `$GPGGA`, `$GLGGA` and `$GNGGA`. One talker is
-used at a time, separately for GGA and for RMC:
+used at a time, separately for GGA, RMC, GLL and VTG:
 
 - the first talker heard, until a better one is found;
 - a talker with a valid fix before one without, at once. A system that has
@@ -669,7 +700,9 @@ shows the count from GGA and no systems, as before. The files are unchanged:
 `gps_satellites` holds the count described here.
 
 Checked with generated sentences only (each talker, mixed talkers, NMEA
-4.10 fields). Not tried with a receiver that reports more than GPS.
+4.10 fields; for GLL and VTG also void fixes, empty fields, receivers that
+send only GLL and VTG, and RMC stopping and starting). Not tried with a
+receiver that reports more than GPS, nor with one that sends GLL or VTG.
 
 
 ## Map backgrounds, zoom and roads driven
@@ -749,3 +782,101 @@ do not follow any slope.
 Zoom, the driven-road line, the hint and the tile arithmetic are covered by
 automated tests; the window was rendered from a generated drive, once over
 real MassGIS tiles. None of it has been tried on the road.
+
+## Transmitter estimate
+
+**Transmitter estimate** (Map options in Field view, beside Follow GPS in the
+full view; off until you switch it on, and it stays as you left it) shades
+where the transmitter may be, worked out from the strength points alone
+(#729). It is a model estimate. It is never a fix, and nothing on the map or
+in the export calls it one.
+
+**What is drawn.** A dashed line round the area that holds the transmitter
+with 90 % probability under the model, a solid line round the 50 % area, both
+lightly shaded and named "90 %" and "50 %" on the map, and, only when the
+geometry allows it, a yellow diamond named **Estimate**. The lines and the
+diamond differ in shape, not only in colour. A line under the map says how
+wide the 90 % area is, how many places the estimate rests on and how far they
+reach, or why there is no diamond. **Fit** shows the whole area.
+
+**The model.** Each point's level in dB is taken to be `P − 10·n·log10(distance)`
+plus fading. The transmitter's place, its power `P` and the path-loss
+exponent `n` are all unknown. For each cell of a grid of candidate places
+(96 cells along the longer side, reaching at least 500 m beyond the points)
+the probability that the transmitter is there is computed, with `P` removed
+exactly and `n` summed over 1.5 to 6. When nearly all of the probability sits
+in a small part of that area, that part is computed again with finer cells.
+Fading is taken as the scatter the best fit leaves, but never less than 6 dB.
+Points within 50 m of each other count as one **place**, because fading at
+neighbouring spots is not independent. The transmitter is never taken to be
+closer than 10 m to an antenna.
+
+**Which points count.** The rows shown on the map (setup, receiver, tag and
+signal filters, and the replay position) with a level the strength overlay
+could draw. A point flagged **Hardware gain unknown** counts a quarter (as if
+its fading were twice as large). Scanner RSSI is left out. A dBm point less
+than 3 dB above the noise is left out. Flagged points (overload, off target,
+settling, transmit, stale meter, no position) are left out as everywhere
+else. Each receiver, unit and setup has its own unknown offset, so levels of
+different receivers or gain settings are never compared with each other, only
+how each changes with distance. Points of more than one signal or speaker tag
+give no estimate: choose one in the filters.
+
+**When there is no diamond.** The line under the map gives the reason:
+
+- fewer than 8 places, places that span less than 150 m, or levels that differ
+  by less than 6 dB: nothing is drawn;
+- all points along one straight road (the same test as the direction hint):
+  the area is drawn on both sides of the road, without a diamond;
+- the 90 % area reaches the edge of the search area ("open"): the transmitter
+  may be beyond the roads driven;
+- the 50 % area is in two or more pieces;
+- the 90 % area is wider than half the distance the places span.
+
+A loop that keeps about the same distance from the transmitter all the way
+round usually gives an open area: the levels change too little against 6 dB
+of fading. Pass close to it and go round it.
+
+**What it does not know.** One transmitter of constant power that radiates
+alike in every direction; one path-loss law everywhere; an antenna that hears
+alike in every direction. Hills, buildings, power lines and a rubber-duck
+antenna inside a vehicle break all of these, and real fading is often not
+bell-shaped. Points are only saved where the signal was heard: "not heard
+here" is not used. GPS error and the weak-fix mark are not used. Treat the
+area as where to look next and confirm it by driving there.
+
+**Updating.** The work runs on a background task, never on the main thread:
+at most one estimate at a time, and while points arrive or a replay runs a new
+one starts at most every 2 seconds. Changing a filter or opening another
+session drops the estimate under way. The estimate is not saved in the
+journal: it is recomputed from the rows, so the same rows give the same
+picture, bit for bit, and session files are unchanged and still open in
+older versions.
+
+**Direction coach.** **To estimate** (under **Voice** in Field view, off by
+default) points the compass and the voice at the diamond instead of along the
+strength hint: "The estimate is 420 m away. Turn left, head northwest."
+(`RDFCoach.Advice.toEstimate`). The limits are those of the coach: at most
+every 10 s, again after 60 s, silent while keyed. Closer than 50 m it says
+only that the estimate is close by. With no diamond, or no current GPS
+position to measure from, the usual hint is given. The compass arrow is
+yellow, not orange, while it points at the estimate.
+
+**Export ▸ Transmitter estimate (GeoJSON)…** writes the estimate for the rows
+now on the map: the 90 % and 50 % areas as MultiPolygons, the best estimate
+as a Point when there is one, and the probability grid, with
+`"model_estimate": true` and a `statement` saying it is a model estimate and
+not a fix. With no estimate the file says why (`status`, `reason`). The
+measurement **GeoJSON…** export is unchanged and still holds only measured
+antenna positions.
+
+**Checked.** With generated drives (a known transmitter, a known path-loss
+law, seeded log-normal fading; 56 places on three streets 300 m apart, the
+transmitter 60 m from the middle one): the 90 % area held the transmitter in
+95 of 100 runs with 6 dB fading and in 93 of 100 with 9 dB; with 6 dB there
+was a diamond in 93 runs, half of them within 26 m and all within 96 m. With
+the transmitter 280 m outside the streets driven the area held it in 92 of
+100 runs and no diamond was given. One straight road gives
+both sides and no diamond. The window was rendered from a generated hunt.
+**Not checked:** a real drive, a real transmitter, the map on screen and
+Apple Maps drawing. Real signals will do worse than the generated ones.

@@ -140,6 +140,12 @@ taken over the one-second or 15-second means, and say so.
 
 `~/Documents/HermitSDR Recordings/Signal History/SignalHistory-YYYYMMDDTHHMMSSZ.csv`
 
+or, when **Settings ▸ File Save Locations** names another folder for the
+Signal History log, to that folder
+([docs](FileSaveLocations.md#recordings-pictures-and-exports)). Files already
+written stay where they are. If the folder is missing or cannot be written
+to, the log does not start and the window says why.
+
 Choose **Row every**: each sample (20 Hz, about 180 MB a day), 1 s (about
 9 MB a day, the default), 10 s or 1 min. With an interval, a row holds the
 minimum, mean and maximum of the valid readings in that interval.

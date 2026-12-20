@@ -64,12 +64,52 @@ a globe centred on your own station (the white dot).
   It is a geometric picture from the date and time, not a propagation
   forecast.
 
-The globe shows exactly what the list below it shows: the reports inside
-**Show the last**, at most the newest 300 with a position. It makes no
-request of its own. The land outline is the small Natural Earth map already
+For reception reports the globe shows exactly what the list below it shows:
+the reports inside **Show the last**, at most the newest 300 with a
+position. It makes no request of its own. The land outline is the small Natural Earth map already
 in the app; no map service is contacted. VoiceOver reads the globe as one
 picture with the number of stations and the farthest one; the list under it
 has every report as text.
+
+### Stations you have worked
+
+**Show: Heard by / Worked / Both** above the globe adds the stations in your
+own logbook, so you can set who hears you beside who you have actually
+worked.
+
+- A worked place is a **square**; a station that heard you is a round dot.
+  The two differ by shape, so you do not need colour to tell them apart. A
+  hollow square means the contact was logged without a locator and is placed
+  at the country of its callsign, which is rough for large countries.
+- Squares are coloured by the band of the newest contact at that place, with
+  the same band colours as everything else. **Colour by Signal** and
+  **Paths** apply to reception reports only; a worked place gets its path
+  when you point at it.
+- Point at a square for the callsign, band, mode, date and time (UTC),
+  distance, bearing and locator of the newest contact there, and how many
+  contacts and different stations share the place. Click to keep the box.
+- **Worked in: All time / This year / Last 30 days** chooses the contacts.
+  "This year" is the calendar year in UTC. **Show the last** does not apply
+  to worked places, and this filter does not apply to reception reports.
+- The line under the globe says how many contacts and places the period
+  has, and **how many are without a position**: a contact with no locator
+  whose callsign does not resolve to a country (or a maritime or
+  aeronautical mobile) is not drawn. A locator of only two characters is too
+  rough and is treated as none.
+
+How a large log is kept light: contacts at the same locator (to six
+characters) or in the same country share one square. At most 1500 squares
+are drawn. If the period has more places than that, locators are merged
+into their four-character squares; if there are still more, the 1500 most
+recently worked are drawn, and the line under the globe says so. The log is
+read from memory on this Mac and reduced in the background; nothing is
+requested, sent or written, and the logbook itself is not changed.
+
+The Worked layer is part of this panel, so it is available while **Heard
+by** is on. With **Ask PSK Reporter** off, that makes no request at all.
+The Logbook's **World & radar…** window ([Worked World](WorkedWorld.md)) is
+a separate, fuller map of the log, with confirmations and filters by band,
+mode and date.
 
 ## Comparing two time windows
 
@@ -132,6 +172,10 @@ and waits longer before trying again.
 To see RBN reports, connect an RBN node in the DX Cluster window (for example
 the "RBN — CW/RTTY skimmers" preset) and call CQ on CW or RTTY.
 
+Spots a logging program sends over the TCI server ([TCI](TCI.md)) appear
+with the DX cluster spots, but they are not Heard-by reports: a TCI spot
+names the station spotted and not who heard it.
+
 WSPRnet is not queried. WSPR reports that monitors also send to PSK Reporter
 do appear, tagged WSPR.
 
@@ -164,6 +208,8 @@ the first ones about five minutes after you transmit.
 ## Limits
 
 - At most 500 reports per query, covering the last hour; 300 pins on the map.
+- At most 1500 worked places on the globe (see above for what happens beyond
+  that).
 - A reporter that sent no locator is listed in the panel without a pin.
 - Cluster spotters are placed at their country's reference point, which is
   rough for large countries.

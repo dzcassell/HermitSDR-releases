@@ -60,7 +60,9 @@ the app refuses to send, and a test fails if one is ever added.
   network drops or the app returns from the background. It does not retry a
   refused pairing code (three failures start the Mac's one-minute
   cool-down), and it does not reconnect after the operator's **Kick** until
-  you tap **Try again**.
+  you tap **Try again** — also when the Mac's goodbye never arrived and the
+  iPad saw only a dropped link: the Mac refuses the first return of a
+  kicked device once, and the iPad takes that as the Kick.
 - Keeps the screen awake while it is connected and in front.
 
 ## On the Mac

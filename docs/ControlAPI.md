@@ -437,6 +437,14 @@ Either side may send `{"t":"bye"}` before closing. The server's carries a
 `message` and, when it is the server's decision, a `code`: `kicked`,
 `revoked`, `server_stopping`, `slow_consumer`, `flood`.
 
+A `bye` can be lost: the link may drop before the client reads it, and the
+client then sees only a closed connection. For the operator's **Kick** the
+server therefore refuses the kicked `clientId`'s next `hello` once with
+`denied` / `kicked` (not for `platform: "browser"` sessions, and not kept
+when the listener restarts). A client should treat that refusal as it
+treats `bye` / `kicked` when the attempt was its own automatic reconnect,
+and may try once more at once when its user asked for the connection.
+
 ### 5.6 Session-approved transmit — revision 3
 
 TX remains off by default. Authenticate normally. The local operator must ARM
@@ -600,7 +608,7 @@ that lets 256 of them (or 1 MiB) pile up is closed with `bye`
 | `tx_disabled` | Reserved transmit message (§ 5.6). |
 | `unsupported_binary` | The client sent a binary frame; unapproved sessions accept none; revision 3 permits approved type 0x10 microphone frames. |
 | `unsupported_version`, `auth_required`, `auth_failed`, `cooldown`, `revoked`, `handshake_timeout` | Handshake (`denied`). |
-| `kicked`, `server_stopping`, `slow_consumer`, `flood` | In `bye`. |
+| `kicked`, `server_stopping`, `slow_consumer`, `flood` | In `bye`. `kicked` also once in `denied`, for the first `hello` after a Kick (§ 5.5). |
 
 WebSocket close codes: **1000** after `bye` from either side, **1001** when
 the server stops, **1008** after `denied` / `kicked` / `revoked` / `flood` /

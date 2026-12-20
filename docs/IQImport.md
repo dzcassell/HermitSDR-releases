@@ -43,7 +43,7 @@ is preserved. Preview the recording again to choose from its current content.
 - **Demodulated audio export** of an imported file is the existing path:
   replay it, then record audio with the header's audio record button or
   the time machine's excerpt export (`WaveTapRecorder`, 16-bit WAV in
-  `~/Documents/HermitSDR Recordings`). Nothing new was added for it.
+  the recordings folder). Nothing new was added for it.
 
 ## The open sheet
 

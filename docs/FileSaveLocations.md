@@ -10,9 +10,12 @@ APRS, NAVTEX, RTTY, the weak-signal modes of Digital Modes (WSPR, JS8, JT65,
 JT9, Q65), ALE, the CW Skimmer, FM broadcast RDS, radiosondes, HFDL, packet,
 ADS-B, UAT, Background Decoder Jobs and the Super Skimmer. The decoders that
 cannot log yet are listed under [Not covered yet](#not-covered-yet).
+The Meteor Echoes window (#739) has one more, `meteor-echoes`, for its
+events.
 
 The same pane also says where new recordings, received images, waterfall
-captures and the FT8 heard-list export are saved: see
+captures, the FT8 heard-list export, clips and the Signal History log are
+saved: see
 [Recordings, pictures and exports](#recordings-pictures-and-exports).
 
 ## Where to find it
@@ -60,6 +63,7 @@ captures and the FT8 heard-list export are saved: see
 | UAT aircraft positions | `<master>/UAT` |
 | Background decoder job decodes | `<master>/Background Decoder Jobs` |
 | Super Skimmer decodes | `<master>/Super Skimmer` |
+| Meteor echo events | `<master>/Meteor Echoes` |
 
 - **Choose…** points the master folder, or one log, somewhere else.
   **Use Default** puts it back.
@@ -94,7 +98,7 @@ hermitsdr-<log>_<UTC period>_<number>.csv
 
 `<log>` is `ft8`, `aircraft-messages`, `ais`, `dsc`, `aprs`, `navtex`,
 `rtty`, `weak-signal`, `ale`, `cw-skimmer`, `rds`, `radiosondes`, `hfdl`,
-`packet`, `adsb`, `uat`, `decoder-jobs` or `super-skimmer`.
+`packet`, `adsb`, `uat`, `decoder-jobs`, `super-skimmer` or `meteor-echoes`.
 
 - Every boundary is a **UTC** boundary: the top of the hour, 00:00 UTC,
   Monday 00:00 UTC, the first of the month 00:00 UTC. A week that spans the
@@ -312,6 +316,21 @@ same monitor is written once. These decodes are not in the FT8 log, which
 holds the main receiver's. The monitors hear the radio only, never a
 recording.
 
+### Meteor echo events (`meteor-echoes`)
+
+`time_utc, duration_s, peak_db, offset_hz, drift_hz_per_s, class, counted, carrier_hz`
+
+One line per event from the Meteor Echoes window
+([docs](MeteorEchoes.md)), written when the event ends. `time_utc` is the
+start to the millisecond (`2026-12-13T22:09:58.432Z`), `peak_db` the
+strongest moment over the running noise in one analysis bin, `offset_hz`
+the frequency at that moment from the carrier and `drift_hz_per_s` a
+straight-line fit of frequency against time. `class` is `underdense`,
+`overdense`, `aircraft`, `broadband` or `carrier`; `counted` is 1 for the
+first two and 0 for the rest, which are listed and never counted.
+`carrier_hz` is the carrier being watched. The hourly counts are not in
+this file: the window keeps and exports them itself.
+
 Columns are only ever added at the end; the existing ones keep their names
 and order.
 
@@ -441,13 +460,17 @@ ones are saved.
 | Received images | SSTV, Weather Fax, Meteor LRPT and MFSK pictures | `~/Documents/HermitSDR Recordings` | `<master>/Received Images` |
 | Waterfall captures | The panadapter picture from Save and Share, and the one automation asks for | `~/Documents/HermitSDR Recordings` | `<master>/Waterfall Captures` |
 | FT8 heard list (ADIF) | The FT8 panel's export of stations heard | `~/Documents/HermitSDR Recordings` | `<master>/Exports` |
+| Clips | Auto-Clips (MP4) and the list the Clips window keeps of them (`clips-index.json`) | `~/Documents/HermitSDR Recordings/Clips` | `<master>/Clips` |
+| Signal History log (CSV) | The Signal History window's **Log to CSV** files, and a scheduled signal strength log | `~/Documents/HermitSDR Recordings/Signal History` | `<master>/Signal History` |
 
 Each kind has three choices:
 
 - **Usual folder** (the default for everybody): where it has always been
   saved. Nothing changes for an existing installation, and a new one
   starts the same way. The Debug build's usual folder is
-  `~/Documents/HermitSDR Dev Recordings`.
+  `~/Documents/HermitSDR Dev Recordings`. For clips and the Signal History
+  log it is the subfolder of that folder they have always had; choosing
+  another folder for recordings does not move them.
 - **Master folder**: the kind's own subfolder of the master folder at the
   top of the pane. Change the master folder later and new files follow it.
 - **Choose…**: any folder of yours.
@@ -457,28 +480,33 @@ What to expect:
 - **Files already saved stay where they are.** After a change, older
   recordings are still in the old folder; open them from there. The Received
   Images window and the Gated Recordings window keep listing what is in the
-  usual folder as well as the new one.
+  usual folder as well as the new one. So does the Clips window, which reads
+  its list from the present Clips folder and from the usual one. Clips saved
+  in a folder you chose and then left stay on the disk, but drop off the
+  window's list at the next start unless a clip was saved or removed in the
+  meantime. HermitSDR removes a clip only when you press its Trash button
+  in that window.
 - A change applies to the next file saved. A recording that is running
   finishes in the folder it started in.
 - **A folder that is missing or cannot be written to is reported, and
   nothing is saved**: the recording does not start, the picture or export
-  fails with a message naming the folder, and the pane shows the problem in
-  red. HermitSDR does not quietly save somewhere else. A folder you chose
+  fails with a message naming the folder, the clip is not cut, the Signal
+  History log does not start, and the pane shows the problem in red. HermitSDR does not quietly save somewhere else. A folder you chose
   is never made again when it is missing, because that usually means an
   unplugged disk; plug it in, or pick another folder. The same holds for a
   master folder you chose. The usual folder and the default master folder
   in Documents are created when needed.
 - A settings file from another Mac (Settings import) does not change where
   this Mac saves these files.
-- Tips and captions elsewhere in the app still name the usual folder.
+- Tips and captions elsewhere in the app no longer name a fixed folder for
+  these kinds; they point here.
 - File ▸ Show Recordings Folder, and the panels that open a recording, start
   in the recordings folder chosen here.
 
 Satellite pass captures are IQ recordings and follow the Recordings choice.
 
-Still in the usual recordings folder, whatever is chosen here: Auto-Clips
-(`Clips`), the Signal History log (`Signal History`), QRSS captures (which
-have their own folder setting in the QRSS window),
+Still in the usual recordings folder, whatever is chosen here: QRSS captures
+(which have their own folder setting in the QRSS window),
 the Wave Editor's microphone and transmit-monitor recordings, and everything on the
 transmit side (`HermitSDR Airchecks`, `HermitSDR TX Telemetry`). NBEMS files
 (`HermitSDR NBEMS`) and YouTube transcripts (`HermitSDR Transcripts`) keep
@@ -505,9 +533,9 @@ kept. They stay where they are in this version.
   devices and messages and need a decision on what a file may hold first.
 - Packet frames from the KISS ports and a TH-D75; DSC calls with a bad
   check character.
-- Choosing a folder for clips, the Signal History log, satellite pass
-  captures, the logbook and the files saved through a save dialog (their
-  dialogs still open where they did).
+- Choosing a folder for satellite pass captures apart from the other
+  recordings, for the logbook, and for the files saved through a save dialog
+  (their dialogs still open where they did).
 - A retention other than the listed choices, and a size limit other than
   1 MB, 10 MB, 100 MB or 1 GB, can only be set in the settings file. A total
   cap written there by hand needs `totalCapFolder`, the log's folder, with it.
@@ -530,8 +558,10 @@ a live decoder. Where recordings, pictures and exports go (no choice, the
 master folder followed through a change, a chosen folder, the Dev build, a
 missing, unwritable or wrong-kind folder reported and never replaced, an
 imported settings file) is covered by automated tests on a temporary
-folder; no recording, picture or export has been saved by the running app
-into a folder chosen there. The pane and
+folder, for clips and the Signal History log as well; no recording, picture,
+export, clip or signal log has been saved by the running app into a folder
+chosen there, and the Clips window's reading of two lists is compiled but
+not tested. The pane and
 the chips were compiled but not looked at on screen in this version, and no
 log has yet been run against a live decoder across a real rollover or an
 unplugged volume.

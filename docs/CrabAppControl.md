@@ -109,6 +109,18 @@ resource presets, bounded TX audio processing, RX/TX graphic EQ arrays, Media De
 Receive preset/EQ libraries and TX profile/effect/source commands reuse their
 native owners. Capability discovery reports exact names and arguments.
 
+Spoken band navigation is part of that reviewed command list: `nextSignal`
+and `previousSignal` tune the receiver to the next signal above or below the
+dial on the panadapter and speak it, `readBand` speaks the strongest signals
+in view, and `bandUp` / `bandDown` change band. The setting
+`speech.announceBandChanges` switches the spoken band name after a band
+change on or off. A search for "band navigation", "next signal" or "read the
+band" finds them. The receipt for the three reading commands is the sentence
+that was spoken, or the reason nothing was (dial locked, no live spectrum, no
+signals in view). Like every command here they are refused while the
+transmitter is busy. "How do I read the band?" is answered with directions
+and the keys you have bound, without running anything.
+
 Every feature has a navigation destination. Opening controls does not start
 that feature. This bridge does **not** claim every button or every workflow is
 scriptable: experimental labs, credential editing, radio discovery/connection,

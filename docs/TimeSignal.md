@@ -317,6 +317,24 @@ bit) passed every parity and weekday check on its own and was shown,
 unconfirmed, as a date six years off. That is the single-minute rule
 that was already there, not the combining; see *Limits*.
 
+Since 2026-12-19 that minute is no longer shown once a time is confirmed.
+Parity cannot see an even number of wrong bits in one group, and MSF's
+summer-time bit (58B) is covered by no parity bit at all. So a JJY, DCF77
+or MSF minute that decodes on its own but does not continue the confirmed
+time (the newest confirmed minute, up to ten minutes back on the same
+second grid) is held back: that minute gives no time, with "the minutes
+disagree". If the next minute that decodes on its own continues the held
+one, the time really changed (another recording) and that second minute is
+given, confirmed. On generated minutes
+(`TimeSignalCalendarCombiningTests`): of 3,000 minutes with two bits of
+one parity group turned over, 494 (MSF) and 1,258 (DCF77) pass every check
+of one minute with a wrong time; of 150 such minutes of each station fed
+after a confirmed time, none was shown, and the minute after was confirmed
+as usual. Before any time is confirmed there is nothing to hold a minute
+against: such a first minute is still shown, marked UNCONFIRMED as every
+first minute is, is never confirmed, and the right time is confirmed two
+minutes later.
+
 As audio in steady noise (one ten-minute run at each level): with the
 carrier 3 dB below the noise in the 6 kHz audio band every minute decoded
 on its own for both stations; at 12 dB below, DCF77 gave no minute on its
