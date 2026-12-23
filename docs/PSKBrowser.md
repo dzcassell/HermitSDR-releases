@@ -287,10 +287,21 @@ were not checked against another program's QPSK):
   | 70, 80, 100 Hz | both whole | both whole |
 
   A QPSK31 signal 20 dB weaker than a BPSK31 and a QPSK31 signal 100 Hz
-  either side of it: three lines, all text whole. In that test the strong
-  BPSK station's line gained one wrong character when it stopped while the
-  weak neighbour was still sending; the same audio does the same with QPSK
-  browsing off.
+  either side of it: three lines, all text whole. (Until 2026-12-22 the
+  strong BPSK station's line gained one wrong character in that test when
+  it stopped while the weak neighbour was still sending. The character that
+  straddled the end of the over was made of the last two symbols of the
+  station's filter tail and three symbols of what was left, and passed as
+  "weaker than it was but still coherent". That rule now also needs a
+  level that held through the character — its weakest symbol within 14 dB
+  of its strongest — and such a character is held back and dropped when
+  the squelch closes. `Tests/DSPTests/PSKBrowserEndOfOverTests.swift`: the
+  recorded case in fourteen runs (eight noise seeds, four more in four
+  times the noise, two with QPSK browsing off), 24
+  cases of a strong BPSK31 station stopping 70 to 130 Hz from a neighbour
+  20 or 26 dB weaker, no character not sent; a station that drops 20 dB in
+  mid-over still loses nothing; first BPSK31 text is still 2.9 s after the
+  signal comes up.)
 - Twenty minutes of noise: no line. A carrier, a keyed carrier, two-tone
   FSK and 8-tone FSK with QPSK browsing on: no line. (The 8-tone signal,
   tones 31.25 Hz apart, got an empty PSK125 line before this change; a

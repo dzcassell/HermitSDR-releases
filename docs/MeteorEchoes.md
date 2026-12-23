@@ -45,12 +45,28 @@ checked.
 3. Leave it. The radio must stay on that frequency; if you retune, the
    window follows the dial and counts whatever is there.
 
-Counting is **off each time the app opens**. Counts are kept as long as the
-app runs with the switch on, with the window open or closed.
+Counts are kept as long as the app runs with the switch on, with the
+window open or closed.
 
-A recording played back through the app is counted like live samples, and
-is stamped with the time of the playback, not of the recording. Do not
-play recordings with the switch on if you care about the month's counts.
+**Across launches.** The switch is remembered. If Count Echoes is on when
+HermitSDR closes, counting starts again by itself at the next launch, as
+soon as a radio is connected and delivering samples — not before, and not
+on a recording or in Demo Mode. Until then the window says it is waiting
+and offers **Do Not Resume**. When it has started, a notice appears on the
+main window and the Meteor Echoes window shows "Started by itself at
+HH:MM UTC" until you next use the switch. It resumes on whatever radio and
+frequency you connect: check the dial. A settings backup does not carry
+the switch, and restoring one never starts or stops the counting.
+
+**Recordings are not counted.** While a recording is played back through
+the app (an IQ recording, or Demo Mode), counting pauses: the status line
+reads "A recording is playing", nothing of it is added to the events, the
+hourly counts, the charts, the exports or the event log, and the time it
+plays for is not counted as time observed. Counting goes on by itself when
+the radio is receiving again, from a fresh warm-up. The time machine
+(listening a few seconds or minutes behind) does not pause it: the counter
+reads the live samples, not the delayed ones you hear. Decode a Recording
+never feeds the counter.
 
 ## What is an echo
 

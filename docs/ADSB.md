@@ -43,9 +43,42 @@ HermitSDR includes a receive-only **1090 MHz Mode S / ADS-B** Extended Squitter 
 
 ## UI, Map, Offline Decode & Export
 
-- **ADS-B (1090 MHz) window:** Displays tuned frequency status (with a one-click `Tune 1090 MHz` helper if off frequency), live frame/preamble/CRC/drop statistics, an **Aircraft** table (`ICAO`, `Callsign`, `Alt (ft)`, `Spd (kt)`, `Hdg`, `V/S`, `Dist / Brg`, `Lat / Lon`, `Msgs`, `SNR`, `Age`), and a **Messages** tab showing raw hex frames and parsed summaries. Exports aircraft tables as **CSV** and **JSON**.
+- **ADS-B (1090 MHz) window:** Displays tuned frequency status (with a one-click `Tune 1090 MHz` helper if off frequency), live frame/preamble/CRC/drop statistics, an **Aircraft** table (`ICAO`, `Callsign`, `Alt (ft)`, `Spd (kt)`, `Hdg`, `V/S`, `Dist / Brg`, `Lat / Lon`, `Msgs`, `SNR`, `Age`), and a **Messages** tab showing raw hex frames and parsed summaries. Exports aircraft tables as **CSV** and **JSON**. `Network Output…` serves the accepted frames to a map program (see **Network output** below).
 - **Stations Heard map:** Adds a toggleable **ADS-B** layer (`teal` oriented aircraft symbols with short flight trails and altitude labels).
 - **Decode a Recording:** Select `.adsb` (`ADS-B (1090 MHz)`) on IQ recordings captured at ≥ 1.9 MS/s sample rate.
+
+---
+
+## Network output (Beast / AVR) for map programs
+
+`Network Output…` in the ADS-B window switches on a TCP server that map programs connect to: tar1090 / readsb, Virtual Radar Server and others that read a Beast or AVR feed. It is **off by default**, and while it is off no port is open.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Serve frames to map programs | Off | Opens the server. Remembered across launches. |
+| Format | Beast | **Beast**: binary, with a timestamp and a signal level on each frame. **AVR**: one text line per frame, `*` + the frame in hex + `;`, no timestamp or level. One format at a time. |
+| Port | 30005 | TCP port listened on, 1024–65535. Map programs usually expect Beast on 30005 and AVR on 30002. |
+| Allow LAN | Off | Off: the server listens on `127.0.0.1` only. On: it listens on every interface and accepts callers from loopback, private (`10/8`, `172.16/12`, `192.168/16`, IPv6 unique local) and link-local addresses; any other caller is closed at once and counted as refused. |
+
+Typical set-up on the same Mac: readsb with `--net-connector 127.0.0.1,30005,beast_in`; Virtual Radar Server with a network receiver at `127.0.0.1`, port `30005`, format "AVR or Beast Raw Feed". HermitSDR is always the server: it never connects out.
+
+**What is sent.** Every frame the decoder accepted, in the order heard: DF11, DF17 and DF18 whose 24-bit check is zero, and DF4 / DF5 / DF20 / DF21 replies whose check matches an address heard in the last 60 seconds. A DF17 / DF18 frame accepted after a single-bit repair is sent in its repaired form (the map program cannot tell it was repaired). A frame that failed its check is never sent: the output re-runs the check on each frame's bytes before encoding it. Frames from `Decode a Recording` are not sent; only the live decoder feeds the server. The aircraft table, the positions and the map are not sent either: the map program decodes the frames itself.
+
+**Beast frame layout.** `0x1A`, a type byte (`'2'` = 56-bit Mode S, `'3'` = 112-bit Mode S), a 6-byte big-endian timestamp, a 1-byte signal level, then the 7 or 14 message bytes. Every `0x1A` in the timestamp, the level or the message is sent twice. Mode A/C (`'1'`) and status (`'4'`) frames are not produced.
+
+**Timestamp: not a real 12 MHz clock.** The six bytes count in 1/12,000,000 s units from zero at the first frame after the server starts. The count is worked out from the frame's place in the sample stream: frames in a continuous run of samples keep their true spacing to about one sample (0.5 µs at 2 MS/s), but the stream is anchored to this Mac's clock when a block of samples arrives, and after a gap in the samples it is anchored again. It never runs backwards. It is not locked to GPS or to the receiver's own oscillator count, so **it is not suitable for multilateration (MLAT)**, and HermitSDR does not take part in MLAT.
+
+**Signal level: relative, not calibrated.** The byte is the mean amplitude of the frame's pulses as a linear fraction of the full scale of the samples HermitSDR received, 255 = full scale (an rtl_tcp dongle's 8-bit samples are scaled so that codes 0 and 255 are full scale; the same has not been confirmed for SDRplay and Airspy). It is not dBm. Map programs commonly show it as "RSSI" in dBFS.
+
+**Slow or stalled programs.** Each connected program has its own backlog of at most 2,048 frames. A program that does not read fast enough misses the frames that do not fit, and they are counted as **missed** in the window; it is not disconnected, and it never holds up the decoder, the aircraft table or the other programs. At most 8 programs can be connected; a ninth is refused. Whatever a program sends is read and discarded.
+
+**Counters.** With the output on, the ADS-B window's status line shows the format and port, the number of programs connected, frames **sent** (to at least one program) and frames **missed** (counted once for each program that missed one).
+
+**Not included.** No connection out to another computer (HermitSDR is the server only), no SBS / BaseStation text output (port 30003), no AVR lines with timestamps (`@…;`), no MLAT, and **no feed to any outside service** (FlightAware, ADS-B Exchange, adsb.fi and the like). Whether opt-in feeds to community services fit this project is an open owner decision; nothing in this build uploads.
+
+**Sources.** The frame layouts come from public descriptions only: the Mode-S Beast "Data Output Formats" page of the maker's wiki (<https://wiki.jetvision.de/wiki/Mode-S_Beast:Data_Output_Formats>: escape byte, types, field order, `0x1A` doubling, the AVR `*…;` form) and the protocol note <https://github.com/firestuff/adsb-tools/blob/master/protocols/beast.md> (big-endian timestamp, 12 MHz count, port 30005, level as a fraction of 255). No dump1090, readsb or other decoder or feeder source was read. Two points are conventions rather than specification and are assumptions here: the level byte as linear amplitude of full scale, and a single line feed after each AVR line.
+
+**Verification.** Package tests check the exact bytes (including `0x1A` doubling in the timestamp, the level and the message), a client over loopback, a stalled client, the refusal of failed frames and the caller rule. **Not yet checked with a real map program, on the LAN, or on the air.**
 
 ---
 

@@ -28,10 +28,20 @@ averaging time) and nothing else.
 
 Nothing is measured while the transmitter is keyed, while a recording is
 being replayed, or while the receiver is stopped. Each of those is one line
-in the file and then a gap.
+in the file and then a gap. "Replayed" covers an IQ recording, Demo Mode
+and the time machine when it is half a second or more behind: in all three
+the receiver is working on samples from another time, and a reading
+stamped now would be wrong. Decode a Recording never feeds the log.
 
-The log is **off** until you press **Start**, and it is stopped again each
-time HermitSDR starts.
+The log is **off** until you press **Start**. Start and Stop are
+remembered: if the log is running when HermitSDR closes, it starts again by
+itself at the next launch, as soon as a radio is connected and delivering
+samples — not before, not on a recording or in Demo Mode, and not while
+transmitting. Until then the window says it is waiting and offers **Do Not
+Resume**. When it has started, a notice appears on the main window and the
+log window shows "Started by itself at HH:MM UTC" until you next press
+Start or Stop. A settings backup does not carry Start / Stop, and restoring
+one never starts or stops the log.
 
 ## What the number means
 

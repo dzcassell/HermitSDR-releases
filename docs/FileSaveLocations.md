@@ -460,7 +460,7 @@ ones are saved.
 | Received images | SSTV, Weather Fax, Meteor LRPT and MFSK pictures | `~/Documents/HermitSDR Recordings` | `<master>/Received Images` |
 | Waterfall captures | The panadapter picture from Save and Share, and the one automation asks for | `~/Documents/HermitSDR Recordings` | `<master>/Waterfall Captures` |
 | FT8 heard list (ADIF) | The FT8 panel's export of stations heard | `~/Documents/HermitSDR Recordings` | `<master>/Exports` |
-| Clips | Auto-Clips (MP4) and the list the Clips window keeps of them (`clips-index.json`) | `~/Documents/HermitSDR Recordings/Clips` | `<master>/Clips` |
+| Clips | Auto-Clips (MP4) and a copy of the list the Clips window keeps of them (`clips-index.json`) | `~/Documents/HermitSDR Recordings/Clips` | `<master>/Clips` |
 | Signal History log (CSV) | The Signal History window's **Log to CSV** files, and a scheduled signal strength log | `~/Documents/HermitSDR Recordings/Signal History` | `<master>/Signal History` |
 
 Each kind has three choices:
@@ -480,12 +480,15 @@ What to expect:
 - **Files already saved stay where they are.** After a change, older
   recordings are still in the old folder; open them from there. The Received
   Images window and the Gated Recordings window keep listing what is in the
-  usual folder as well as the new one. So does the Clips window, which reads
-  its list from the present Clips folder and from the usual one. Clips saved
-  in a folder you chose and then left stay on the disk, but drop off the
-  window's list at the next start unless a clip was saved or removed in the
-  meantime. HermitSDR removes a clip only when you press its Trash button
-  in that window.
+  usual folder as well as the new one. The Clips window keeps its own list
+  of the clips it has saved, with the full path of each, so a clip stays
+  listed whichever folder it was saved in, across restarts. A clip whose
+  file is not there (deleted or moved, or on a disk that is not connected)
+  stays on the list marked **File not found**; it works again if the file
+  comes back, and **Remove** takes it off the list. Clips that an earlier
+  version saved in a folder you chose and had already left before updating
+  are not found again by themselves; they are still on the disk. HermitSDR
+  removes a clip's file only when you press **Remove** in that window.
 - A change applies to the next file saved. A recording that is running
   finishes in the folder it started in.
 - **A folder that is missing or cannot be written to is reported, and

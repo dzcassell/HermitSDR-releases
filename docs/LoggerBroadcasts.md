@@ -1,7 +1,9 @@
 # Logger broadcasts — WSJT-X UDP protocol, N1MM contact packets and spectrum
 
-*Settings ▸ Station ▸ Logger broadcasts.* Issues #267 and #422. Every feed is
+*Settings ▸ Station ▸ Logger broadcasts.* Issues #267, #422 and #731. Every feed is
 **off by default** and nothing in them can key, arm or start a transmission.
+The same pane holds the opposite direction, also off by default:
+[following an outside WSJT-X, JTDX or MSHV](#following-wsjt-x-jtdx-or-mshv).
 
 HermitSDR can speak the UDP dialects that logging and map programs already
 listen for:
@@ -334,6 +336,147 @@ them is used.
   across a real network, and the "nothing is listening" status against a
   Windows host, were only exercised on loopback.
 
+## Following WSJT-X, JTDX or MSHV
+
+*Settings ▸ Station ▸ Logger broadcasts ▸ Follow WSJT-X, JTDX or MSHV.*
+Issue #731. Off by default.
+
+Everything above is HermitSDR talking. This is the other direction: when you
+run WSJT-X, JTDX or MSHV beside HermitSDR (through the CAT server and an
+audio route) for a mode HermitSDR does not decode itself, HermitSDR can
+listen to what that program reports and show it:
+
+- **Where it listens and sends.** A green band on the panadapter and
+  waterfall where the program's Rx offset is, and a red band where its Tx
+  offset is, each labelled with the program's name. The frequency is the
+  program's dial frequency plus the audio offset, and the band is as wide as
+  the mode (50 Hz for FT8, 83 Hz for FT4, and so on; a mode HermitSDR has no
+  width for is a single line). The Tx band is outlined while the program's
+  Enable Tx is off, filled while it is on, and brighter while the program
+  says it is sending. The markers go away 45 seconds after the program stops
+  sending heartbeats, or at once when it quits.
+- **What it decodes.** With **Show its decodes as spots** on (the default
+  once you are listening), each decoded station is a yellow callsign label
+  on the panadapter, a station that sent a locator is added to Stations
+  Heard, and Needed DX is offered the station with the program's name in the
+  comment.
+- **What it logs.** With **Add its logged contacts to the QSO log** on (off
+  by default), a contact logged in that program is added to HermitSDR's log.
+  Each one is reported in a line under the switch.
+
+It is **listen only**. HermitSDR never sends that program anything — no
+Reply, Halt Tx, Free Text or Configure — so it cannot make it transmit, and
+nothing received can tune, key, arm or enable HermitSDR. HermitSDR's dial
+does not follow the other program's dial: that program already moves the
+radio through CAT.
+
+### Setting it up
+
+1. In WSJT-X: *Settings ▸ Reporting ▸ UDP Server*, address `127.0.0.1`,
+   port `2237` (its defaults). JTDX and MSHV have the same UDP server
+   setting in their own settings. "Accept UDP requests" does not matter
+   here: HermitSDR never sends a request.
+2. In HermitSDR: switch on **Listen to a digital-mode program running beside
+   HermitSDR**. The status line says `listening on port 2237, this Mac
+   only`; within 15 seconds the program's name, version, dial frequency and
+   offsets appear below it.
+
+**When another program already listens on the port.** Only one program can
+receive plain UDP on a port. If GridTracker, JTAlert or a logger already has
+2237, HermitSDR says `not listening: another program already has port 2237`
+and tries again every 10 seconds. The cure is the one those programs use
+among themselves: set WSJT-X's UDP server to a multicast group such as
+`224.0.0.1`, set every listener to the same group, and enter the group in
+HermitSDR's **Group** field. Every listener then receives a copy.
+
+**When HermitSDR's own WSJT-X broadcast uses the same port.** HermitSDR
+refuses to listen on the port its own broadcast (first switch on this pane)
+sends to, and says so: it would read its own decodes back as another
+program's. Use two different ports. (As a second guard, any datagram whose
+sender id is `HermitSDR` is ignored.)
+
+**Another computer.** By default only programs on this Mac are heard: plain
+listening is bound to `127.0.0.1`, and with a group, datagrams from other
+computers are dropped and counted. **Also accept other computers on the
+network** lifts that. These datagrams carry no password; leave it off unless
+the program really runs elsewhere.
+
+### What is read
+
+| Message | What HermitSDR does with it |
+|---|---|
+| Heartbeat (0) | Starts or keeps a session; shows the program's version. |
+| Status (1) | Dial frequency, mode and sub-mode, Rx and Tx offsets, Tx enabled, transmitting, T/R period: the markers and the status line. |
+| Decode (2) | A spot at dial + offset. Replayed decodes (`New` false) and decodes from a played-back file (`Off air`) are counted, not shown. |
+| Clear (3) | Removes that program's labels (not for "Rx Frequency pane only"). |
+| QSO Logged (5), Logged ADIF (12) | A contact for the QSO log (see below). |
+| Close (6) | Ends the session at once. |
+| anything else | Read past. An unknown message number, a wrong magic number or a schema below 2 is counted under "ignored". |
+
+Messages are read as far as they go. JTDX and MSHV send a shorter Status
+than current WSJT-X, and older versions leave fields off the end of other
+messages; what is missing is simply not shown. A schema number above 3 is
+accepted, because later versions have only added fields at the end.
+
+### Decodes
+
+- The label's frequency is the other program's dial frequency plus the
+  decode's offset. With a transverter profile active it is drawn at the
+  matching place on the radio's own frequency axis.
+- **While HermitSDR is decoding the same mode itself** (the FT8 or FT4
+  toggle is on and the outside program is in that mode), the outside
+  decodes are not shown: every station would appear twice. They are counted
+  as "not shown".
+- They are not put in HermitSDR's FT8 / FT4 decode panel, whose rows carry
+  Reply buttons for HermitSDR's own sequencer, and they do not appear in
+  Decoder Activity, which lists HermitSDR's own decoders.
+- They are never sent to PSK Reporter from HermitSDR (the other program
+  reports its own), never re-broadcast to loggers, and never reach
+  HermitSDR's FT8 sequencer.
+- Stations Heard files a decode under FT8, FT4 or WSPR when that is its
+  mode; any other mode (MSK144, Q65, FST4, JT65, …) is shown on the FT8
+  layer, with the real mode in the station's details.
+- Labels stay for a minute after the decode arrives (two T/R periods for the
+  slow modes); the list Needed DX reads goes back 15 minutes.
+
+### Logged contacts
+
+WSJT-X reports each contact twice, as QSO Logged and as Logged ADIF. Whichever
+arrives first is used; the other is recognised as the same contact. Both are
+read by the logbook's own ADIF importer, so a record that the importer would
+refuse from a file is refused here with the same reason.
+
+- **Duplicate protection.** A contact is not added when the log already has
+  one with the same station, band and start time (to the second), or one the
+  importer's own rule calls a duplicate. Replaying the same messages adds
+  nothing.
+- The contact carries what the program sent: call, locator, frequency, mode
+  (FT4, Q65, FST4, FST4W and JS8 are stored as MFSK with a sub-mode, as ADIF
+  writes them), reports, power, comment, name, start and end time, operator,
+  station call and locator, exchanges and propagation mode, plus
+  `APP_HERMITSDR_LOGGED_BY` with the program's name.
+- It is added the way an ADIF import adds a contact: it is **not** passed on
+  to loggers by the broadcasts above, not uploaded to a logbook service by
+  HermitSDR and not posted anywhere. The program that made the contact and
+  its helpers already do that.
+- If HermitSDR's log is still loading, the contact waits and is added when
+  the log is ready.
+
+### Not verified
+
+- Written from the message layout HermitSDR's own sender uses and from the
+  WSJT-X User Guide; tested against hand-built datagrams and HermitSDR's own
+  encoder on loopback. **Not yet run against WSJT-X, JTDX or MSHV
+  themselves.** The shorter JTDX / MSHV Status is handled by rule (read what
+  is present), not from captures of those programs.
+- The picture on the panadapter has been compiled and its arithmetic tested,
+  not looked at on screen.
+- Multicast was tested only as far as two listeners sharing one group port
+  on this Mac.
+- Mode widths are from the User Guide's tables 7 and 10. JT4 sub-modes B to
+  G, and FST4 / Q65 when the program does not send its T/R period, are drawn
+  as a line.
+
 ## Design notes
 
 - `LoggerBroadcastCenter` (`@MainActor`, `Integration/LoggerBroadcasts/`)
@@ -355,6 +498,16 @@ them is used.
 - Settings keys: `loggerWSJTXOn`, `loggerWSJTXHost`, `loggerWSJTXPort`,
   `loggerWSJTXInbound`, `loggerN1MMOn`, `loggerN1MMHost`, `loggerN1MMPort`
   (they ride along in the Settings.plist mirror).
+- Following (#731): `WSJTXFollowCenter` (`@MainActor`,
+  `WSJTXFollowService.swift`) owns a `WSJTXFollowListener`, a receive-only
+  socket on the `hermitsdr.logger.follow` queue with no send call, and the
+  `WSJTXFollowTable` of sessions (`WSJTXFollow.swift`, pure). The decoder is
+  `WSJTXDecoder.decode(_:following: true)` in `WSJTXMessage.swift`, beside
+  the encoder it mirrors. RadioState is the `WSJTXFollowPort`
+  (`App/RadioState+WSJTXFollow.swift`): three members, none of which tunes
+  or transmits. Settings keys: `loggerFollowOn`, `loggerFollowPort`,
+  `loggerFollowGroup`, `loggerFollowLAN`, `loggerFollowDecodes`,
+  `loggerFollowLog`.
 - Spectrum (#422): `LoggerSpectrumCenter` (`@MainActor`,
   `Integration/LoggerBroadcasts/LoggerSpectrumFeed.swift`) owns the
   settings, the status line and the plans; `N1MMSpectrumPlan`

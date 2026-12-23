@@ -160,6 +160,9 @@ big-endian value:
 | 0x0d | Tuner gain by index | index into the tuner's gain list |
 | 0x0e | Bias tee | 0 / 1 |
 
+HermitSDR can also be the server: see [I/Q Server](IQServer.md), which offers
+the connected radio's span to other programs in this same format.
+
 **Licensing.** rtl-sdr, librtlsdr and rtl_tcp are GPL. Their source was not
 read. The table above comes from public prose descriptions of the protocol.
 Sending a negative correction as two's complement is this project's reading

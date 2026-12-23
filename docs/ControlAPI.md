@@ -440,8 +440,8 @@ Either side may send `{"t":"bye"}` before closing. The server's carries a
 A `bye` can be lost: the link may drop before the client reads it, and the
 client then sees only a closed connection. For the operator's **Kick** the
 server therefore refuses the kicked `clientId`'s next `hello` once with
-`denied` / `kicked` (not for `platform: "browser"` sessions, and not kept
-when the listener restarts). A client should treat that refusal as it
+`denied` / `kicked` (web console sessions included; not kept when the
+listener restarts). A client should treat that refusal as it
 treats `bye` / `kicked` when the attempt was its own automatic reconnect,
 and may try once more at once when its user asked for the connection.
 

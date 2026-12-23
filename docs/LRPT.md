@@ -39,7 +39,7 @@ What the detector still has to absorb is the prediction error plus the receiver'
 
 ### Limits, stated plainly
 
-The field order after the sync word and the bit order are assumed, and the test encoder uses the same assumption, so the tests cannot catch a layout error. No public specification of the layout was found. It has never decoded a beacon off the air, and the Doppler correction has not been tried on a real pass. A row's frame count runs high: one packet is counted once for each of the four sample phases that decoded it. It is off by default, in the live window and in Decode a Recording (where there is no Doppler correction).
+The field order after the sync word and the bit order are assumed, and the test encoder uses the same assumption, so the tests cannot catch a layout error. No public specification of the layout was found. It has never decoded a beacon off the air, and the Doppler correction has not been tried on a real pass. A row counts each packet once and shows the frame type, channel number and minor-frame number of the newest one (until 2026-12-22 the count ran three to four times high, once for each sample phase that decoded the packet, and the row kept the first packet's numbers). It is off by default, in the live window and in Decode a Recording (where there is no Doppler correction).
 
 ## Verification
 

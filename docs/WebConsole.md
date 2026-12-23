@@ -395,6 +395,11 @@ Nothing on the server was loosened for the browser.
   elapses the server sends `bye` (`kicked`, "web console session limit …
   reached — reconnect to continue") and closes; the page shows it and does
   not auto-reconnect after a kick.
+* **Kick**: the page does not come back by itself after the operator's
+  Kick, even when the goodbye that says "kicked" never reaches the browser
+  (the link dropped first). The page then sees only a lost connection and
+  tries again, and the Mac refuses that one attempt, saying it was kicked.
+  Pressing **Connect** afterwards gets back in with one press.
 * Both bounds key on `hello.platform == "browser"`. They are resource policy,
   not authentication: a hand-written client that says otherwise still faces
   the 4-client cap, the pairing code and the operator's grants. They are
