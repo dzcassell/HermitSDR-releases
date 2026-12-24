@@ -31,7 +31,17 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1222_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1224_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1224_001
+
+- **TX voice effects.** Off and 0% both remove the voice effect and its additional filter. The FX BYPASS latch fades out the filtered effect and clears its delay and reverb history, so re-enabling it starts with fresh audio.
+- **AM stereo and Digital.** C-QUAM keeps both channels in the same processing block. A bypassed voice effect preserves the matched difference channel. Digital uses the mono mix and skips the saved roger beep.
+- **Transmit protection.** The ANAN Protocol 2 link checks hardware TX INHIBIT again before keying and accepts pacing credit only from complete microphone datagrams with an active TX intent. The drive control checks calibration and transverter limits independently, and IQ history rebuilds wait for the transmit tail to finish.
+- **Station control.** A refused serial footswitch request releases its pre-keyed output. During an accepted transmission, the serial TX output follows the coordinator through the RF tail. TCP keepalives let rigctl detect a vanished LAN client and release its TX request.
+- **Program sources and Flex.** The TX file player discards stale reads and end-of-file notifications when playback changes. Flex reports a cancelled TX preparation to the coordinator and clears the request if its radio session fails.
+- **TX processing cost.** AM, FM, DSB and idle processing keep Hilbert history without calculating unused quadrature samples. Deferred data-mode changes wait for audio ownership to clear before enumerating devices.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/74 detections for the DMG, SHA-256 `178925843d2003854abf1199cca0c21880b02022654b81a1d86912d428029f4c`.
 
 ## New in 2026.1222_001
 
