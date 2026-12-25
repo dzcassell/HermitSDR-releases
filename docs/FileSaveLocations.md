@@ -456,7 +456,7 @@ ones are saved.
 
 | Kind | What it covers | Usual folder | In the master folder |
 | --- | --- | --- | --- |
-| Recordings (audio and IQ) | IQ recordings (`.hiq`), audio recordings (WAV), gated recordings, scheduled recordings, the saved IQ buffer, IQ excerpts, the Wave Editor's receive recordings, the second receiver's recordings | `~/Documents/HermitSDR Recordings` | `<master>/Recordings` |
+| Recordings (audio and IQ) | IQ recordings (`.hiq`), audio recordings (WAV), gated recordings, scheduled recordings, the saved IQ buffer, IQ excerpts, the Wave Editor's recordings, the second receiver's recordings | `~/Documents/HermitSDR Recordings` | `<master>/Recordings` |
 | Received images | SSTV, Weather Fax, Meteor LRPT and MFSK pictures | `~/Documents/HermitSDR Recordings` | `<master>/Received Images` |
 | Waterfall captures | The panadapter picture from Save and Share, and the one automation asks for | `~/Documents/HermitSDR Recordings` | `<master>/Waterfall Captures` |
 | FT8 heard list (ADIF) | The FT8 panel's export of stations heard | `~/Documents/HermitSDR Recordings` | `<master>/Exports` |
@@ -510,8 +510,7 @@ Satellite pass captures are IQ recordings and follow the Recordings choice.
 
 Still in the usual recordings folder, whatever is chosen here: QRSS captures
 (which have their own folder setting in the QRSS window),
-the Wave Editor's microphone and transmit-monitor recordings, and everything on the
-transmit side (`HermitSDR Airchecks`, `HermitSDR TX Telemetry`). NBEMS files
+airchecks and transmit telemetry (`HermitSDR Airchecks`, `HermitSDR TX Telemetry`). NBEMS files
 (`HermitSDR NBEMS`) and YouTube transcripts (`HermitSDR Transcripts`) keep
 their own folders. Anything saved through a save dialog goes where you put
 it.

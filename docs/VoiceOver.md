@@ -212,28 +212,14 @@ voice whether or not VoiceOver is running.
 ### Interface scale and the layout
 
 Interface scale and Text size multiply: 150 % with Extra Large draws text at
-nearly twice its designed size. The main window does not grow by itself, so
-at a large scale more of the console is reached by scrolling:
-
-- The header row, the status bar at the bottom and the row of tuning
-  controls scroll sideways when they are wider than the window.
-- The Receiver and Transmitter banks at the sides get wider and scroll up
-  and down.
-- The frequency dial and the power and SWR meters stay in view; the tuning
-  controls between them get the room that is left.
-- A larger window, or hiding a side bank (Command-Option-1 and
-  Command-Option-2), gives the panadapter its room back.
+nearly twice its designed size. At larger scales the spectrum action bar
+wraps above the panadapter. The tuning and decoder rows scroll sideways
+when needed. In a narrow window, the dock opens Space weather and Telemetry
+in popovers. The Receiver and Transmitter banks scroll up and down.
 
 What does not grow: the waterfall and spectrum picture itself, window
 sizes, and the controls the Mac draws (pop-up menus, checkboxes, slider knobs, the menu bar). For those use
 **System Settings ▸ Displays ▸ Larger Text** or **Accessibility ▸ Zoom**.
-
-**Nobody has yet looked at the whole console on screen at each scale.** The
-arithmetic is tested and a bank of the shared controls was rendered at each
-scale and checked for cut-off text, but a row that overlaps or a control
-that cannot be reached at 150 % is possible. If you find one, please report
-it, and set the scale back with Command-K, `scale`, **Interface Scale:
-100 %**.
 
 ## What does not work yet
 

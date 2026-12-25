@@ -7,6 +7,29 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1225_001] — 2026-12-25
+
+This release brings the VFD redesign to the main console and nine instrument
+windows, with PTT turnaround improvements and fixes for recording and settings
+restore. Physical PTT bench testing is scheduled after publication.
+
+### Added
+
+- **VFD display components.** Added smoked glass, fine-slat meters, annunciators and a segmented band analyzer for the console redesign. The VFD Phosphor setting is available in View ▸ Appearance, General Settings and ⌘K.
+
+### Changed
+
+- **Console Layout A.** Grouped both VFOs, audio spectrum, calibrated receive and RF meters, and both clocks under smoked glass. The tuning deck has a Quick Decode row and the panadapter has its own action bar that wraps at larger interface sizes. Panel switches and telemetry share one bottom dock. Receiver DSP settings use tabs, and the Transmitter bank uses a matching display bezel.
+- **TX Meters.** Paired the fine-slat gain and RF meters with the modulation scope and the eight-band pre-limiter analyzer. The TX status stays visible while scrolling, and Processing Detail expands on demand. The window follows the active palette.
+- **Sister instruments.** Added recessed VFD displays to Multimeter, TX Controls, Sub Receiver, Input Mixer, RX EQ, and Media Deck. TX Audio Chain now shows stage activity and readable device names with one native horizontal scrollbar. Large Readout adds an optional VFD face alongside its two high-contrast faces.
+
+### Fixes
+
+- **PTT turnaround.** Protocol 1 cancels a press released before the first MOX frame. Fixed-size program sources use their own startup buffer after a switch from a large-block microphone. Flex releases the host receive mute after the radio confirms receive and the existing 20 ms guard elapses. A fresh press after RF drop discards any residual I/Q from the previous over.
+- **Wave Editor.** Microphone and TX Monitor recordings follow the configured Recordings folder. Closing the window cancels a pending microphone start. A disconnected receiver or disarmed TX Monitor shows why recording cannot start, and STOP rejects late audio from the old take. Takes started in the same second get separate filenames.
+- **Moon & Sun.** The minimum elevation, distant grid and optical refraction settings are restored with Display and appearance, including when imported from an older backup.
+- **Regression tests.** Audio output tests wait for the fallback start notification. HermitLink tests check the reconnect refusal when the goodbye is lost, including when the connection closes before it arrives.
+
 ## [2026.1224_001] — 2026-12-24
 
 ### Fixes

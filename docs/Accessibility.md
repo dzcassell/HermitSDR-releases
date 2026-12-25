@@ -220,15 +220,16 @@ the setting by themselves.
 ⌘K) enlarges the console to 115, 130 or 150 %: text, control heights, gaps,
 label columns, meter rows, the frequency dial and the panadapter's scale and
 labels. It multiplies with Text size. The main window's minimum size does not
-change: the header, status bar and tuning controls scroll sideways and the
-side banks scroll vertically once they no longer fit. Controls the Mac draws
+change. The spectrum action bar wraps onto two rows at larger scales. Tuning
+controls scroll sideways when a row is full. The side banks scroll vertically
+and leave room for the panadapter. Controls the Mac draws
 (pop-up menus, checkboxes, slider knobs) and fixed heights of 400 points or
 more (window and pane sizes) keep their size. [VoiceOver](VoiceOver.md) has the operator's description. For
 developers: `InterfaceSizing` in `App/TextSize.swift` holds the arithmetic;
 `InstrumentMetrics` gaps and heights and literal `.frame(height:)` values
 under 400 points follow it (`Views/ScaledFonts.swift`); a computed height
 uses `.interfaceScaled`. The setting is `interface.scale.v1` (a whole
-percentage). The whole console has not been viewed on screen at each scale.
+percentage).
 
 ## Not done yet
 
