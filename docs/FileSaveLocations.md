@@ -5,13 +5,12 @@ folder you choose, start a new file on a schedule, and remove its own old
 files after a time you set. Everything is **off until you switch it on**.
 Receive side only: nothing here transmits, tunes or uploads.
 
-Eighteen logs exist (#619, #573): FT8 / FT4, Aircraft Messages, AIS, DSC,
+The decoder logs cover FT8 / FT4, Aircraft Messages, AIS, DSC,
 APRS, NAVTEX, RTTY, the weak-signal modes of Digital Modes (WSPR, JS8, JT65,
 JT9, Q65), ALE, the CW Skimmer, FM broadcast RDS, radiosondes, HFDL, packet,
-ADS-B, UAT, Background Decoder Jobs and the Super Skimmer. The decoders that
-cannot log yet are listed under [Not covered yet](#not-covered-yet).
-The Meteor Echoes window (#739) has one more, `meteor-echoes`, for its
-events.
+ADS-B, UAT, Background Decoder Jobs, the Super Skimmer, Meteor Echoes, and
+Carrier Doppler. The decoders that cannot log yet are listed under
+[Not covered yet](#not-covered-yet).
 
 The same pane also says where new recordings, received images, waterfall
 captures, the FT8 heard-list export, clips and the Signal History log are
@@ -26,16 +25,16 @@ saved: see
   ACARS (Aircraft), AIS Vessels, the DSC panel, the Packet / APRS
   controls of Digital Modes, the NAVTEX / SITOR window, the RTTY decoder
   window, Digital Modes while WSPR, JS8, JT65, JT9 or Q65 is selected,
-  the ALE window, the Radiosondes window, the Background Decoder Jobs
+  Meteor Echoes, Carrier Doppler, the ALE window, the Radiosondes window, the Background Decoder Jobs
   window, the HFDL, ADS-B and UAT windows, the Super Skimmer window, the
   OmniSkimmer panel (CW Skimmer text) and the FM broadcast controls (RDS). The Packet / APRS
   controls carry a second chip, **LOG AX.25**, for frames that are not
-  APRS. Click the chip to switch that log on or off.
-  Hold the click, or right-click, for **Show in Finder** and **Log File
-  Settings…**, which opens Settings ▸ File Save Locations scrolled to that
-  decoder's block, with the block marked. The chip is dim when the log is off, green while it is
-  logging and red with an exclamation mark when there is a problem. Off, it
-  is outlined like the buttons beside it.
+  APRS. Click a chip to jump to its marked row in Settings ▸ File Save
+  Locations. Use the arrow, right-click, or press and hold to switch
+  **Log to File** or choose **Show in Finder**. The chip shows when the
+  log is on and marks problems with an exclamation mark.
+- **IMAGE FILE** in Weather Fax and SSTV opens the Received Images
+  folder row for their automatically saved PNGs.
 - The command palette (⌘K), the Features window and Ask The Crab open the
   pane by name.
 
@@ -64,6 +63,7 @@ saved: see
 | Background decoder job decodes | `<master>/Background Decoder Jobs` |
 | Super Skimmer decodes | `<master>/Super Skimmer` |
 | Meteor echo events | `<master>/Meteor Echoes` |
+| Carrier Doppler readings | `<master>/Carrier Doppler` |
 
 - **Choose…** points the master folder, or one log, somewhere else.
   **Use Default** puts it back.
@@ -98,7 +98,7 @@ hermitsdr-<log>_<UTC period>_<number>.csv
 
 `<log>` is `ft8`, `aircraft-messages`, `ais`, `dsc`, `aprs`, `navtex`,
 `rtty`, `weak-signal`, `ale`, `cw-skimmer`, `rds`, `radiosondes`, `hfdl`,
-`packet`, `adsb`, `uat`, `decoder-jobs`, `super-skimmer` or `meteor-echoes`.
+`packet`, `adsb`, `uat`, `decoder-jobs`, `super-skimmer`, `meteor-echoes` or `carrier-doppler`.
 
 - Every boundary is a **UTC** boundary: the top of the hour, 00:00 UTC,
   Monday 00:00 UTC, the first of the month 00:00 UTC. A week that spans the

@@ -7,6 +7,26 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1225_003] — 2026-12-25
+
+This release anchors the Console VFD meters and clocks, adds configurable
+displays on wide windows, and gives the three-row control deck direct access
+to receive profiles. It also adds searchable Settings, station presets and
+window layouts, and improves decoder controls and Light mode contrast.
+
+### Changed
+
+- **Navigation verification.** Smoke tests cover hardware visibility through connection, Demo startup and replay, and check that Shack Layouts saves eligible auxiliary windows.
+- **Navigation and Settings.** Grouped Radio and Decode menus, added station presets in Features, and added Settings and bookmarks to the Command Palette. Pinned favorites and live window and decoder indicators make active tools easier to find.
+- **Shack Layouts and Active Windows.** Console layouts can remember auxiliary windows and their positions. The Window menu and console dock open a switcher for open tools and running decoders.
+- **Searchable Settings.** A resizable sidebar finds settings across all nine panes. Disabled decoder logs use compact expandable rows, and Hardware explains which controls appear after connecting a radio.
+
+- **Decoder windows.** Standardized start controls and recessed RF status readouts, added direct file-location shortcuts for decoder logs and received images, and updated the RDF GPS display.
+- **Light mode and window controls.** Strengthened status label and checkbox contrast, corrected the Trophy Case and Tuning Device layouts, fitted the Shortwave Schedules table to its window, and replaced round sliders with instrument tracks.
+- **Instrument verification.** The update chip, RDF display and embedded playback smoke checks use the production theme and views.
+
+- **Console VFD refinement.** Kept the AF spectrum, signal meter and clocks at stable widths and added two configurable wide-screen display slots. Rebalanced the three control rows by function, added direct receive-profile recall, and made weak receive audio visible in the AF display.
+
 ## [2026.1225_001] — 2026-12-25
 
 This release brings the VFD redesign to the main console and nine instrument

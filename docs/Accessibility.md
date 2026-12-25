@@ -202,6 +202,10 @@ System Settings ▸ Accessibility ▸ Display:
   warning triangle for caution, a stop sign for a fault, a dash for idle.
 - **Band, mode and filter keys.** The lit key is underlined as well as tinted.
 
+In decoder windows, the Start control uses a play triangle while ready and a
+radio-wave icon while active. Its accessible state is announced as well.
+Light-mode checkboxes have a visible outline and a checkmark when selected.
+
 Increase Contrast also makes text full black or white, strengthens quiet text,
 disabled text and borders in every palette, draws the band plan strip at full
 strength on a near-black backing and makes the unlit divisions of bar meters easier to see.
@@ -211,8 +215,8 @@ waterfall and panadapter themselves, and spot colours on the maps.
 
 **Reduce Transparency** makes the plates behind text over the panadapter and
 waterfall solid: the filter and level readouts, the station label, the AGC
-label, the band plan letters and the health text. Panels the Mac draws follow
-the setting by themselves.
+label, the band plan letters and the health text. It also removes the sheen on
+VFD glass. Panels the Mac draws follow the setting by themselves.
 
 **Text size** (Settings ▸ General) scales the app's text to 112 or 125 %.
 

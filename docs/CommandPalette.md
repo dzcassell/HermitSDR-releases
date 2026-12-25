@@ -14,7 +14,9 @@ What it finds:
 
 | You type | You get |
 | --- | --- |
-| part of a tool's name or description (`dx`, `rdf`, `morse`, `ytb`) | every tool window in the Features catalog that is not hidden, opened exactly as its menu item opens it |
+| part of a tool's name or description (`dx`, `rdf`, `morse`, `ytb`) | matching tools, including a secondary **Hidden in Features · Enable & Open** result when a preset hides the tool |
+| a setting or pane name | **Settings** opens to the matching section or decoder log |
+| a bookmark name | tunes the receiver to the saved frequency and mode |
 | a frequency, optionally with a mode (`27.385 lsb`, `14074`, `7200 khz usb`) | **Tune to …** as the first row |
 | `mode` or a mode name | **Mode: USB**, **Mode: LSB**, … for the modes the current radio offers |
 | `text` or `size` | **Text Size: Standard / Large / Extra Large** |
@@ -24,8 +26,16 @@ What it finds:
 | `notch` | **Add RF Notch at the Dial** and **Remove Nearest RF Notch**: one RF notch on, or the nearest one off, the tuned receive frequency; a notice says what was done (see [RFNotches.md](RFNotches.md)) |
 | `clear peaks` or `peak hold` | **Clear Peak Trace**: restarts the peak-hold line on the spectrum, like the Clear Peaks button |
 
-With nothing typed, the last eight things you chose come first, then
-everything else alphabetically.
+Use a row's star to pin it. With nothing typed, pinned favorites come first,
+followed by your eight recent choices and the remaining commands. Open
+windows show **OPEN** and active decoders and jobs show **RUNNING**. Choosing
+an open tool focuses its existing window.
+
+**Window → Active Windows** and the dock's window button open the switcher.
+Select a window or running decoder to focus it, or bring the rack to the
+front. **View → Console Layout Presets** can save open instrument windows and
+their positions with a console layout. Recall fits those frames to the
+available displays.
 
 ### How a frequency is read
 
