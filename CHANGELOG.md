@@ -7,6 +7,24 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1226_001] — 2026-12-26
+
+### Added
+
+- **Console instruments (#780).** Choose the display and phosphor color in each of six bays. Hover to reveal its gear, focus it with the keyboard or right-click the glass. The signal meter also has a curved scale. The audio analyzer has two bar styles and optional peak hold. The clock strip shows the date for both UTC and local time.
+- **11 m shortcut.** The Console band key between 12 and 10 tunes VFO A to 27.385 MHz in LSB. Transmit permissions are unchanged.
+
+### Fixed
+
+- The Console keeps its clocks, AGC, noise reduction and offset indicators readable as the window narrows. Receive-only radios use the available space for receive instruments. The spectrum scale, passband label, bookmark markers, spot tips, filter controls and decode row have clearer spacing. The analyzer and the linear and curved meters draw their slats in batches. The bay and clock popovers scroll when their contents are taller than the screen.
+- Meteor Echoes pauses during local transmission and waits for RF to stop before resuming. Transmitting leaves Count Echoes and its launch preference intact.
+- The ADS-B loopback tests now check exact Beast queue accounting and sustained backpressure while a second reader keeps up (#733). A delayed TCP write completion could previously make the tests fail.
+- Added regression coverage for incomplete UAT sample blocks (#778), saved bay choices, the 11 m shortcut, dial label placement and Meteor Echoes pause transitions.
+
+### Changed
+
+- **Agent coordination (#783).** Claude Code, Codex and Antigravity identify their work in issues, PRs and handoffs. Each uses a separate worktree and build directories. One owner-designated integrator tracks the release, checks for overlapping edits and verifies the merged revision before tagging.
+
 ## [2026.1225_004] — 2026-12-25
 
 A large release from one build cycle: a sound-card I/Q receive source, eleven new receive-side tools (among them Spectrum Survey, FSQ and IFKP, a P25 Monitor, DAB ensemble reading, Satellite Frames, a SID Monitor, Radio Astronomy and TDoA Location), bearings in RDF Session, the MIDI performance features, and a long list of fixes, including the Frequencies menus that could not be picked from. This release was built by agents. The new tools were tested on generated signals and by automated tests; most have not been tried on a radio, compared with outside programs, or looked at in the running app, and each entry says what it does not do. Nothing about keying changed: the VOX sliders can now be reached from TX Controls, and MIDI and Media Deck sounds reach the transmitter only under the existing Auto PTT and ARM rules.

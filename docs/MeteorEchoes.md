@@ -58,6 +58,11 @@ HH:MM UTC" until you next use the switch. It resumes on whatever radio and
 frequency you connect: check the dial. A settings backup does not carry
 the switch, and restoring one never starts or stops the counting.
 
+**Local transmit pauses counting.** The receiver stops feeding the counter
+when the station keys and waits for local RF to end. The next status check
+resumes counting if Count Echoes is still on and no recording is playing.
+This leaves the saved preference unchanged.
+
 **Recordings are not counted.** While a recording is played back through
 the app (an IQ recording, or Demo Mode), counting pauses: the status line
 reads "A recording is playing", nothing of it is added to the events, the

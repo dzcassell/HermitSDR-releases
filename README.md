@@ -31,7 +31,14 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1225_004** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1226_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1226_001
+
+- **Console instruments.** Choose what each bay shows and which phosphor color it uses. Hover over the glass to reveal the gear, or right-click it. Try the curved S-meter or turn on peak hold in the audio analyzer. Your choices persist when you reopen the app.
+- **A clearer dial.** UTC and local time each show their own calendar date. The Console fits four to six bays across the window and keeps the AGC and noise reduction indicators visible at narrow widths. The 11 m key tunes VFO A to 27.385 MHz in LSB. Transmit permissions are unchanged.
+- **Meteor Echoes.** Counting pauses during local transmission and resumes after RF stops. Your saved Count Echoes setting stays in place.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/74 detections for the DMG, SHA-256 `04d62113a9d83c8c294c933b1eb3f0eac082c2ea969a37a2bc2d25ade788d5d8`.
 
 ## New in 2026.1225_004
 
