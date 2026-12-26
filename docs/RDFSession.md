@@ -1,9 +1,11 @@
 # RDF session recorder — development
 
-**Radio → RDF Session…** records where and how the tuned channel was measured.
+**Radio → External Radios & Field → RDF Session…** records where and how the tuned channel was measured.
 It is a local field notebook, measurement map and replay viewer. It does not
-identify a transmitter, separate co-channel signals, take bearings, move the
-receiver or propose a route. Channel activity is not signal identity. An
+identify a transmitter, separate co-channel signals, measure bearings, move the
+receiver or propose a route. Bearings you take yourself, or import from a
+KrakenSDR log, can be entered and are drawn with a crossing fix (see
+[Bearings](#bearings)). Channel activity is not signal identity. An
 optional **Transmitter estimate** shades where a path-loss model of the
 strength points places the source; it is a model estimate, never a fix (see
 [Transmitter estimate](#transmitter-estimate)).
@@ -32,7 +34,7 @@ Public operator guide: [How To RDF With HermitSDR](https://hermitsdr.com/support
    saves exactly one observation. A manual pin is never sampled automatically
    while driving. Invalid coordinates cannot be captured. The initial setup
    and each changed setup need one second to settle.
-5. **iPhone:** pair using **Radio → iPhone Location…** first. **Automatic ·
+5. **iPhone:** pair using **Radio → External Radios & Field → iPhone Location…** first. **Automatic ·
    signal on the air** is the default capture mode (see the signal hunt below);
    it stays as you chose it when you open a saved session. With **Sample here
    button**, position updates do not create measurements. Press Sample here when the chosen signal/speaker
@@ -180,8 +182,9 @@ acceptance still needs a passenger-operated laptop and a real supported radio:
 verify meter calibration/gain handling, GPS position/age during a drive, manual
 position changes and session recovery. Keep the phone and antenna positions in
 mind. This feature does not require or authorize an RF transmission. Target
-fingerprinting, multi-emitter separation, bearings and route guidance are later
-features to build on these saved observations. A strength-only estimate of the
+fingerprinting, multi-emitter separation, measured bearings and route guidance are later
+features to build on these saved observations. Hand-entered and imported bearings
+were added later (see [Bearings](#bearings)). A strength-only estimate of the
 transmitter's area was added later (see [Transmitter estimate](#transmitter-estimate)).
 
 ## Software verification on 2026-11-19
@@ -236,7 +239,7 @@ The current console supplies its active receiver. `RDFSessionModel.registerRecei
 accepts up to seven additional already-published receiver snapshot providers
 (eight including the primary). A provider must return its registered ID and
 its own antenna position; no secondary receiver inherits the primary GPS.
-Missing/stale fixes and stale meters remain flagged gaps. The independent **Radio → Uniden SDS100** instrument now supplies one such
+Missing/stale fixes and stale meters remain flagged gaps. The independent **Radio → External Radios & Field → Uniden SDS100** instrument now supplies one such
 live additional receiver feed alongside the primary SDR. Its window can use
 its own antenna coordinates or an explicit co-location choice; shared-position
 provenance is saved. Other physical receiver engines and bridges from additional
@@ -880,3 +883,348 @@ the transmitter 280 m outside the streets driven the area held it in 92 of
 both sides and no diamond. The window was rendered from a generated hunt.
 **Not checked:** a real drive, a real transmitter, the map on screen and
 Apple Maps drawing. Real signals will do worse than the generated ones.
+
+## Bearings
+
+A bearing is the direction a signal was judged to come from, taken at a known
+place: with a beam antenna, a loop, a body-shielded hand-held or any other
+direction finder. From the release after 2026.1225_003 (#730) RDF Session keeps
+bearings, draws them on the map and works out where they cross.
+
+**HermitSDR does not measure bearings.** It records the ones you enter and the
+ones in a KrakenSDR log. Phase bearings from a coherent receiver pair (RSPduo
+Dual-Tuner, the two ADCs of an ANAN), with their calibration step and vehicle
+heading, are part of #730 and are **not built**: they need two matched
+antennas on a measured baseline and tests on that hardware.
+
+### Entering a bearing by hand
+
+Switch on **Bearings** (beside **Map options…** in Field view, above the map in
+the full view). Bearings are saved in the session's file, so there must be a
+session: one that is recording, one that has stopped, or a saved one you
+opened (see [Bearings after the session has stopped](#bearings-after-the-session-has-stopped)).
+With no session, **New bearings session…** in the panel starts one for
+bearings only.
+
+1. Type the bearing in degrees, 0 to 360, in the large field and press
+   **Return** (or **Save bearing**). A comma or a point is accepted as the
+   decimal mark. Anything else is refused and nothing is saved.
+2. **True / Magnetic.** A true bearing is used as typed. HermitSDR has no
+   magnetic model of the Earth, so for a compass bearing choose **Magnetic**
+   and enter the **declination** for where you are, in degrees, east positive
+   (about −14 in Massachusetts). It is added to the bearing. Both the figure
+   you typed and the declination are saved with the bearing, and the choice
+   and the declination are remembered for next time. Look the declination up
+   on a chart or a declination calculator; a wrong one turns every bearing
+   the same way.
+3. **Width**: ±2°, ±5°, ±10° or ±20°, how far off the bearing may be to
+   either side. The fix takes it as the usual error (one standard deviation)
+   and a narrow bearing counts for more than a wide one. Be generous:
+   reflections often turn a bearing by more than it looks.
+4. **Where it was taken.** With a GPS as the position source the bearing is
+   saved at the GPS position now, shown beside the field. To give another
+   place, type its latitude and longitude, or switch on **Pick on map** and
+   click the map; a purple cross marks the place. A typed or picked place is
+   used for one bearing and then cleared. In a **Manual position** session
+   with those fields empty, the session's typed position is used. With no
+   position the bearing is refused.
+5. An optional **note** is saved with it.
+
+**Remove last** takes back the newest bearing (or the whole of the newest
+imported log); **Remove** in the list of the full view takes back one. A
+removed bearing stays in the file, marked as removed, and no longer counts.
+
+### Without the pointer: keys, pads, the palette and the assistant
+
+In a vehicle the bearing is entered without looking at the window. The RDF
+Session has these commands, and every one of them **says aloud** what it did
+or why it did nothing, through the spoken-alerts path the GPS alerts use (the
+Mac's sound output; never the transmitter, and silent while a voice
+transmission is keyed):
+
+| Command | What it does |
+|---|---|
+| **RDF: Sample Here** | saves one strength point, as the **Sample here** button does. Needs a recording session |
+| **RDF: Save the Typed Bearing** | saves what is in the bearing field at the GPS position, with the reference, declination and width set in the window, then says "Bearing 3 saved: 275° true ±10°" |
+| **RDF: Undo Last Bearing** | **Remove last** |
+| **RDF: Start or Stop Session** | stops the recording session; with none recording, starts one with the window's settings |
+| **RDF: Start a Bearings Session** | starts a session for bearings only |
+| **RDF: Say Fix** | speaks where the lines cross ("Bearing fix 2.4 km northeast of you. Uncertainty 310 m by 120 m. Bearings used: 4."), or why there is no fix; then the strength estimate if it is switched on, and how far apart the two are |
+| **RDF: Clear the Typed Bearing** | empties the bearing field |
+| **RDF: Digit 0** … **Digit 9** | type into the bearing field and read the entry back ("2 7 5"). At most three digits: a fourth starts a new entry, so a slip never needs clearing |
+
+A session started by a command cannot show a file panel. It is saved in a new
+file beside the last session file used since the app started, or else in
+`RDF Sessions` inside the HermitSDR Recordings folder in Documents, named by
+date and time. An existing file is never replaced. It needs the target
+frequency in the window, as **New session…** does.
+
+Where they are:
+
+- **Stream Deck, MIDI and tuning devices.** All of them are in the action
+  menus under **RDF Session**: a Stream Deck key (**Station ▸ Control
+  Devices ▸ Stream Deck Setup…**), a MIDI pad or foot switch (**Station ▸
+  Control Devices ▸ MIDI Controller**), and a key of a tuning device or a
+  keypad (**Station ▸ Tuning Device**, where a **New learned device** takes
+  any USB or Bluetooth keypad). Ten digit keys, Save and Undo make a
+  numeric keypad a bearing pad: press 2, 7, 5, Save. A MIDI mapping file with
+  one of these rows is saved as format version 6, which HermitSDR
+  2026.1225_003 and earlier refuse by its version instead of misreading it.
+- **Command palette (⌘K).** The five session commands are rows (search
+  "rdf", "bearing", "say fix"). Typing `bearing 275`, `brg 090 magnetic` or
+  `bearing two seven five` offers **RDF: Save Bearing 275°** as the first
+  row. The word comes first, so a bare number is still a frequency. The rows
+  are hidden with the RDF Session tool.
+- **Ask The Crab.** `rdf-sample-here`, `rdf-add-bearing` (value: the bearing,
+  optionally followed by `magnetic` or `true`), `rdf-undo-bearing`,
+  `rdf-start-stop`, `rdf-start-bearings`, `rdf-say-fix` and `rdf-clear-entry`
+  are commands of `control_hermit_app`, listed by capability discovery. The
+  receipt is the sentence that was spoken. Like every such command they are
+  refused while the transmitter is busy.
+
+A spoken or typed bearing is read as one number from 0 to 360: digits
+(`275`, `090`, `7.5`), digits said one by one ("two seven five", "zero nine
+zero"), or the usual words ("two seventy five", "two hundred and seventy
+five"). `magnetic`, `mag` or `compass` after it makes it a magnetic bearing
+and `true` a true one; without either the window's choice is used. Anything
+that is not plainly one such number is refused aloud and nothing is saved.
+
+No keyboard shortcut was added or changed.
+
+### Bearings after the session has stopped
+
+Bearings can be added to, and taken back from, a session that is not
+recording: one you have just stopped, or a saved file opened with **Open…**.
+Take the drive, stop, and enter the bearings from your notebook afterwards.
+The first one opens the session's own file again and writes after what is
+there; nothing already in the file is changed, the session does not start
+recording again, and its end time stays as it was. Measurements cannot be
+added this way. If the file was changed by something else since it was opened
+(another HermitSDR window, a copy put in its place), the bearing is refused
+with "the session file no longer matches the session on screen. Open it
+again".
+
+**New bearings session…** (in the Bearings panel when no session is open, and
+the command above) starts a session in which nothing is measured by itself:
+no signal hunt and no 1 Hz recording, whatever **Capture** says, and that
+setting is left as it was. Bearings are saved, **Sample here** still saves a
+strength point, and the roads driven are still kept. The status reads
+**Bearings session**.
+
+### KrakenSDR log import
+
+**KrakenSDR log…** in the Bearings panel shows the import settings. **Import…**
+reads the CSV file that the KrakenSDR software's local data recorder writes
+("Kraken App" format, the only one it offers) and **shows a preview; nothing
+is saved until you confirm** (see [Preview before importing](#preview-before-importing)).
+
+The layout is the one in KrakenRF's public documentation, **13. Appendix**
+(<https://github.com/krakenrf/krakensdr_docs/wiki/13.-Appendix>): 377 values on
+a line. The first thirteen are read: UNIX time in milliseconds (13 digits),
+strongest direction of arrival (compass convention, 000–359), confidence
+(0–99), power in dB, channel frequency in Hz, array type (UCA, ULA or Custom),
+latency, station name, latitude, longitude, GPS heading, compass heading and
+the heading sensor in use (GPS or Compass). Values 14–17 are reserved and
+18–377 are the direction-of-arrival curve; they are counted but not used.
+Nothing was taken from KrakenSDR's program code.
+
+- **No other layout is documented.** A file whose lines hold another number of
+  values is refused, with the count, and nothing is imported. Within a log, a
+  line with the wrong number of values or an unreadable figure is counted as
+  skipped. Lines with no position (0, 0 or out of range) are skipped and
+  counted, as are lines with no heading when one is needed.
+- **Array angle or bearing?** The page does not say whether the angle already
+  includes the vehicle's heading. **Angles in the log are** chooses: **From the
+  antenna array · add the logged heading** (the default; the heading of the
+  sensor the line names is added) or **Bearings from north already** (for a
+  fixed station whose array heading was set in the KrakenSDR software).
+  **Add °** is added to every bearing: the way the array is turned on the
+  vehicle, or the declination when the heading came from a magnetic compass.
+  The preview draws the first lines under both readings so you can check
+  them against a signal whose direction you know.
+- Every imported bearing gets the **Width** chosen in the panel. The log's
+  confidence is saved with the bearing but not turned into degrees: the page
+  gives it no such meaning.
+- A linear array (ULA) cannot tell front from back; its lines are imported as
+  logged and counted in the message.
+- A log with several frequencies is imported whole and all of it counts toward
+  one fix. Split such a log first.
+- Limits: 64 MB a file, 10,000 bearings a session. The message after the
+  import gives every count.
+
+#### Preview before importing
+
+After **Import…** has read the file, a box under the settings names it and
+explains the one thing the documentation leaves open: whether the angle in
+the log is measured from the antenna array (so the vehicle's heading must be
+added) or is already a bearing from north. It then shows the **first five
+usable lines** under both readings, side by side: "Logged 316° + GPS heading
+058° = 014° true" in one column and "Logged 316° = 316° true" in the other,
+with how many bearings each reading would import and how many lines the
+heading reading skips for want of a heading.
+
+The same five bearings are drawn on the map, numbered 1 to 5, from where they
+were taken: **thick orange lines** for the reading chosen in **Angles in the
+log are**, **thin dotted white lines** for the other one. Change the picker,
+**Add °** or **Width** and the lines follow. Choose the reading whose lines
+point toward a signal whose direction you know. **Import with the reading
+chosen** then saves the whole log; **Cancel** puts it away with nothing
+saved. If every heading in those lines is zero the two readings draw the same
+lines, and the box says so rather than suggest a choice was checked.
+
+No KrakenSDR was available. The import and the preview are tested against
+files built from the documentation page only, never against a real log.
+
+### On the map
+
+**Bearing lines** (Map options, and in the Bearings panel; on by default)
+draws each bearing as a line along the great circle from where it was taken,
+starting at a small square, with a dotted **wedge** as wide as its width. A
+hand bearing is a solid line and a KrakenSDR one is dashed, so neither the
+width nor the source rests on colour. Lines reach half as far again as the
+farthest origin is from the fix, or 20 km while there is no fix. At most 200
+lines are drawn (a longer list is thinned evenly; the line under the map says
+so) and wedges are filled only while there are 24 or fewer. Every bearing
+still counts toward the fix. **Fit** shows the origins and the fix, not the
+far ends of the lines. The replay slider and the setup, receiver, tag and
+signal filters do not apply to bearings.
+
+### Bearing fix
+
+Where the lines cross, a cyan **cross-hair** named **Bearing fix** is drawn
+with its **95 % ellipse**. It is separate from the **Transmitter estimate**
+(the yellow diamond with dashed and solid outlines), which uses the strength
+points only. The two are worked out independently, are drawn with different
+symbols and names, and may disagree. They are not combined.
+
+When both exist (a bearing fix, and an estimate with its diamond), a line
+under the map says how far apart they are: "The two methods differ by
+1.2 km: the bearing fix is that far from the strength estimate, outside its
+90 % area. They are worked out separately and are not combined." It is a
+distance only. No third, blended position is worked out, drawn, spoken or
+exported. With no fix, no diamond, or either switched off, the line is not
+shown.
+
+**The method.** The fix is the place that makes the sum of squared bearing
+errors, each divided by its width, as small as possible (weighted least
+squares; with independent bell-shaped errors of those widths, the
+maximum-likelihood place). The error of a bearing is the angle between it and
+the great circle from its origin to the candidate place, so the work is done
+on the sphere (mean Earth radius), not on a flat map: it holds across the
+180° meridian and at high latitudes, though not at a pole itself. The Earth's
+flattening is left out (under 0.2° in a bearing). The ellipse is the 95 %
+area of that model, drawn on a flat map touching the sphere at the fix; an
+ellipse longer than 500 km is refused. When three or more bearings disagree
+by more than their widths allow, the ellipse is made larger by that factor
+and the line under the map says so; agreement never makes it smaller.
+
+**No fix, and why.** The line under the map gives the reason:
+
+- fewer than two bearings;
+- all bearings taken within 25 m of each other (one spot);
+- the lines cross at less than 10° (nearly parallel), for example several
+  bearings along one road toward a distant transmitter;
+- the lines do not cross in front of the places they were taken from, or
+  would only meet more than 5,000 km away;
+- the ellipse would be longer than the usual distance from the origins to
+  the fix (the lines cross too loosely).
+
+**What it does not know.** Bearings bent by reflections and terrain are often
+wrong by far more than their stated width, and wrong the same way from
+neighbouring places, which no width accounts for. The position error of each
+origin is not used. One transmitter is assumed. The fix is an estimate, not a
+measured position.
+
+### In the session file and the exports
+
+Bearings are records of their own in the `.hrdf` journal (`"kind":"bearing"`,
+numbered separately from the observations, and `"kind":"bearingRemoved"`),
+written with one fsync for each entry or import. The file version stays 1.
+Sessions saved before bearings open unchanged, and a session with no bearing
+is written exactly as before, so an older HermitSDR still opens it. **A
+session that holds bearings does not open in 2026.1225_003 or earlier**,
+which refuse a record kind they do not know. The fix is not saved: it is
+worked out again from the bearings, so the same file gives the same fix.
+
+Bearings may now also follow the end marker: a session that stopped, or was
+opened later, takes them (see
+[Bearings after the session has stopped](#bearings-after-the-session-has-stopped)).
+The reader accepts bearing and bearing-removed records after the end, and
+nothing else there. The file is opened for appending without replacing it
+(`RDFSessionJournal.reopen`): the bytes already in it stay, and only an
+unreadable part-line left at the very end by an interrupted write is cut off
+first, which the reader ignores. After the end marker the reader takes such
+a part-line only when it begins as a bearing record does; any other trailing
+bytes still make the file invalid, as before. No second end marker is
+written.
+What this means for older builds:
+
+- A session **without** bearings is still written byte for byte as before
+  and opens everywhere.
+- A session **with** bearings already did not open in 2026.1225_003 or
+  earlier. Nothing changes for those builds.
+- A session that got bearings **after it stopped** does not open in the one
+  earlier build that knew bearings but not this (the 2026-12-25 development
+  build), which expected nothing after the end marker. It opens in this build
+  and later.
+- A bearings-only session carries `"bearingsOnly": true` in its header. The
+  key is absent from every other session, and older builds skip it.
+
+Files from every earlier build open unchanged in this one.
+
+**GPX…** adds each bearing as a route (`rte`) from its origin along the line,
+the fix as a waypoint named `Bearing fix` and the ellipse as a route. **KML
+for Google Earth…** adds a **Bearings** folder with the same. Both files say
+that the fix is an estimate and separate from any strength-based estimate.
+Removed bearings are left out. The CSV and GeoJSON exports are unchanged and
+hold no bearings.
+
+### Across the 180° meridian and near the poles
+
+Longitudes are kept from −180 to 180. A line or an outline that straddles the
+180° meridian therefore has neighbouring points on both sides of it, and a
+program that joins them as they stand draws a line the long way round the
+Earth. HermitSDR cuts such geometry at the meridian, as RFC 7946 §3.1.9 asks
+of GeoJSON, everywhere it leaves the session (`RDFAntimeridian.swift`):
+
+- **Bearing lines, the fix ellipse and the roads driven** are cut into pieces
+  that each end on the meridian, at +180 on one side and −180 on the other,
+  at the same latitude. In GPX a cut bearing or ellipse becomes two routes
+  named "… (part 1 of 2, cut at the 180° meridian)", and a cut road two track
+  segments. In KML it becomes one placemark holding several lines
+  (`MultiGeometry`).
+- **Areas** (bearing wedges, the filled ellipse, the estimate's 50 % and 90 %
+  areas in the transmitter estimate GeoJSON and on the Apple map) are cut
+  into closed pieces on each side, each hole staying with the piece it lies
+  in, with the winding kept.
+- **An area that surrounds a pole** is closed along the pole (an edge at
+  latitude ±90, in steps of 120° of longitude so that no step is ambiguous),
+  so it covers the cap it means and not a ring round it.
+- The estimate's grid is described by its south-west corner and its steps;
+  the note in the file says to take 360 off a longitude past 180.
+
+Geometry that does not cross is written exactly as before. The offline map
+needed no change: it already measured longitudes from the first point drawn.
+The Apple map draws the cut pieces. Two limits remain: the strength estimate
+is not worked out for points beyond 89° of latitude, and the bearing fix is
+not worked out at a pole itself.
+
+### Checked, and not checked
+
+Generated bearings only: exact bearings from three places cross within half a
+metre of the transmitter; with 5° errors from five places the 95 % ellipse
+held the transmitter in 93 % to 99.5 % of 400 runs; across the 180° meridian;
+at 80° north and south; parallel, nearly parallel, one-spot, diverging and
+loose bearings are refused with their reason; KrakenSDR files built from the
+documentation; the journal, an interrupted write, old sessions, GPX and KML.
+Added with the commands: every command in the Stream Deck, MIDI and tuning
+device lists; spoken and typed bearings; bearings added to a stopped and to
+an opened session, with the file's earlier bytes compared; a torn last line;
+a file exactly as an earlier build wrote it; lines, wedges, ellipses, rings
+and estimate areas at 179.9° E and 179.9° W, at 88.5° and round both poles;
+GPX, KML and the estimate GeoJSON across the meridian; the import preview.
+**Not checked:** a real bearing, a real KrakenSDR log, the panel and the map
+on screen, Apple Maps drawing (including the cut pieces at the meridian),
+Google Earth or a GPS program opening the exports, a Stream Deck, MIDI
+controller or keypad pressing the keys, the spoken prompts by ear, and use in
+a vehicle.

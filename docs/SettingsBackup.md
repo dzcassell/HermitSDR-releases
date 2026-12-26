@@ -30,13 +30,13 @@ action. The command palette (⌘K) and the Features window open it by name.
 | Receiver and DSP settings | Mode, filters, AGC, noise reduction, equaliser, squelch, receive presets, tuning steps |
 | Bookmarks and band memories | Bookmarks, band memories, band stacks, favourites |
 | Scan banks and search plans | Bookmark Scanner banks, Search Scan plans and lockouts |
-| Workspaces and console layouts | Receive workspaces, named console layouts, which tools are shown |
-| Display and appearance | Skin, waterfall, panadapter, frequency display, map layers, scenes |
+| Workspaces and console layouts | Receive workspaces, named console layouts, which tools are shown, which tool windows are kept on top (a damaged list, or one from a later version, is not restored; the main window can never be in it) |
+| Display and appearance | Skin, waterfall, panadapter, frequency display, map layers, scenes, the Moon & Sun window's preferences |
 | Transmit audio profiles | Microphone, transmit profile, equaliser, gate, compressor, effects, and the drive (which a restore only ever lowers) |
 | Keyboard, knob, MIDI and Stream Deck mappings (can include transmit keys) | Keyboard shortcuts, knob templates, and the MIDI and Stream Deck layout files. **Starts unticked** |
 | Decoder and digital mode settings | FT8, RTTY, NAVTEX, fax, ALE and the other decoders |
 | Logging, spotting and online services | Logbook, awards, spotting displays, recording and file locations |
-| Remote control, network servers and service addresses | CAT, TCI, Control API, remote access, web console and OBS listeners; the hosts, addresses and user names of loggers, DX clusters, callsign lookup, logbook uploads, MQTT, Icecast, Twitch, YouTube, social and AI services; the last radio address and saved KiwiSDR receivers. **Starts unticked** |
+| Remote control, network servers and service addresses | CAT, TCI, Control API, remote access, web console, OBS, I/Q server and ADS-B network output listeners, and the address ADS-B client mode connects to; the hosts, addresses and user names of loggers, DX clusters, callsign lookup, logbook uploads, MQTT, Icecast, Twitch, YouTube, social and AI services; the last radio address and saved KiwiSDR receivers. **Starts unticked** |
 | Other preferences | Every setting this version does not sort into a section above. **Starts unticked** |
 
 A setting the app does not recognise is kept in **Other preferences**; nothing

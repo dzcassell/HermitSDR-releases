@@ -22,7 +22,9 @@ once, on the button, and encodes it straight into the one documented request:
 - LoTW: `GET lotwuser/lotwreport.adi?login=…&password=…&qso_query=1&qso_qsl=yes&qso_withown=yes&qso_qsldetail=yes[&qso_qslsince=YYYY-MM-DD]`.
   `qso_qslsince` is the QSL-updated filter: the QSO-received filter would miss
   an old upload that was confirmed recently. The report's `APP_LoTW_LASTQSL`
-  header becomes the next cursor.
+  header becomes the next cursor, held to the time the download began: a
+  header dated in the future cannot park the cursor ahead of later
+  confirmations.
 - eQSL: `GET qslcard/DownloadInBox.cfm?UserName=…&Password=…[&QTHNickname=…][&RcvdSince=YYYYMMDDHHMM]`,
   then the one `.adi` link the page names, accepted only on the same host
   under `/qslcard/`. An empty inbox is not an error.

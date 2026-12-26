@@ -1,6 +1,6 @@
 # JS8 Conversations
 
-Decode › JS8 Conversations. The native JS8 decoder in the Digital Modes window
+Decode › Text & Messaging › JS8 Conversations. The native JS8 decoder in the Digital Modes window
 hears individual 15 s frames; this window turns them into the conversations a
 JS8Call operator would see — directed and multi-frame messages assembled per
 the JS8Call grammar, threads with timestamps, an inbox of traffic addressed to

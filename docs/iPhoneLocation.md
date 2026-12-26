@@ -8,7 +8,7 @@ separate developer installation; no App Store/TestFlight build is distributed.
 
 ## On the Mac
 
-Open **Radio → iPhone Location…**. A radio connection is not required.
+Open **Radio → External Radios & Field → iPhone Location…**. A radio connection is not required.
 
 1. Click **Start session**. Allow Local Network access if macOS asks.
 2. Click **Copy pairing invitation**.

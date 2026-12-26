@@ -116,7 +116,7 @@ switched on.
 ## Recording a net
 
 With **Record the audio for the net's duration** ticked, HermitSDR adds a
-one-off entry called "Net *name*" to **Radio → Recording Schedule** five
+one-off entry called "Net *name*" to **Radio → Scanning & Recording → Recording Schedule** five
 minutes before each meeting. Recording Schedule then does what it does for
 any entry: at the start time it tunes to the net's frequency and mode,
 records the receiver audio to a WAV file for the net's duration, and puts

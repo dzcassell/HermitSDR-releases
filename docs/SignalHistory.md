@@ -9,7 +9,7 @@ Receive only: nothing here can arm or key, and nothing leaves your Mac.
 
 ## Where
 
-**Radio ▸ Signal History…** (Feature catalog `signal-history`, Radio
+**Radio ▸ Scanning & Recording ▸ Signal History…** (Feature catalog `signal-history`, Radio
 category).
 
 - Recording starts when the window first opens and keeps running after you

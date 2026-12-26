@@ -1,6 +1,6 @@
 # ATSC 1.0 TV (8-VSB) Station Inspector
 
-HermitSDR includes a receive-only inspector for **ATSC 1.0** digital television, the over-the-air system used in North America (`Decode ▸ ATSC 1.0 TV (8-VSB)`). It tunes one 6 MHz TV channel, recovers the station's MPEG-2 transport stream and shows what the station carries: its virtual channels (4.1, 4.2 …), the programs and their video and audio streams, and how well the signal is being received.
+HermitSDR includes a receive-only inspector for **ATSC 1.0** digital television, the over-the-air system used in North America (`Decode ▸ VHF, Space & Utility ▸ ATSC 1.0 TV (8-VSB)`). It tunes one 6 MHz TV channel, recovers the station's MPEG-2 transport stream and shows what the station carries: its virtual channels (4.1, 4.2 …), the programs and their video and audio streams, and how well the signal is being received.
 
 > **Receive only.** HermitSDR never transmits on a television channel. It does not decode the picture or the sound itself: to watch, it hands the transport stream to a video player on this Mac.
 
@@ -31,7 +31,7 @@ Turning **Decode ATSC** on or off restarts the receiver stream at the new rate (
 
 ## Using the Window
 
-1. Open `Decode ▸ ATSC 1.0 TV (8-VSB)`.
+1. Open `Decode ▸ VHF, Space & Utility ▸ ATSC 1.0 TV (8-VSB)`.
 2. Choose an **RF channel** (2–36) in the picker. This is the channel the station transmits on, which is often not the number it shows on a television: a station known as "4" may transmit on RF channel 20.
 3. Press **Tune**. The receiver is centred on that channel. Tune does not turn the decoder on.
 4. Turn on **Decode ATSC**. The dot beside the title goes yellow (looking), orange (pilot or segment sync found) and green (field sync found, data flowing).

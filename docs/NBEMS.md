@@ -1,6 +1,6 @@
 # NBEMS Messages
 
-**Decode ▸ NBEMS Messages** collects the emergency-net traffic that the
+**Decode ▸ Text & Messaging ▸ NBEMS Messages** collects the emergency-net traffic that the
 fldigi suite's **flmsg** (forms) and **flamp** (file transfers) put on the
 air. It does not have a decoder of its own: it reads the text that the
 Digital Modes, Contestia and RTTY decoders already print, picks the messages

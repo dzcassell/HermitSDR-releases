@@ -180,7 +180,7 @@ refused then, so use headphones with VOX.
 
 ## Large Readout
 
-**Radio ▸ Large Readout** shows the frequency, mode, filter and S-meter in
+**Radio ▸ Multi-Receiver & Displays ▸ Large Readout** shows the frequency, mode, filter and S-meter in
 figures that fill the window (the frequency to the nearest 10 Hz, so the figures
 stay large), white on black or black on white whatever the
 palette is, with the level as a solid bar in an outline. **Keep in front**
@@ -201,6 +201,16 @@ System Settings ▸ Accessibility ▸ Display:
 - **Status pills.** The coloured dot becomes a symbol: a tick for OK, a
   warning triangle for caution, a stop sign for a fault, a dash for idle.
 - **Band, mode and filter keys.** The lit key is underlined as well as tinted.
+- **Console display lamps** (LOCK, SPL, SUB, RIT, ATT, ADC OVF, AUTO ATT,
+  ON AIR and the band lamps of the propagation display). Each gets a mark
+  that is filled while the lamp is lit and hollow while it is not: a circle,
+  or a triangle on the two amber lamps that are a prediction from the MUF
+  estimate and not an observed opening.
+- **Console meters.** A reading in the red zone gets a warning triangle
+  beside its figures. The PA temperature gets a hollow triangle above the
+  warning temperature and a filled one at the reported cut-off.
+- **Oscilloscope display.** A mark beside RX LIVE or TX MOD is filled while
+  a trace is drawn and hollow while there is none.
 
 In decoder windows, the Start control uses a play triangle while ready and a
 radio-wave icon while active. Its accessible state is announced as well.
@@ -209,9 +219,18 @@ Light-mode checkboxes have a visible outline and a checkmark when selected.
 Increase Contrast also makes text full black or white, strengthens quiet text,
 disabled text and borders in every palette, draws the band plan strip at full
 strength on a near-black backing and makes the unlit divisions of bar meters easier to see.
+On the console display it also draws the dividers, the grid of the passband
+and oscilloscope displays and the small legends at full strength.
 
 Still colour-only, among others: the red scale numbers of bar meters, the
 waterfall and panadapter themselves, and spot colours on the maps.
+
+**Reduce Motion** stops what moves by itself on the console display: the
+colons of both clocks stay lit and do not blink, a meter's peak mark holds and
+then drops in one step where it would slide down, and the strength gradient
+behind the frequency follows the signal without easing. Readings that are
+measurements (meter bars, the audio spectrum, the oscilloscope trace, the
+seconds of the clocks) keep updating.
 
 **Reduce Transparency** makes the plates behind text over the panadapter and
 waterfall solid: the filter and level readouts, the station label, the AGC
@@ -228,7 +247,10 @@ change. The spectrum action bar wraps onto two rows at larger scales. Tuning
 controls scroll sideways when a row is full. The side banks scroll vertically
 and leave room for the panadapter. Controls the Mac draws
 (pop-up menus, checkboxes, slider knobs) and fixed heights of 400 points or
-more (window and pane sizes) keep their size. [VoiceOver](VoiceOver.md) has the operator's description. For
+more (window and pane sizes) keep their size. Text written with a named
+style and a design (`.system(.caption, design: .monospaced)`: scanner rows,
+contest entry, tuner memory, preset summaries) follows both settings from
+2026-12-25; before that it stayed at its designed size. [VoiceOver](VoiceOver.md) has the operator's description. For
 developers: `InterfaceSizing` in `App/TextSize.swift` holds the arithmetic;
 `InstrumentMetrics` gaps and heights and literal `.frame(height:)` values
 under 400 points follow it (`Views/ScaledFonts.swift`); a computed height

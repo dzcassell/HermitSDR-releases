@@ -10,7 +10,7 @@ sampling, its offset from where it should be *is* the converter's error, and
 every other signal in the span is off by the same amount. HermitSDR measures
 that offset and shifts the receiver by it, continuously.
 
-Open **Radio ▸ Reference Beacon Lock**.
+Open **Radio ▸ Multi-Receiver & Displays ▸ Reference Beacon Lock**.
 
 ## Receive only
 

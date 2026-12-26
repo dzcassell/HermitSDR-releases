@@ -83,7 +83,7 @@ Kagoshima's per-frequency lists do not interfere. A window that crosses UTC
 midnight (Honolulu's 2354 streamline) is on the air on both sides of it and
 is judged against the day it started.
 
-## The window (Decode → Radiofax Schedules)
+## The window (Decode → Images & Fax → Radiofax Schedules)
 
 - **Search** — callsign, place, country, operator or chart title (`boston`,
   `gale warning`), or a number for a frequency in kHz matched within ±5 kHz of
@@ -140,10 +140,14 @@ through the same tune path as the schedule window.
   left alone otherwise). The shown / hidden choice is remembered
   (`wefax.directoryShown`). The list holds up to seven rows before it
   scrolls, three while a chart is on screen.
-- **Frequencies** is a menu of all stations with every outlet: the listed
+- **Frequencies** opens a list of all stations with every outlet: the listed
   frequency, its USB dial, and the outlet's on-air window where the document
-  gives one. A dot marks a station with a chart on the air now. Choosing an
-  outlet tunes it and selects the station's usual profile.
+  gives one. Each station is a heading, marked "on the air now" when one of
+  its charts is on the air. Type in the search field to narrow the list by
+  station name, callsign or frequency; the arrow keys move through it and
+  Return chooses. Choosing an outlet tunes it and selects the station's
+  usual profile. (Until 2026-12-25 this was a menu with one submenu per
+  station, and the submenus closed as the pointer moved into them: #771.)
 - **Radiofax Schedules…** opens the full window described above. The button
   is hidden when that tool is hidden in Features.
 - **DIAL** line: the dial in MHz, `USB` or `NOT USB`, and a comparison with

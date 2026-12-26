@@ -44,6 +44,10 @@ contacts in the logbook and use **Upload selected** to submit them explicitly.
 The batch limit is 2,000 contacts. Already accepted contacts for the same
 configured destination and contact identity are coalesced, including after
 restart. Identity includes call, UTC second, band, mode/submode and station.
+A contact logged in WFM was uploaded as `MODE=WFM` before 2026-12-25 and is
+`FM` now: its earlier receipt still shows against it, and an accepted or
+still-waiting one is not sent again under the new spelling. A refused or
+cancelled one does not hold back the corrected record.
 
 Uploads include the contact identity, reports, station/grid, standard location,
 contest, award/park/summit, propagation/satellite and QSL-message fields when

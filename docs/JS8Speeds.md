@@ -6,10 +6,22 @@ figure each of them needs is not in any published JS8Call document, and
 HermitSDR does not take protocol figures from JS8Call's source code or guess
 them (#600).
 
-What changed in this build is preparation: every decoded JS8 frame and every
-message in Decode › JS8 Conversations now records the speed it was sent at,
-and frames are only ever joined into one message when they share a speed. No
-new speed is received and nothing new appears on screen.
+Two rounds of preparation have shipped. Nothing new is received and nothing
+new appears on screen after either.
+
+- **2026.1202_002:** every decoded JS8 frame and every message in Decode › Text & Messaging ›
+  JS8 Conversations records the speed it was sent at, and frames are only
+  ever joined into one message when they share a speed.
+- **December 2026, second round:** the decoder itself can now be driven at
+  any of the four published symbol rates, capturing each speed on its own
+  period clock and decoding them side by side, in the live receive path and
+  in Decode a Recording alike. It is tested end to end at Slow, Fast and
+  JS8 40 with *stand-in* synchronisation tones that are deliberately not
+  JS8's. The app still switches on Normal only, because Normal is the only
+  speed whose real tones are known. There is also now a measuring tool that
+  reads the missing tones out of a recording (below). The guide was checked
+  again on 2026-12-25: it is still version 4.0 and still prints none of the
+  missing figures.
 
 ## What is published, and where
 
@@ -90,30 +102,113 @@ Any one of these would do. They are decisions for the project's owner.
    would give the arrays and the start time, confirm or refute the three
    assumptions listed above (a frame whose checksum verifies settles them),
    and then serve as the independent test recording the issue asks for.
+   The tool for this is built: see "Measuring a recording" below.
 2. **A request to the JS8Call project** to print the arrays and start times
    in the user guide.
 3. **A sourcing decision** to accept these constants from the project's
    source as protocol facts, as was done for the message grammar in #324.
 
-## What a multi-speed receiver needs beyond the arrays
+## Measuring a recording
 
-Assessed on paper. None of this is built.
+`JS8SyncSurvey` (in `HermitSDR/DSP/Digital/JS8SyncSurvey.swift`) reads one
+strong frame out of a recording without knowing any synchronisation tones.
+Given the speed, it finds the time and frequency at which the strongest of
+eight equally spaced tones carries the most power over 79 symbols, and
+reports:
 
-- **Periods.** Each speed keeps its own clock: 30, 15 and 10 s periods all
-  start together at the top of every half minute, so one audio stream feeds
-  three captures of different lengths.
-- **Transform sizes.** The Normal decoder analyses two symbols at a time
-  (3,840 samples). The same design gives 7,680 samples for Slow, which
-  Apple's Accelerate transform accepts, and 2,400 for Fast and 1,200 for
-  JS8 40, which it refuses (checked: lengths must be a power of two times 1,
-  3, 5 or 15). Fast and JS8 40 need the audio resampled first or another
-  transform.
+- the strongest tone in each of the 79 symbols, and by how many decibels it
+  led the next strongest;
+- the three blocks at symbols 0 to 6, 36 to 42 and 72 to 78, and whether
+  each is a Costas array;
+- whether the frame then decodes with Normal's error-correcting code, bit
+  order and checksum, and its text if so.
+
+A verified checksum settles the three unstated assumptions at once. The
+three measured blocks are then that speed's arrays, obtained from a signal.
+The frame's start time in the period needs more than one frame: either a
+recording whose own start time is known to a fraction of a second, or a
+sender and receiver on the same clock. The survey reports where the frame
+starts in the audio, not in the period.
+
+To run it on a WAV file (any sample rate; the first channel is used; keep
+it to about a minute with one strong frame, and nothing stronger than the
+frame between 200 and 3,000 Hz):
+
+```
+HERMITSDR_JS8_SURVEY_WAV=/path/recording.wav HERMITSDR_JS8_SURVEY_SPEED=slow \
+  python3 tools/swiftpm.py test --filter JS8SyncSurveyTests/testSurveyARecordingWhenRequested
+```
+
+The speed is `slow`, `normal`, `fast` or `js8-40`. The report is printed.
+
+What it has been checked against: Normal frames from HermitSDR's own
+transmit modulator, where it returns the published Normal array in all
+three blocks and the right text; and Slow, Fast and JS8 40 frames from the
+test modulator, where it returns the stand-in tones it was given. It has
+not been run on a recording of a real Slow, Fast or JS8 40 signal, because
+there is none. It is a strong-signal measurement, not a weak-signal
+detector, and a steady carrier stronger than the frame will be found
+instead (it shows as the same tone in every symbol).
+
+**Once the three blocks of a speed are known** they go into
+`JS8Speed.syncArrays`, with their source. That alone makes the speed
+receivable in the live path and in Decode a Recording. The per-speed
+switches in the interface, the speed shown beside each decode and the
+speed filter are then small additions; they are deliberately not built
+now, because a switch for a speed that cannot be received would promise
+something the app does not do.
+
+## How the multi-speed receiver works
+
+Built and tested with stand-in tones; switched on for Normal only.
+
+- **Periods.** Each speed keeps its own capture and its own clock: 30, 15,
+  10 and 6 s periods counted from the top of the minute, so one audio
+  stream feeds up to four captures of different lengths. That periods are
+  counted from the top of the minute is published for none of the speeds;
+  it is how Normal behaves and is assumed for the others.
+- **Transform sizes.** The decoder analyses two symbols at a time: 3,840
+  samples at Normal and 7,680 at Slow, which Apple's Accelerate transform
+  accepts, and 2,400 at Fast and 1,200 at JS8 40, which it refuses
+  (lengths must be a power of two times 1, 3, 5 or 15). Fast and JS8 40
+  audio is therefore resampled from 12 kHz to 9.6 kHz first, which gives
+  1,920 and 960. The resampler passes 200 to 3,200 Hz within 0.1 dB and
+  holds what would fold into that band more than 45 dB down (tested).
+- **One back end.** All speeds share the error-correcting decoder, the
+  checksum and the frame unpacking. Finished periods of all speeds queue
+  for one worker, so the decoder never uses more than one processor core.
+- **Switching speeds.** The decoder can switch any speed off and on while
+  running; switching one off drops its capture in progress and its
+  unfinished messages and leaves the others alone. Nothing in the interface
+  uses this yet.
 - **Overlap.** A Slow signal 25 Hz wide can sit inside a Normal or Fast
-  signal's bandwidth. The message assembler already keeps them apart (below).
+  signal's bandwidth. Messages are kept apart by speed, both in the
+  decoder's own text lines and in JS8 Conversations (below). Two signals
+  truly on top of each other still interfere, as at any one speed: the
+  weaker one is lost.
 - **Stale time.** A Slow message with one missed frame already has a 60 s
   hole, which is the time after which an unfinished Normal message is closed.
   Slow therefore waits four periods (120 s). This is HermitSDR's choice, not
   a protocol figure.
+- **Reported time.** Normal reports a frame's time against half a second
+  into the period, as it always has. No start time is published for the
+  other speeds, so theirs would be reported against the period start.
+
+### Limits found while testing
+
+- A frame must lie wholly inside its period to be decoded, and must begin
+  at least half a symbol after the period starts and end at least a symbol
+  and a half before it ends. This is true at Normal too and has never
+  mattered there, because Normal frames start half a second in. Whether it
+  matters at the other speeds depends on their start times, which are not
+  published. If a speed turns out to start right at the period boundary,
+  its capture will need a short lead-in from the previous period.
+- A receiving clock that is behind by more than a frame's start time cuts
+  the frame's beginning off. JS8Call's guide asks for clocks within 2 s;
+  how much of that each speed tolerates here again depends on the start
+  time.
+- A sender's sound card that runs 500 parts per million fast or slow is
+  decoded at every speed (tested at −6 dB).
 
 ### JS8 40 (Turbo)
 
@@ -136,38 +231,40 @@ publishes and settles it.
 
 ## Decode cost
 
-Measured on the development Mac (Apple M5 Max), one 15 s slot of 12 kHz
-audio through the Normal decoder, median of several runs, one thread, while
-other builds were running on the same machine:
+Measured on the development Mac (Apple M5 Max), one period of 12 kHz audio
+per speed, median of several runs, one thread, while other builds were
+running on the same machine. The figures for Slow, Fast and JS8 40 were
+measured with the stand-in synchronisation tones; the amount of work does
+not depend on which tones are looked for.
 
-| Slot content | Optimised build (as released) | Unoptimised test build |
-| --- | --- | --- |
-| Noise only | 22 ms | 1.3 s |
-| Six stations | 20 ms | 1.2 s |
+| Speed | Period | Noise only, optimised build | Six stations, optimised build | Unoptimised test build (worst of the two) |
+| --- | --- | --- | --- | --- |
+| Slow | 30 s | 38 ms | 36 ms | 1.9 to 2.5 s |
+| Normal | 15 s | 22 ms | 21 ms | 1.4 s |
+| Fast | 10 s | 20 ms | 19 ms | 1.3 s |
+| JS8 40 | 6 s | 17 ms | 16 ms | 1.3 s |
 
-The released app therefore spends about 0.15 % of one processor core on
-Normal JS8. A quiet slot costs as much as a busy one: nearly all the time
-goes into the spectrogram and the search for synchronisation tones, not
-into the frames found. The optimised figure comes from a stand-alone
-benchmark compiled from the decoder's source files, not from the app.
+All four speeds together cost 227 ms of decoding in every 30 s in the
+optimised build, which is 0.76 % of one processor core; Normal alone, as
+the app runs today, is 0.15 %. Every period is decoded in well under a
+hundredth of its own length. A quiet period costs as much as a busy one:
+nearly all the time goes into the spectrogram and the search for
+synchronisation tones, not into the frames found. The optimised figures
+come from a stand-alone benchmark compiled from the decoder's source files,
+not from the app; the unoptimised ones from the test suite, where all four
+speeds together still keep up with real time (15 to 16 s of decoding per
+30 s).
 
-The cost with Slow and Fast added could not be measured, because they are
-not built. An estimate from the amount of work the same design would do
-(transforms, synchronisation search and error correction per 15 s): Slow
-about as much again as Normal, Fast about 1.4 times Normal, so all three
-about 3.4 times Normal alone, or roughly 70 ms per 15 s. This is an
-estimate, not a measurement.
-
-**Switches.** There is no per-speed switch yet, because there is only one
-speed to switch. When Slow and Fast arrive each gets its own, with Normal
-on. Recommendation: Slow and Fast on as well, unless the measurement then
-contradicts the estimate. At well under one percent of a core there is no
-cost reason to leave them off, and the guide tells operators that others
-"typically expect" every speed to be received.
+**Switches.** There is no per-speed switch in the interface yet, because
+there is only one speed to switch. When Slow and Fast arrive each gets its
+own, with Normal on. Recommendation: every received speed on by default. At
+under one percent of a core for all four there is no cost reason to leave
+any off, and the guide tells operators that others "typically expect" every
+speed to be received.
 
 ## Speed and timing in message assembly
 
-Decode › JS8 Conversations builds messages from frames heard on the same
+Decode › Text & Messaging › JS8 Conversations builds messages from frames heard on the same
 audio offset. Since this build:
 
 - Frames join only when they have the **same speed**. Two stations on one
@@ -185,13 +282,19 @@ audio offset. Since this build:
 - Each saved message records its speed. History saved by earlier builds has
   none and is read as Normal; it loads unchanged.
 
-These rules are tested with hand-written Slow and Fast frames. They have not
-met a decoded Slow or Fast frame, because there is none yet.
+These rules are tested with hand-written Slow and Fast frames, and since
+the second round with mixed-speed audio decoded through the live capture
+path using stand-in tones. They have not met a real Slow or Fast frame,
+because none can be decoded yet.
 
 ## Owed
 
-- Slow and Fast receive, and with them the per-speed switches, the speed
-  shown beside each decode, and the mixed-speed audio tests.
+- The three synchronisation arrays of Slow, Fast and JS8 40, and each
+  speed's start time in the period: an owner decision on how to obtain them
+  (above). Until then no speed but Normal is received.
+- Then: the arrays in `JS8Speed.syncArrays`, the per-speed switches (saved
+  with the settings and in the settings backup), the speed shown beside each
+  decode and in JS8 Conversations, and a speed filter.
 - An independent recording, or an off-air check, for every speed. Normal
   included: the decoder's tests use HermitSDR's own encoder, and no JS8Call
   recording is kept as a fixture.

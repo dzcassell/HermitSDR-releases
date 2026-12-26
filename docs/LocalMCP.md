@@ -24,7 +24,7 @@ support stdio MCP and use Ollama for inference.
 | `get_transmit_profile` | **Settings → AI & APIs → Local MCP → Share TX Snapshot** | 1 hour |
 | `run_ssb_experiment` | **SSB Profile Lab → Share Take with Local MCP** | 20 minutes |
 | `get_waterfall_case` | **Station → Performance → Mark Glitch**, then **Share Mark with Local MCP** | 1 hour |
-| `get_receive_watch_summary` | **Radio → Receive Watch → Share Summary with Local MCP** after stopping | 1 hour |
+| `get_receive_watch_summary` | **Radio → Scanning & Recording → Receive Watch → Share Summary with Local MCP** after stopping | 1 hour |
 
 The transmit snapshot contains profile, source type, passband, EQ, dynamics,
 effects and bypasses. Share a fresh snapshot after changing settings. Custom

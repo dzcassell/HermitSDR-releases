@@ -1,6 +1,6 @@
 # Search scan
 
-**Radio → Search Scan…** steps the receiver through a frequency range looking
+**Radio → Scanning & Recording → Search Scan…** steps the receiver through a frequency range looking
 for signals it has no memory for: 118–137 MHz on an RSPdx, 26.9–27.5 MHz on a
 Hermes Lite 2. The [Bookmark Scanner](BookmarkScanner.md) scans saved
 memories; [Receive Watch](ReceiveWatch.md) watches ranges inside the span
@@ -118,7 +118,7 @@ With **Record hits**, the scan starts one audio recording through
 holding on a hit, so the file holds the hits and nothing else, each with
 its UTC time, frequency and mode in the cue list. The Gated Recordings
 pre-roll, hang, minimum length and layout apply, and the session appears in
-**Radio → Gated Recordings…** with the name `search-scan`. With the squelch
+**Radio → Scanning & Recording → Gated Recordings…** with the name `search-scan`. With the squelch
 on, only what opens it during a hold is kept. It works whether or not
 *Record only when open* is switched on there, and it needs *Hold on a hit*.
 Stopping the recording yourself (♪) leaves the scan running without it.

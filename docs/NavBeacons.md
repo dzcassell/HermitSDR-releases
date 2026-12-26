@@ -1,6 +1,6 @@
 # Nav Beacon Monitor
 
-*Decode ▸ Nav Beacon Monitor.* Issue #592. Receive only.
+*Decode ▸ VHF, Space & Utility ▸ Nav Beacon Monitor.* Issue #592. Receive only.
 
 **The readings are RF measurements for listening and study. They are not
 for navigation.** The window says the same. A software receiver with an
@@ -71,7 +71,7 @@ the dial's channel is assigned to.
 2. The span must be sampled at 48 kHz or more and must hold the dial
    frequency and 20 kHz either side of it. If the dial is near the edge
    of the span, recentre.
-3. Open **Decode ▸ Nav Beacon Monitor**, choose **VOR** or **Localizer**
+3. Open **Decode ▸ VHF, Space & Utility ▸ Nav Beacon Monitor**, choose **VOR** or **Localizer**
    and turn **Measure** on. The switch is off again at the next launch.
 
 A reading appears about a second later and is renewed every half second.

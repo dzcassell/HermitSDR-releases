@@ -88,6 +88,26 @@ Pick whichever suits you. All of them respect the dial lock (the L key).
 - **Turn a knob.** A USB tuning knob, a MIDI controller or a Stream Deck
   works as it does for anyone else.
 
+The group **Console displays** above the tuning rows is read-only. It holds
+**Frequency**, **VFO B frequency** (read as megahertz), **Filter width**, the
+antennas, and one element for each lamp with its full name and "Active" or
+"Inactive": Dial lock, Split, Sub receiver, RIT, Attenuator, ADC overload,
+Automatic attenuation and, on a radio that transmits, On air. The meters
+there give their reading in units: the S-meter in S-units and dBm, the audio
+spectrum as its strongest band, the oscilloscope as its peak in dBFS, both
+clocks as a time and a date. The tuning rows below are groups named **Tuning
+controls**, **Band and filter controls** and **Quick Decode**; the small tags
+TUNE, MODE, BAND, FILTER, DECODE and RX PROFILE are headings, so
+**VO-Command-H** steps from one group of keys to the next.
+
+**Without VoiceOver, by keyboard.** With keyboard navigation switched on
+(System Settings ▸ Keyboard), Tab reaches the console's buttons. The four
+tuning step buttons take Return for one step, and repeat while it is held.
+The **Tuning flywheel** takes the arrow keys, one tuning step each. The bars
+between the panadapter and the Receiver, Transmitter and Workspace panels
+take the arrow keys too, 20 points at a time. Space presses a focused button
+only if push-to-talk has been moved off Space (see above).
+
 ## 4. Mode, filter, volume
 
 - **Mode**: the group **Receive mode** holds one button for each mode, "Mode
@@ -192,7 +212,7 @@ voice whether or not VoiceOver is running.
 
 ## Low vision
 
-- **Radio ▸ Large Readout** opens a window with the frequency, mode, filter
+- **Radio ▸ Multi-Receiver & Displays ▸ Large Readout** opens a window with the frequency, mode, filter
   and S-meter in figures that grow with the window. Choose black on white or
   white on black, and **Keep in front** to hold it above the other windows.
 - **Text size** in Settings ▸ General: Standard, Large (112 %) or Extra
@@ -230,6 +250,7 @@ sizes, and the controls the Mac draws (pop-up menus, checkboxes, slider knobs, t
 - Parts of the transmit windows have controls with no name. Transmit on and
   off are not announced.
 - The order in which VoiceOver walks through the main window has not been
-  checked or tuned.
+  checked or tuned. Nobody has yet listened to the console display with
+  VoiceOver or driven the console with the Tab key.
 - Read-outs by the Mac's voice are in English only. VoiceOver's own wording
   follows the app's language where it has been translated.

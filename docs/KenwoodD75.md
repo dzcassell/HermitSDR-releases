@@ -47,7 +47,7 @@ power and linear relative field-strength tracking are not yet qualified.
 The RDF feed preserves raw levels/configuration and flags the D75's unknown
 hardware gain; do not use these as calibrated locating evidence.
 
-**Radio → RDF Session → Position → TH-D75 GPS (USB)** reuses the existing
+**Radio → External Radios & Field → RDF Session → Position → TH-D75 GPS (USB)** reuses the existing
 local `.hrdf` journal, offline map, optional Apple Maps and CSV export. Set
 menu **981 PC Output (GPS)** to **USB**. New session explicitly enables the
 radio's GPS and GGA/RMC output; Stop/disconnect restores its prior GPS output
@@ -92,7 +92,7 @@ MD/IO are never used to select software FM demodulation.
 
 ## Native packet / APRS console
 
-Open **Radio → TH-D75 Packet / APRS**. This is a separate exclusive USB
+Open **Radio → External Radios & Field → TH-D75 Packet / APRS**. This is a separate exclusive USB
 session. The normal receiver profile remains receive-only, and the existing
 TCP KISS server remains receive-only; external clients cannot acquire TX.
 

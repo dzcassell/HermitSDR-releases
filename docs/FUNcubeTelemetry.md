@@ -1,7 +1,7 @@
 # AO-73 FUNcube-1 telemetry decoder
 
 Status (#595): HermitSDR has a receive-only decoder for the FUNcube-1
-telemetry beacon on 145.935 MHz, with a window under `Decode ▸ AO-73
+telemetry beacon on 145.935 MHz, with a window under `Decode ▸ VHF, Space & Utility ▸ AO-73
 Telemetry` and an entry in `Decode a Recording`. It has been **checked
 against recordings of two passes** made by two SatNOGS ground stations:
 of the 135 complete frames those stations' own decoders produced,
@@ -12,7 +12,7 @@ so.
 
 ## Using it
 
-- **Decode ▸ AO-73 Telemetry** opens the window. **Decode** starts off at
+- **Decode ▸ VHF, Space & Utility ▸ AO-73 Telemetry** opens the window. **Decode** starts off at
   every launch.
 - The decoder takes the main receiver's sampled span, so the mode, filter
   and squelch do not matter. It runs only while 145.935 MHz is inside the

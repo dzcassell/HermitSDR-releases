@@ -1,6 +1,6 @@
 # AIS ship tracking
 
-`Decode ▸ AIS Vessels` decodes the Automatic Identification System that ships,
+`Decode ▸ Aviation & Maritime ▸ AIS Vessels` decodes the Automatic Identification System that ships,
 shore stations and navigation marks use on marine VHF. Both AIS channels are
 decoded at once from the sampled span, wherever the dial sits inside it:
 

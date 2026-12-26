@@ -38,6 +38,10 @@ SigMF pair, or one recording that is split over several such files.
    there and press Decode. Decode a Recording shows the interval in an
    **INTERVAL** line; *Whole Recording* there removes it. *Zoom to
    Selection* fills the view with the rectangle.
+6. **Inspect Selection…** opens the [Symbol Inspector](SymbolInspector.md)
+   on the rectangle: the signal's envelope, frequency and phase against
+   time, cursors that measure its symbol rate, and thresholds that read
+   its bits out for saving.
 
 ### A recording split over several files
 

@@ -1,6 +1,6 @@
 # Satellite Pass Planner
 
-Open **Radio → Satellite Pass Planner** and choose **Import TLE…** to predict
+Open **Radio → Schedules & Guides → Satellite Pass Planner** and choose **Import TLE…** to predict
 passes directly from a local two-line element file, or **Import Pass Plan…**
 to open a plan computed elsewhere. The window shows geometric visibility
 from the modeled coordinates, UTC start and end, orbital element source and

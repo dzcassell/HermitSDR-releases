@@ -1,6 +1,6 @@
 # 1090 MHz Mode S / ADS-B Decoder
 
-HermitSDR includes a receive-only **1090 MHz Mode S / ADS-B** Extended Squitter decoder (`Decode ▸ Text & Messaging ▸ ADS-B (1090 MHz)`).
+HermitSDR includes a receive-only **1090 MHz Mode S / ADS-B** Extended Squitter decoder (`Decode ▸ Aviation & Maritime ▸ ADS-B (1090 MHz)`).
 
 > **Sources & Provenance:**
 > - **How it was written:** The decoder (`ADSBProtocol.swift`, `ADSBModem.swift`, `ADSBEngine.swift`, `ADSBView.swift`, the wideband raw-IQ tap, the map layer, offline decode and the tests) was written with AI coding assistants under the direction of the contributor, rezolytics: Google Antigravity / Gemini for the first version, and Cursor for the fixes after the first review. It was written from general knowledge of the public Mode S / Extended Squitter specifications (**ICAO Annex 10 Volume IV** and **RTCA DO-260B / EUROCAE ED-102A**).
@@ -49,18 +49,24 @@ HermitSDR includes a receive-only **1090 MHz Mode S / ADS-B** Extended Squitter 
 
 ---
 
-## Network output (Beast / AVR) for map programs
+## Network output (Beast / AVR / SBS) for map programs
 
-`Network Output…` in the ADS-B window switches on a TCP server that map programs connect to: tar1090 / readsb, Virtual Radar Server and others that read a Beast or AVR feed. It is **off by default**, and while it is off no port is open.
+`Network Output…` in the ADS-B window switches on a TCP server that map programs connect to: tar1090 / readsb, Virtual Radar Server and others that read a Beast, AVR or SBS (BaseStation) feed. It is **off by default**, and while it is off no port is open. The same popover has **client mode**, also off by default, for a program that waits for a receiver to connect to it (see **Client mode** below).
 
 | Setting | Default | What it does |
 |---|---|---|
 | Serve frames to map programs | Off | Opens the server. Remembered across launches. |
-| Format | Beast | **Beast**: binary, with a timestamp and a signal level on each frame. **AVR**: one text line per frame, `*` + the frame in hex + `;`, no timestamp or level. One format at a time. |
-| Port | 30005 | TCP port listened on, 1024–65535. Map programs usually expect Beast on 30005 and AVR on 30002. |
+| Format | Beast | **Beast**: binary, with a timestamp and a signal level on each frame. **AVR**: one text line per frame, `*` + the frame in hex + `;`, no timestamp or level. **SBS**: the BaseStation text format, one comma-separated line per message with what HermitSDR decoded from it (see **SBS lines** below). One format at a time. |
+| Port | 30005 | TCP port listened on, 1024–65535. Map programs usually expect Beast on 30005, AVR on 30002 and SBS on 30003. Choosing another format moves the port to that format's usual number if it was still on the old format's usual number; a port you typed yourself is left alone. |
 | Allow LAN | Off | Off: the server listens on `127.0.0.1` only. On: it listens on every interface and accepts callers from loopback, private (`10/8`, `172.16/12`, `192.168/16`, IPv6 unique local) and link-local addresses; any other caller is closed at once and counted as refused. |
 
-Typical set-up on the same Mac: readsb with `--net-connector 127.0.0.1,30005,beast_in`; Virtual Radar Server with a network receiver at `127.0.0.1`, port `30005`, format "AVR or Beast Raw Feed". HermitSDR is always the server: it never connects out.
+Typical set-up on the same Mac: readsb with `--net-connector 127.0.0.1,30005,beast_in`; Virtual Radar Server with a network receiver at `127.0.0.1`, port `30005`, format "AVR or Beast Raw Feed", or with the SBS format a receiver of type "BaseStation" at port `30003`.
+
+| Client mode setting | Default | What it does |
+|---|---|---|
+| Connect to a program that listens for Beast frames | Off | HermitSDR connects out to the address and port below and sends every accepted frame there. Always Beast, whatever the server's format. Works with the server switch on or off. |
+| Address | empty | The IP address of the computer the other program runs on: `127.0.0.1` (or `localhost`) for this Mac, or an address on your own network. Press Return to apply. |
+| Port | 30004 | The TCP port the other program listens on for Beast input, 1024–65535. |
 
 **What is sent.** Every frame the decoder accepted, in the order heard: DF11, DF17 and DF18 whose 24-bit check is zero, and DF4 / DF5 / DF20 / DF21 replies whose check matches an address heard in the last 60 seconds. A DF17 / DF18 frame accepted after a single-bit repair is sent in its repaired form (the map program cannot tell it was repaired). A frame that failed its check is never sent: the output re-runs the check on each frame's bytes before encoding it. Frames from `Decode a Recording` are not sent; only the live decoder feeds the server. The aircraft table, the positions and the map are not sent either: the map program decodes the frames itself.
 
@@ -74,11 +80,44 @@ Typical set-up on the same Mac: readsb with `--net-connector 127.0.0.1,30005,bea
 
 **Counters.** With the output on, the ADS-B window's status line shows the format and port, the number of programs connected, frames **sent** (to at least one program) and frames **missed** (counted once for each program that missed one).
 
-**Not included.** No connection out to another computer (HermitSDR is the server only), no SBS / BaseStation text output (port 30003), no AVR lines with timestamps (`@…;`), no MLAT, and **no feed to any outside service** (FlightAware, ADS-B Exchange, adsb.fi and the like). Whether opt-in feeds to community services fit this project is an open owner decision; nothing in this build uploads.
+**SBS lines.** With the SBS format each accepted message becomes one line of 22 comma-separated fields ending in CR LF, in the layout BaseStation served on port 30003:
 
-**Sources.** The frame layouts come from public descriptions only: the Mode-S Beast "Data Output Formats" page of the maker's wiki (<https://wiki.jetvision.de/wiki/Mode-S_Beast:Data_Output_Formats>: escape byte, types, field order, `0x1A` doubling, the AVR `*…;` form) and the protocol note <https://github.com/firestuff/adsb-tools/blob/master/protocols/beast.md> (big-endian timestamp, 12 MHz count, port 30005, level as a fraction of 255). No dump1090, readsb or other decoder or feeder source was read. Two points are conventions rather than specification and are assumptions here: the level byte as linear amplitude of full scale, and a single line feed after each AVR line.
+`MSG,<type>,<session>,<aircraft>,<hex>,<flight>,<date>,<time>,<date>,<time>,<callsign>,<altitude>,<ground speed>,<track>,<latitude>,<longitude>,<vertical rate>,<squawk>,<alert>,<emergency>,<SPI>,<on ground>`
 
-**Verification.** Package tests check the exact bytes (including `0x1A` doubling in the timestamp, the level and the message), a client over loopback, a stalled client, the refusal of failed frames and the caller rule. **Not yet checked with a real map program, on the LAN, or on the air.**
+| Line | From | Fields filled after the first ten |
+|---|---|---|
+| `MSG,1` | DF17 / DF18 identification | Callsign |
+| `MSG,2` | DF17 / DF18 surface position | Altitude `0`, ground speed, track, latitude and longitude when resolved, on ground `-1` |
+| `MSG,3` | DF17 / DF18 airborne position | Pressure altitude, latitude and longitude when resolved, alert, emergency and SPI from the message's surveillance status, on ground `0` |
+| `MSG,4` | DF17 / DF18 velocity | Ground speed, track, vertical rate |
+| `MSG,5` | DF4 / DF20 altitude reply | Altitude; alert, SPI and on ground from the reply's flight status |
+| `MSG,6` | DF5 / DF21 identity reply | Squawk; alert, SPI and on ground from the flight status; emergency `-1` for 7500, 7600 and 7700 |
+| `MSG,8` | DF11 all-call reply | On ground from the capability field (`-1` on the ground, `0` airborne, empty when the reply does not say) |
+
+A flag is `-1` for true, `0` for false and empty when the message does not carry it. Ground speed and track have one decimal, latitude and longitude five. An example: `MSG,3,1,4219421,40621D,4219421,2026/12/25,14:53:51.594,2026/12/25,14:53:51.594,,38000,,,52.25720,3.91937,,,0,0,0,0`.
+
+What to know about these lines:
+
+- **Each line holds only what its own message carried**, plus the position. Latitude and longitude come from the same solver as the aircraft table: the first position needs an even and an odd message within 10 seconds, later ones resolve against that aircraft's last fix. A position message that gave no fix is still sent, with its altitude and empty latitude and longitude. The SBS output keeps its own copy of this state from the moment the server starts, so it can lag the aircraft table by one message pair after you switch it on.
+- **Record numbers.** BaseStation's session, aircraft and flight numbers were record numbers in its own database, which HermitSDR does not have. The session is always `1`; the aircraft and flight numbers are the aircraft's 24-bit address written in decimal, so they are stable for an aircraft and different between aircraft.
+- **Times are UTC**, and the "generated" and "logged" pairs are both the frame's time (see the timestamp note below: it follows this Mac's clock).
+- **Not produced:** `MSG,7` (DF16 air-to-air, which HermitSDR does not decode); the `SEL`, `ID`, `AIR`, `STA` and `CLK` lines, which reported BaseStation's own user interface and database events; an altitude on `MSG,6` (an identity reply carries none, and nothing is filled in from an earlier message); an altitude on `MSG,3` when the message carried a GNSS height instead of a pressure altitude.
+- The format description does not state the line ending or the time zone. CR LF and UTC are this build's choices. If a program you use needs something else, please report it.
+
+**Client mode.** Some programs do not connect to a receiver; they open a port and wait for receivers to connect to them (readsb with a Beast input port, `--net-bi-port 30004`, is the usual case). Turn on **Connect to a program that listens for Beast frames**, type the address and port, and HermitSDR connects and sends the same accepted frames as the server does, in Beast format. Rules:
+
+- **Only this Mac or your own network.** The address must be typed as an IP address that is loopback (`127.x`, `::1`, or the word `localhost`), private (`10/8`, `172.16/12`, `192.168/16`, IPv6 unique local) or link-local. A host name is not accepted, because a name can lead to any address; a public address is refused. Refused addresses are never connected to, and the status line says why. This is what keeps client mode from being used as a feed to an outside tracking service.
+- **One destination.** One address and port at a time.
+- **Reconnects by itself.** When nothing is listening there yet, or the connection is lost, HermitSDR tries again after 2 seconds, then 4, 8, 16 and every 30 seconds, and the status line shows the reason for the last failure. Frames heard while there is no connection are not kept and not counted.
+- **Slow listener.** The same bounded backlog as the server (2,048 frames); frames that do not fit are counted as missed. The listener is not disconnected and the decoder never waits.
+- Whatever the other program sends back is read and discarded.
+- The status line in the popover shows the address and port, and frames sent and missed.
+
+**Not included.** No AVR lines with timestamps (`@…;`), no SBS client mode, no second client-mode destination, no MLAT, and **no feed to any outside service** (FlightAware, ADS-B Exchange, adsb.fi and the like): client mode accepts only loopback and private addresses. Whether opt-in feeds to community services fit this project is an owner decision recorded on issue 733; nothing in this build uploads.
+
+**Sources.** The SBS line layout comes from the public description "SBS-1 BaseStation Tutorial 4.2: Socket Data and BST files" (<http://woodair.net/sbs/article/barebones42_socket_data.htm>: the 22 fields, the eight `MSG` types and the Mode S formats they come from, which fields each type fills, the example lines, and `-1` / `0` / empty flags); the meaning of the flight status, surveillance status and capability fields used for the flags is from *The 1090 Megahertz Riddle* (<https://mode-s.org/1090mhz/>). The Beast input port number comes from readsb's own option list (`--net-bi-port`, `--net-connector … beast_in`). The Beast and AVR frame layouts come from public descriptions only: the Mode-S Beast "Data Output Formats" page of the maker's wiki (<https://wiki.jetvision.de/wiki/Mode-S_Beast:Data_Output_Formats>: escape byte, types, field order, `0x1A` doubling, the AVR `*…;` form) and the protocol note <https://github.com/firestuff/adsb-tools/blob/master/protocols/beast.md> (big-endian timestamp, 12 MHz count, port 30005, level as a fraction of 255). No dump1090, readsb or other decoder or feeder source was read. Two points are conventions rather than specification and are assumptions here: the level byte as linear amplitude of full scale, and a single line feed after each AVR line.
+
+**Verification.** Package tests check the exact bytes (including `0x1A` doubling in the timestamp, the level and the message), a client over loopback, a stalled client, the refusal of failed frames and the caller rule; for SBS, the published example lines from field 11 on, whole lines for textbook messages through the decoder, and the lines over loopback; for client mode, the address rule, a refused address, the Beast bytes arriving at a listening socket, reconnection after the listener closes, retrying while nothing listens, and a stalled listener. **Not yet checked with a real map program (tar1090 / readsb, Virtual Radar Server), on the LAN, or on the air.**
 
 ---
 

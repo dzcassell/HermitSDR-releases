@@ -13,7 +13,7 @@ the keyboard.
 
 ## Where
 
-**Radio ▸ Waterfall Display…** (Feature catalog `waterfall-display`, Radio
+**Radio ▸ Multi-Receiver & Displays ▸ Waterfall Display…** (Feature catalog `waterfall-display`, Radio
 category) opens the setup window. The surface itself has no controls, so this
 window is where it is opened, closed and configured.
 
@@ -23,7 +23,7 @@ window is where it is opened, closed and configured.
    extended (separate) display, not a mirror of the main one. For an Apple
    TV, choose it under the Displays **+** menu or Control Centre ▸ Screen
    Mirroring and pick **Use As Separate Display**.
-2. Open **Radio ▸ Waterfall Display…**. Every connected screen is listed under
+2. Open **Radio ▸ Multi-Receiver & Displays ▸ Waterfall Display…**. Every connected screen is listed under
    the name macOS gives it, with its resolution and refresh rate.
 3. Press **Show Here** on the screen you want. The waterfall fills that screen
    and HermitSDR remembers the display.
@@ -85,7 +85,7 @@ HermitSDR never puts the surface on a display you did not choose.
   sits above everything on its screen and ignores the pointer, so a window
   under it could not be reached. The setup window names the windows to move;
   move them and press **Show Here**. (If a window ends up under the surface
-  anyway, close the surface from **Radio ▸ Waterfall Display…** or disconnect
+  anyway, close the surface from **Radio ▸ Multi-Receiver & Displays ▸ Waterfall Display…** or disconnect
   the display.)
 
 | Event | What happens |

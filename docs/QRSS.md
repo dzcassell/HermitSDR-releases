@@ -11,7 +11,7 @@ replay.
 
 ## Where
 
-- **Decode ▸ QRSS Grabber** opens the window (Feature catalog `qrss-grabber`,
+- **Decode ▸ Signal Analysis ▸ QRSS Grabber** opens the window (Feature catalog `qrss-grabber`,
   Decode category). Receive only — nothing here can arm or key.
 - The worker starts when the window opens and stops when the last copy
   closes; while it is closed the audio tap costs one flag read per block.

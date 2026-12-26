@@ -394,6 +394,406 @@ dash): a paddle contact on a MIDI pad or pedal is a CW keyer input, no more.
 **Not yet keyed on hardware.** The first keyed test is a dummy-load session
 with Damon's approval; the review packet is on #127.
 
+## Performance features (#754)
+
+The **Performance** box of the MIDI Controller window. Everything in it is
+off until switched on, and is live only while MIDI input is Enabled.
+
+Shared by all of them: `MIDIPerformanceHub` receives every accepted message
+after the mapping engine (with what the engine did), the incoming MIDI
+clock, the list of output endpoints and the device controller's release
+signals. The hub holds no radio handle. `MIDIClockTracker` (package-tested)
+turns clock pulses (24 per quarter note) into a tempo and quarter-note
+beats; the first source seen sending clock is the one read, until it has
+been silent for half a second.
+
+A **program change** is a learnable control: Learn captures it as a Button
+row (`ch 1 program 6`), and one message is a press and its release, so a
+row on a program change never stays held.
+
+### Performance keying (#755, staged)
+
+Not in this build.
+
+### Clock and beat
+
+**Beat sync**: the main panadapter swells in time with the incoming MIDI
+clock. It is display only: nothing is tuned, keyed or sent over MIDI.
+
+It runs only when **Arcade FX** (Appearance menu) is on and its own
+**Beat sync** switch is on. The switch is off by default. With either off
+the feature holds no subscription to the clock, the renderer's pulse is
+nil and the picture is drawn exactly as before.
+
+Settings (persisted as `midiPerformance.beatSync`):
+
+| Setting | Default | What it does |
+|---|---|---|
+| Beat sync | off | Master switch |
+| Waterfall glow | on | The newest waterfall rows brighten on the beat and fade before the next one. The lift is strongest at the top of the waterfall and falls to 1/e a fifth of the way down; it leans on the bloom, so signals gain more than the noise floor |
+| Trace bloom | on | The bloom, halo and phosphor trail around the spectrum trace grow on the beat. A trace set wider than one point also gains up to 1.5 points of width |
+| Beat lamp | on | A lamp beside the tempo readout in this section: amber on the first beat of the bar, green on the others |
+| Intensity | 50 % | 0–100 %, shared by the glow and the bloom |
+| Follow | ×1 | ×½ pulses every second beat, ×1 every beat, ×2 twice a beat |
+
+How it is driven: once per pulse the controller hands the renderer the
+beat's time (host uptime), the pulse length, the bar accent and the peak
+levels. The renderer computes the phase each frame from its own clock, so
+the swell is the same curve at any frame rate, and it ends by itself when
+the clock stops. The envelope rises smoothly to its peak and decays
+exponentially to exactly zero at the next pulse. Beats two to four of the
+bar reach 60 % of beat one. Bars are counted in four from the sequencer's
+Start; a device that sends clock without Start is counted from the first
+pulse seen.
+
+Limits, all in `MIDIBeatSyncRules` and package-tested:
+
+- At most three pulses a second. Above 180 BPM the ×1 setting pulses every
+  second beat; ×2 holds up to 90 BPM and then follows every beat.
+- At 100 % intensity on beat one, the newest waterfall rows are at most
+  30 % brighter than they would have been, and the trace's glow terms at
+  most 60 % stronger. Both are a fraction of light already in the pixel:
+  dark areas stay dark.
+- The rise never takes less than 60 ms.
+- With **Reduce Motion** on in System Settings the waterfall and the trace
+  do not pulse; only the lamp shows the beat.
+- The waterfall glow is not drawn in the 3D waterfall or over a scene
+  (Aquarium, Night Garden, Deep Space, Haunted Hollow, the holiday scenes).
+  The scenes have no single energy input, so they are not beat-driven.
+- The pulse reaches the main panadapter and the external waterfall display.
+  Other spectrum views (sub receiver, wideband, audio) do not pulse.
+- There is no lamp on the console: the lamp is in this section only.
+
+Checked with `MIDIBeatSyncTests` (envelope shape and continuity, bar
+accent, rate cap at every tempo and division, intensity scaling and caps,
+the Reduce Motion decision, frame-rate independence) and a Debug compile
+of the app, which compiles the Metal shader. Not checked: the look on
+screen and behaviour with a real MIDI clock.
+
+### Play the radio
+
+Four ways to use a groovebox or keyboard as an instrument panel for the
+receiver. All of it is receive-side or Input Mixer settings: nothing here
+arms, keys, changes drive or touches the transmit path.
+
+**Pitch wheel.** Two continuous actions in the row menu, group *Play the
+radio*, for a row in **Knob / fader** mode (Learn makes a pitch wheel one).
+The control is read as a deflection: centre is zero, the ends are ±1, and
+1 % of the travel each side of centre is a rest zone that reads exactly
+zero (a 7-bit control at 63 or 64 is at rest). There is no pickup. An
+endless encoder has no position and these actions ignore it.
+
+| Action | What the deflection does | Setting |
+| --- | --- | --- |
+| **RIT (pitch bend)** | Sets the RIT offset to deflection × range, in whole hertz, through the `ritHz` / `ritEnabled` setters the console uses. Leaving centre remembers RIT (on or off, and its offset) and switches it on; back at centre exactly what was remembered is put back. The transmit frequency does not move. | **RIT range** ± 50–5000 Hz, default 500 |
+| **Receive pitch shift** | Shifts the pitch of the receiver in the speakers by deflection × range semitones. Centre is out of circuit: the audio is not read, written or delayed. | **Pitch shift range** ± 1–24 semitones, default 12 |
+
+When the controller is lost, MIDI input is switched off, the app quits or
+the mapping rows are edited, a wheel is treated as centred: RIT gets back
+what the bend replaced and the pitch shift ends. A knob or fader left off
+centre keeps its value otherwise.
+
+The pitch shifter (`DSP/ReceivePitchShifter.swift`) is a 40 ms delay line
+read by two taps half a ramp apart, each faded by a raised cosine. It is a
+performance effect, not a studio tool: a tone whose period does not divide
+20 ms warbles slightly, and shifting up moves content above 6 kHz ÷ ratio
+past the 12 kHz audio stream's limit. Engaging, releasing and moving the
+wheel cross-fade (20 ms) and glide (15 ms), and nothing is allocated on the
+audio thread. Where it sits: `RadioEngine`'s audio closure notes the
+difference the shift makes to the receive audio as it leaves the
+keyed-mute gate, and adds that difference to the block written to the
+speakers. **Only the mono speaker write hears it.** Not shifted: every
+decoder, the WAV and IQ recorders and the session recording, the stream
+and remote fan-outs (Discord, YouTube Live, remote listeners), the second
+local output, the return to call guests, the sidetone, TX monitor and
+Media Deck audio mixed into the speakers, and the transmit path. It is
+also not heard while the speakers are fed from a stereo or wide block
+(binaural CW, SAM stereo, the main/sub stereo split, wide AM and WFM).
+
+**Velocity.**
+
+- **Velocity → Input Mixer value** (row menu group of that name, one
+  action per Input Mixer target a knob can set): a pad press sets the
+  target to velocity ÷ 127 through the same dispatch a knob uses, snapped
+  to an effect for *Effect selection*. A CC button uses its value, a
+  program change counts as full velocity. The row's **Restore on release**
+  switch puts the value back where it was when the pad comes up, and also
+  when the controller is lost with the pad down.
+- **Velocity sets level** on a button row whose action plays a Media Deck
+  clip or segment: the clip plays at 0.1 + 0.9 × (velocity ÷ 127)² of the
+  pad's own gain, so the softest hit is still heard and a full hit is the
+  pad as saved. Only a press that starts the clip is scaled; the saved pad
+  is not changed, and a Stream Deck key or a click plays it as before. The
+  Media Deck Auto PTT gate for MIDI pads applies to such a row unchanged.
+
+Both switches are optional row keys (`restoreOnRelease`, `velocityLevel`)
+that older builds skip. The three new actions and the receive profile
+action below are saved as mapping format **version 5**; a build that
+stops at version 4 says the file is newer than it supports and leaves it
+alone.
+
+**Scenes.** A program change is a Button row, so sending one from the
+groovebox can do anything a pad can: a band (with its band memory), a
+mode, a bookmark, and (new) **Receive profiles**: one action per hand-saved
+receive profile slot (Audiophile, Rag Chew, Contest, DX, Digi, User 1–3).
+It is a `DeckAction` (`receiveProfile`), so a Stream Deck key and a pad
+have it too, and it loads the slot through the same path as Radio › Load
+Receive Profile: receive DSP settings only, refused with a receipt while
+the transmitter is armed or active. **Learn next program change** in the
+section starts Learn. Receive workspaces and console layouts are not
+scene actions: a workspace recall is a previewed, multi-window operation
+with its own Recall button.
+
+**Play the VFO.** Off by default. While on, notes that no mapping row
+uses, from the chosen source and channel (or any), tune the receiver.
+
+| Setting | Meaning | Default |
+| --- | --- | --- |
+| On | The keyboard switch | off |
+| Source / channel | The one device and MIDI channel whose notes play | any / any |
+| Mode | **Steps** or **Memories** | Steps |
+| Root note | The key that plays the base frequency or the first bookmark | C4 (60) |
+| Step per key | Steps: hertz between neighbouring keys | 1 kHz |
+| Base | Steps: the frequency the root note plays; taken from the dial when the keyboard is first switched on, or by **Set base to current** | the dial |
+| Return on release | Steps: letting go of the last held key tunes back to the base | off |
+
+- **Steps:** frequency = base + (note − root) × step, tuned through
+  `tuneToRF(source: .tuningDevice)`, the wheel's own gate. The dial lock
+  holds it, the radio's range clamps it, and a refusal (dial locked, a
+  transverter's range) is shown under the settings.
+- **Memories:** the root note recalls the first bookmark of the Bookmarks
+  list, the next note the second, and so on, through the deck executor's
+  bookmark action (so the bookmark's mode and filter come with it). Notes
+  below the root or past the end do nothing. The dial lock holds these
+  keys as it holds Steps, although a bookmark key elsewhere is a
+  deliberate recall the lock lets through.
+- A note that a row uses, including a row marked Ignore and a note Learn
+  has just captured, never tunes. Nothing in this path asks whether the
+  transmitter is keyed: the existing tuning-device rule is unchanged (the
+  dial lock's "hold while keyed" option applies to it as to a wheel).
+
+Settings are stored as `midiPerformance.play`. Checked by package tests
+(`MIDIPlayTests`, `ReceivePitchShifterTests`: the rest zone, the RIT
+remember-and-restore rule, velocity dispatches and restore, the version
+rule, the receive profile action, the keyboard's unclaimed-note rule and
+both modes, a sine in giving a sine out at the shifted frequency for ±1,
+±7 and ±12 semitones, bit-exact output at zero shift, no click on engage,
+sweep and release) and a compile-only build. Not checked: any of it with
+a controller or by ear, the pitch shift in the speakers, the section on
+screen, and Media Deck playback at a velocity level.
+
+### Band sequencer
+
+What the receiver hears is sent to one MIDI output as notes and one
+controller value, so a groovebox or synthesizer plays the band. Output
+only: it reads published receiver state and never tunes, arms or keys. It
+is off by default and sends nothing until an output has been chosen, the
+section's **On** switch is on and MIDI input is Enabled.
+
+| Feed (own switch and channel) | Source | Note |
+| --- | --- | --- |
+| **Decodes** (on, ch 1) | New rows of `RadioState.$ft8Spots` (FT8, FT4) and `DecoderCenter.$digitalSpots` (every decoder that posts a row to the Digital Modes list, WSPR, JS8, JT65, JT9 and Q65 among them). Replayed decodes (time machine, file replay) do not play. | Pitch from the audio offset across 0–3000 Hz, or from the callsign hashed when there is no offset; velocity from SNR, −24…+10 dB. |
+| **Spots** (on, ch 1) | CW Skimmer rows newly acquired (`RadioState.$skimmerSpots`) and new DX cluster spots (`DXClusterRuntime.$spots`). | Pitch from the place across the displayed span; a spot outside the span does not play. Skimmer velocity from SNR 0…40 dB; cluster spots use a fixed strength. |
+| **Signal peaks** (on, ch 1, threshold 12 dB) | `BandVoice.detect` (the Next / previous signal finder) on the newest spectrum row, four times a second, only while this feed is on. | A peak plays when it appears at or above the threshold, or rises through it. It plays again after it has dropped 3 dB below the threshold or been absent for two polls. Peaks in sight after a retune, zoom or pan are adopted without playing. Velocity from height above the threshold, 0…40 dB. |
+| **S-meter** (off, ch 1, CC 74, 0 at −120 dBm, 127 at −60 dBm) | `RadioState.sMeterDbm`, read 20 times a second. | One-pole smoothing (weight 0.35 per reading), sent at most 20 times a second and only when the 7-bit value changes. Not reset when switched off. |
+
+The peak and S-meter feeds send nothing while the transmitter is keyed.
+Rows that were already listed when a feed is switched on are not events.
+
+Settings (stored as `midiPerformance.bandSequencer`):
+
+- **Output**: remembered by CoreMIDI unique ID and name. If the ID is gone
+  and exactly one present output has the remembered name, that one is used
+  (the same device after it was given a new ID). Otherwise the section
+  reads "not present" and nothing is sent; no other device is substituted.
+- **Scale** (minor pentatonic; also major pentatonic, natural minor, major,
+  dub / Phrygian, chromatic), **Root** (C2, MIDI note 36), **Octaves** (3).
+  Position 0…1 is spread over the scale's notes from the root to the root
+  that many octaves up, so every note is in the scale.
+- **Velocity** range (40 to 127).
+- **Note length**: fixed (120 ms, 20–2000) or 1/4, 1/8, 1/16 of the MIDI
+  clock while a clock is present; without one the fixed length is used.
+- **Quantise to clock** (on) with **Step** (1/16; also 1/4, 1/8): while a
+  tempo is known and the last beat is less than 2.5 beats old, a note waits
+  for the next step counted from the last beat; otherwise it goes out at
+  once.
+- **Limit** (12 notes a second, 1–40): triggers beyond it are dropped, not
+  delayed. At most 32 notes wait for a step; more are dropped. The same
+  note on the same channel for the same moment is queued once.
+- **Test note** sends the root on the decodes channel to the chosen output,
+  with the sequencer on or off.
+
+Note-offs: every note-on has a scheduled note-off. A note that is played
+again while it sounds gets its note-off first. Switching the sequencer or
+a feed off, changing the output, the hub's `.everything` release (MIDI
+input disabled, a source lost, mapping rows edited, quit), the hub going
+not-live and application termination each send a note-off for every
+sounding note and nothing else. Notes still waiting for a step were never
+sent and are discarded.
+
+Loop warning: when the chosen output has the name of an input that has
+assigned mapping rows (device-specific rows for that input, or any shared
+row), the section says that a note sent there could come back as input if
+the device echoes. It does not block the choice. The check is by name; an
+output whose name differs from its input's is not detected. A second line
+appears when Play the VFO is on and listening to that input (its chosen
+source, or any source): the keyboard takes notes that no mapping row claims,
+so an echoed note would retune the receiver.
+
+Cost: off, the sequencer holds no subscription and no timer. On, it
+subscribes on the main actor to the published lists above and runs one
+one-shot timer set for the next due note, note-off or poll; nothing is
+added to a DSP, network or draw thread.
+
+The pure half is `Integration/MIDI/MIDIBandSequencerCore.swift`
+(`MIDIBandSequencerEngine`, `MIDIBandSequencerMeter`,
+`MIDIBandSequencerPeakTracker`), package-tested by
+`MIDIBandSequencerTests`: scale membership for every scale, root and
+octave count, clock steps, the rate limit and queue bound, note-on and
+note-off pairing over random runs with releases, controller rate and
+change detection, peak hysteresis, output resolution and the loop rule.
+The app side is `App/MIDIBandSequencer.swift`. Checked by those tests and
+a compile-only Debug build. Not checked: any MIDI output, physical or
+virtual; the section on screen; the feeds against a live receiver; timing
+jitter of the main-thread timer.
+
+### Sampler and sound pads
+
+Two things for a sampler or groovebox that macOS sees as a USB audio device
+(the teenage engineering EP-40 is the one this was written for): sending it
+what the receiver just heard, and a set of built-in dub siren and air horn
+sounds. Neither needs MIDI input to be Enabled, except for the MIDI trigger.
+
+**Sample the air.** With *Sample the air* on, the app keeps the newest 30
+seconds of the main receiver's audio in memory. The audio is taken from
+`RadioEngine.primaryRXAudioFanout`, the same fan-out mechanism the
+recorders, streams and Discord feed use: the main receiver after
+demodulation and receive processing, at 12 kHz mono, before SUB, sidetone,
+Media Deck and monitor audio are mixed in, before the volume control (Mute
+is a volume of zero, so it does not stop the buffer filling), and before
+any output device. That fan-out carries nothing while the transmitter is
+keyed, so a transmission leaves a join in the buffer and no gap.
+
+The ring (`SamplerAudioRing`) is allocated when the feature is switched on
+(32 seconds of 12 kHz float samples, 1.5 MB) and freed when it is switched
+off; with the feature off there is no sink on the fan-out. The audio thread
+copies each block into the ring and publishes one atomic counter: it
+allocates nothing and takes no lock. A reader copies the newest samples and
+checks the counter again; the ring is two seconds longer than the most a
+reader may take, so the copy is whole unless the writer produced two
+seconds of audio during it, in which case it is taken again.
+
+*Send to sampler* plays the newest N seconds to the chosen audio output,
+the same sample on both channels. The cut is scaled (Normalise first when
+on, then Gain, with the peak always held under 0.988 of full scale), given
+a 12 ms raised-cosine fade at each end, and converted to the output
+device's own sample rate by a windowed-sinc resampler (32 zero crossings
+each side, Blackman-Harris window, passband to 5.4 kHz for 12 kHz audio);
+the device's rate is read from CoreAudio, and 48 kHz is used when it
+reports none. Playback goes through `ClipPlaybackGraph`, the guarded
+one-shot graph the voice-check playback uses, on its own `AVAudioEngine`.
+A second trigger while it plays stops it (the output is turned down 40 ms
+before the engine stops). The trigger is the button, the MIDI button action
+**Sampler ▸ Send last seconds to sampler**, and the command palette row
+**Send Last Seconds to Sampler**. A wheel or knob row with this action does
+nothing.
+
+*Save as WAV…* writes the same cut, prepared the same way, as a 16-bit
+48 kHz mono WAV file. The save panel opens in the Recordings folder of
+File Save Locations.
+
+| Setting | Default | Range |
+|---|---|---|
+| Sample the air | off | on / off |
+| Sampler output | Mac default output | any audio output device |
+| Length | 8 s | 2 to 30 s |
+| Gain | 0 dB | -24 to +12 dB |
+| Normalise (peak to -1 dBFS) | off | on / off |
+
+Stored as `midiPerformance.sampler`.
+
+Limits. The send is local audio on an output device. It does not change
+the receiver's output device or volume, and it has no connection to the
+transmit audio chain. Two things outside that chain could still carry it to
+a transmitter, and both are refused with the reason shown: the *App audio*
+transmit source (it records this app's own output) while it is capturing or
+the transmitter is armed, and a keyed voice transmission. These are the
+states in which spoken status is refused (`SpokenStatusGuard`), and playback
+that is running stops within about 100 ms of entering one. If the chosen
+output is the one the receiver plays on, the sample is heard there; the
+section says so. A chosen device that is not connected is an error and
+nothing is played. (If CoreAudio refuses a connected device when playback
+starts, the shared playback graph leaves the Mac default output in place,
+as it does for voice-check playback.) The 12 kHz receive audio has nothing
+above 6 kHz, so a sample is no wider than that whatever the device rate.
+Wide FM's separate 48 kHz speaker path is not what is sampled.
+
+A mapping document with a *Send last seconds to sampler* row is stamped
+version 5, so an older build refuses the file by its version.
+
+**RDF Session (#730).** The action menu has an **RDF Session** group: Sample
+Here, Save the Typed Bearing, Undo Last Bearing, Start or Stop Session, Start
+a Bearings Session, Say Fix, Clear the Typed Bearing and Digit 0 to 9. They
+are Button rows like any other deck action, so a pad, a foot switch or a
+program change can run them, and each one speaks what it did on the Mac's
+sound output. None keys or tunes, they show no lamp state, and Auto PTT does
+not apply. A mapping document with one of these rows is stamped **version
+6**; a build that stops at version 5 says the file is newer than it supports
+and leaves it alone. A document without them keeps its version. See
+[RDFSession.md](RDFSession.md#without-the-pointer-keys-pads-the-palette-and-the-assistant).
+
+**Built-in sounds.** Five sounds, synthesised in `BuiltInSounds.swift` with
+no randomness, each 48 kHz mono with its peak at 0.70 (just under -3 dBFS):
+
+| Sound | Length | What it is |
+|---|---|---|
+| Dub siren: sweep | 3.6 s | square and triangle oscillator swept up from 560 to 1400 Hz by a rising LFO that slows from 6 to 2.2 Hz, for 1.7 s, then a 300 ms feedback echo |
+| Dub siren: two-tone | 3.2 s | 640 and 960 Hz alternating at 5.5 Hz for 1.5 s, then a 250 ms echo |
+| Dub siren: laser | 3.0 s | falls from 1500 to 540 Hz each cycle, cycles slowing from 9 to 3.5 Hz, for 1.3 s, then a 200 ms echo |
+| Air horn | 1.9 s | three horns (311, 370 and 466 Hz), each three detuned sawtooth oscillators and a narrow pulse, through two resonances (950 and 2300 Hz) and a low-pass, driven into a soft clip; the pitch comes up over the first 25 ms and falls four semitones as the 1.45 s blast ends |
+| Air horn: three blasts | 1.9 s | the same horn as two 150 ms blasts and one 1.0 s blast |
+
+A sound becomes a file only when asked for: `Preview` renders it in
+memory; `Add to Media Deck` and `Copy path` write it as a 16-bit WAV in the
+app's own folder (`Application Support/HermitSDR/BuiltInSounds`, or the
+`HermitSDR Dev` folder for a Dev build). One build always writes the same
+bytes, and the file names are fixed, so a pad's path keeps working. A file
+that has gone missing is written again when a Media Deck pad that points at
+it is pressed; `Add to Media Deck` and `Copy path` also replace a file whose
+bytes are not this build's.
+
+How a sound is used:
+
+- **Add to Media Deck** puts it on the first empty pad of the Media Deck's
+  current page, as dropping the file there would. From then on it is an
+  ordinary Media Deck clip (gain, fades, FX, groups, output device).
+- The Stream Deck key editor and the MIDI row menu have a **Built-in
+  sounds** group. Each entry is the existing "play the Media Deck pad with
+  this file" action, so it presses the pad added above; with no such pad
+  the receipt says that no Media Deck pad plays the file.
+- **Preview** plays the sound on the *Preview output* at the *Level* set
+  (default: Mac default output, -6 dB; stored as `midiPerformance.soundPads`).
+  Choosing the sampler's audio device there records a siren or a horn
+  straight into it. A preview does not go through the Media Deck.
+
+Transmitter. This feature adds no route to the transmitter and changes no
+rule. A built-in sound can be transmitted only as a Media Deck pad, and
+then exactly as any other clip: Media Deck Auto PTT and ARM decide, and a
+MIDI row for it is a media-start action, refused by `MIDIMediaPadGate`
+whenever a PTT pad would be and not assignable to a per-device row. A
+preview is local playback under the same two refusals as a send.
+
+Checked with package tests (`SamplerCoreTests`, `BuiltInSoundsTests`): ring
+wrap, newest-seconds extraction and a reader running against a writer
+thread; gain, normalise, ceiling and fades; resampled length, tone and
+level accuracy at 44.1, 48 and 96 kHz, image and alias rejection; the
+playback gate against the speech guard; the MIDI action, its dispatch and
+the document version; each sound's length, peak, offset, two renders being
+equal, the siren's pitch range, the horn's partials and falling pitch; the
+files' bytes and their restoration. Not checked: nothing was played
+through an audio device, no EP-40 was connected, the section was not seen
+on screen, and nobody has listened to the sounds.
+
 ## Safety boundary
 
 - `MIDIMappingController` and `MIDISetupView` own no MIDI client, radio

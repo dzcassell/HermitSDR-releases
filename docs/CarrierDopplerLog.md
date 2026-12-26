@@ -194,6 +194,10 @@ The plot holds the last 24 hours (86,400 lines a carrier) while the app runs
 and is empty after a restart. **Open Log File…** shows a log file written
 earlier in the same plot. A file that has been compressed (`.gz`) must be
 unpacked first.
+A file larger than 64 MB is not opened, and the window says so: the whole
+file is held in memory while it is shown. 64 MB is about a week of one
+carrier, or nearly two days of four; a longer single file has to be split
+first.
 
 ## The file
 

@@ -91,7 +91,7 @@ with the reason; rows that fail are counted in the footer. Imported rows are
 tagged `CSV` in the table and keep an empty class / status. **Remove**
 forgets the list.
 
-## The window (Radio → MW Stations)
+## The window (Radio → Schedules & Guides → MW Stations)
 
 - **Search** — one field. Call letters match fuzzily: exact first, then a
   call the query begins with (or that begins the query — `WBZZ` → WBZ), then

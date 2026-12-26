@@ -31,7 +31,7 @@ aeronautical traffic, data links — not broadcasters; the window hides them
 unless **Utility** is ticked and tags them `UTIL` when shown, and the label
 layer leaves them out unless *Include Utility Stations* is on.
 
-## The window (Radio → Shortwave Schedules)
+## The window (Radio → Schedules & Guides → Shortwave Schedules)
 
 - **Search** — one field: a station name (`BBC`, `Romania`), an ITU country
   code (`G`, `MLI`), a language code or name (`E`, `French`), a target area

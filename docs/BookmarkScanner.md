@@ -1,6 +1,6 @@
 # Bookmark & bank scanner
 
-Open **Radio → Bookmark Scanner**, or **Bookmarks → Bookmark Scanner…**.
+Open **Radio → Scanning & Recording → Bookmark Scanner**, or **Bookmarks → Bookmark Scanner…**.
 The scanner organises existing station memories into **banks** (such as *2m Repeaters* or *Public Safety*), enables one or more banks together, and scans with a top **Live Deck**, **receive power**, **CTCSS / DCS squelch gating**, an optional **priority channel**, and **wideband FFT pre-screening**.
 
 ## Make and run scan banks

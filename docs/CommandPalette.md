@@ -24,6 +24,7 @@ What it finds:
 | `main`, `settings`, `recordings` | Show Main Window, Settings…, Show Recordings Folder |
 | `restart`, `resync` or `reconnect` | **Restart Receive Stream**: the same as **Radio › Restart Receive Stream** (see [Menus.md](Menus.md)) |
 | `notch` | **Add RF Notch at the Dial** and **Remove Nearest RF Notch**: one RF notch on, or the nearest one off, the tuned receive frequency; a notice says what was done (see [RFNotches.md](RFNotches.md)) |
+| `on top`, `pin` or `float` | **Keep *window* on Top** for each open tool window, or **Stop Keeping *window* on Top** when it is already on (see Keep on Top below) |
 | `clear peaks` or `peak hold` | **Clear Peak Trace**: restarts the peak-hold line on the spectrum, like the Clear Peaks button |
 
 Use a row's star to pin it. With nothing typed, pinned favorites come first,
@@ -36,6 +37,35 @@ Select a window or running decoder to focus it, or bring the rack to the
 front. **View → Console Layout Presets** can save open instrument windows and
 their positions with a console layout. Recall fits those frames to the
 available displays.
+
+### Keep on Top
+
+A tool window (a decoder, Digital Modes, JS8, the DX cluster and so on) can
+be kept above the main window, so that clicking the console does not cover
+it. The choice is made for each window, is off until you switch it on, and
+is remembered for that window the next time it opens and after a restart.
+Three ways to set it:
+
+- **Window → Keep on Top** acts on the tool window that has the keyboard and
+  shows a tick while it is on. It is greyed out for the main window.
+- **Window → Active Windows** has a **Keep on Top** tick box beside each open
+  window.
+- The command palette lists **Keep *window* on Top** for each open tool
+  window.
+
+A window kept on top also stays above the windows of other apps on the same
+desktop; it does not follow into another app's full-screen space. The main
+window and the command palette are never kept on top by this setting. Receive
+Workspaces save the choice with each window ([ReceiveWorkspaces.md](ReceiveWorkspaces.md)),
+and a settings backup carries it in the *Workspaces and console layouts*
+section ([SettingsBackup.md](SettingsBackup.md)). Console Layout Presets do not
+save it.
+
+The stored format and the rule for which windows qualify are in
+`HermitSDR/App/ToolWindowOnTop.swift`, tested in
+`Tests/DSPTests/ToolWindowOnTopTests.swift`; the window level is set in
+`HermitSDR/App/ToolWindowOnTopCenter.swift`. How it looks and behaves on
+screen has not been checked yet.
 
 ### How a frequency is read
 
@@ -54,6 +84,18 @@ Tuning behaves like **Radio › Set Frequency…**: it is a deliberate
 destination, so the dial lock lets it through, the band's remembered settings
 are restored, the display recentres, and a mode you typed is then applied to
 the new band.
+
+### RDF Session rows (#730)
+
+**RDF: Sample Here**, **Undo Last Bearing**, **Start or Stop Session**,
+**Start a Bearings Session** and **Say Fix** are rows (search "rdf",
+"bearing" or "say fix"). Typing `bearing 275`, `brg 090 magnetic` or
+`bearing two seven five` puts **RDF: Save Bearing 275°** first; Return saves
+that bearing in the RDF session at the GPS position. The word `bearing` or
+`brg` must come first, so a bare number is still a frequency. Each row speaks
+its result and shows it as a notice. The rows are hidden while the RDF
+Session tool is hidden. See
+[RDFSession.md](RDFSession.md#without-the-pointer-keys-pads-the-palette-and-the-assistant).
 
 ### What it will not do
 

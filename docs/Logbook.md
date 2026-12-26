@@ -277,7 +277,8 @@ recovery backup. No disk operation runs in a DSP/audio callback.
 
 Confirmation downloads request station identity and QSL detail. Matching requires
 a positive QSL, exact exported UTC second, call, band, mode/submode and station
-callsign. Fractional local timestamps are truncated as in ADIF export. Missing or
+callsign. A submode that LoTW reports as a bare mode (Q65, FST4, JS8, PSK31) matches
+the contact logged as MFSK / Q65 or PSK / PSK31; a bare parent mode does not. Fractional local timestamps are truncated as in ADIF export. Missing or
 ambiguous identity does not confirm a broad call/band group. Conflicting locations
 in duplicate reports do not supply a guessed location. The documented terminal
 `APP_LOTW_EOF` marker is accepted. Existing Keychain and ephemeral-session behavior

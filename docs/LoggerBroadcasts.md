@@ -358,8 +358,12 @@ listen to what that program reports and show it:
 - **What it decodes.** With **Show its decodes as spots** on (the default
   once you are listening), each decoded station is a yellow callsign label
   on the panadapter, a station that sent a locator is added to Stations
-  Heard, and Needed DX is offered the station with the program's name in the
-  comment.
+  Heard on a layer of its own (**Followed program**), and Needed DX is
+  offered the station with the program's name in the comment. With **List
+  its FT8 and FT4 decodes in the decode panel** on (also the default), its
+  FT8 and FT4 decodes are rows in HermitSDR's decode panel, marked with the
+  program's name. Decoder Activity shows the program as a row under its
+  name.
 - **What it logs.** With **Add its logged contacts to the QSO log** on (off
   by default), a contact logged in that program is added to HermitSDR's log.
   Each one is reported in a line under the switch.
@@ -395,11 +399,34 @@ sends to, and says so: it would read its own decodes back as another
 program's. Use two different ports. (As a second guard, any datagram whose
 sender id is `HermitSDR` is ignored.)
 
-**Another computer.** By default only programs on this Mac are heard: plain
-listening is bound to `127.0.0.1`, and with a group, datagrams from other
-computers are dropped and counted. **Also accept other computers on the
-network** lifts that. These datagrams carry no password; leave it off unless
-the program really runs elsewhere.
+**Another computer.** By default only programs on this Mac are heard.
+
+- Plain listening is bound to `127.0.0.1`.
+- With a group, HermitSDR binds the group's own address and joins the group
+  on this Mac's loopback interface only, so macOS does not hand it the
+  group's traffic from a network interface at all (nothing is counted for
+  those). As a second check each datagram is read together with the interface
+  it arrived on, and one that did not arrive on the loopback interface is
+  dropped and counted as refused. A datagram from the network is therefore
+  never read, whatever sender address it carries. (Until 2026-12-25 the group
+  was also joined on the network interface and a datagram was admitted when
+  its sender address was one of this Mac's own; a computer on the network
+  can write any sender address into a datagram, so that was not "this Mac
+  only".)
+
+  What this asks of the program on this Mac: it must send the group through
+  the loopback interface. WSJT-X shows an **Outgoing interfaces** list beside
+  the UDP server address once that address is a group (User Guide §4.5);
+  choose the loopback interface there (how that list names it, and what it
+  selects when left alone, were not checked against a running WSJT-X). A
+  program that sends the group only through the network interface is not
+  heard, and the status line stays at `listening` with nothing below it.
+  Then either change that program's interface or switch on the option below.
+
+**Also accept other computers on the network** lifts both: plain listening
+binds every interface, and a group is joined on the default network interface
+as well, with any sender accepted. These datagrams carry no password; leave
+it off unless the program really runs elsewhere.
 
 ### What is read
 
@@ -425,19 +452,71 @@ accepted, because later versions have only added fields at the end.
   matching place on the radio's own frequency axis.
 - **While HermitSDR is decoding the same mode itself** (the FT8 or FT4
   toggle is on and the outside program is in that mode), the outside
-  decodes are not shown: every station would appear twice. They are counted
-  as "not shown".
-- They are not put in HermitSDR's FT8 / FT4 decode panel, whose rows carry
-  Reply buttons for HermitSDR's own sequencer, and they do not appear in
-  Decoder Activity, which lists HermitSDR's own decoders.
+  decodes get no yellow label and are not offered to Needed DX: every
+  station would appear twice. They are counted as "not shown". The decode
+  panel, Decoder Activity and the Stations Heard layer below still get
+  them.
 - They are never sent to PSK Reporter from HermitSDR (the other program
-  reports its own), never re-broadcast to loggers, and never reach
-  HermitSDR's FT8 sequencer.
-- Stations Heard files a decode under FT8, FT4 or WSPR when that is its
-  mode; any other mode (MSK144, Q65, FST4, JT65, …) is shown on the FT8
-  layer, with the real mode in the station's details.
+  reports its own), never re-broadcast to loggers, never written to
+  HermitSDR's decode file log or MQTT feed, and never reach HermitSDR's FT8
+  sequencer. They are not added to HermitSDR's own decode log at all, which
+  is the only thing those paths read.
 - Labels stay for a minute after the decode arrives (two T/R periods for the
   slow modes); the list Needed DX reads goes back 15 minutes.
+
+### In the FT8 / FT4 decode panel
+
+With **List its FT8 and FT4 decodes in the decode panel** on, the outside
+program's FT8 and FT4 decodes are rows in the same list as HermitSDR's own.
+Other modes (MSK144, Q65, FST4, JT65, …) are not listed there: the panel is
+the FT8 / FT4 list.
+
+- **Marked.** A row the outside program reported carries a yellow badge
+  with the program's name (`WSJT-X`, `JTDX`, …). The row shows that
+  program's S/N, DT and audio offset.
+- **One row per message.** When HermitSDR decoded the same message in the
+  same period (same mode, same text, same 15 s or 7.5 s period), there is
+  one row: HermitSDR's own, with the badge `+ WSJT-X` to say the other
+  program reported it too. That row keeps HermitSDR's numbers and behaves
+  as before. A replay row (time machine or a file) is never matched.
+- **Filter.** The list filters have a **Decoded by** menu once an outside
+  row exists: All sources, HermitSDR, or Outside program. A row both
+  decoded is listed under either choice.
+- **Listed only.** A row HermitSDR did not decode itself has no Reply
+  button, clicking it does not tune (the other program is steering the dial
+  through CAT), and the right-click menu offers only the QRZ lookup and the
+  RX offset marker. HermitSDR's sequencer and auto-reply read HermitSDR's
+  own decodes only, so an outside row can never start or advance a contact.
+- The row colours (new DXCC, new grid, CQ, logged, to me) apply as usual.
+- **Clear** empties the outside rows too. The other program's own Erase of
+  its Band Activity removes its rows; switching Follow off removes them.
+  They are not in the ADIF "stations heard" export, which is HermitSDR's
+  own heard log. Up to 500 outside rows are kept.
+
+### In Decoder Activity
+
+Each followed program is a live row in Decode ▸ Signal Analysis ▸ Decoder Activity with the
+program's name as a badge, its mode, its dial frequency, the number of
+decodes it has reported and the newest one. The row is updated every two
+seconds. When the program changes band or mode, quits, or stops sending
+heartbeats, the row ends; if it reported any decodes it moves to Recent
+decodes, still under the program's name, where the search box finds it by
+that name. MSK144, FST4 and JT4 have no decoder family of their own in
+Decoder Activity and are filed with FT8 in the decoder filter; the row
+still shows the real mode.
+
+### In Stations Heard
+
+Stations the outside program decodes are on their own layer in Log ▸
+Stations Heard: **Followed program**, purple pins and paths. The layer and
+its tick box exist only while Follow is switched on; with Follow off the
+layer is off. A station is placed by the four-character locator in the
+decoded message, so only messages that carry one (a CQ, a first reply) add a
+pin; the station's details show the real mode. The layer counts what that
+program decoded and is kept apart from HermitSDR's own FT8, FT4 and WSPR
+layers: when both decode the same station, each layer counts it once.
+(Before 2026-12-25 these stations were filed under the FT8, FT4 or WSPR
+layer.)
 
 ### Logged contacts
 
@@ -462,6 +541,19 @@ refuse from a file is refused here with the same reason.
 - If HermitSDR's log is still loading, the contact waits and is added when
   the log is ready.
 
+### Not built
+
+- Nothing is ever sent to the outside program: no Reply, Halt Tx, Free
+  Text, Highlight Callsign, Switch Configuration or Configure. Any of them
+  could make that program transmit or change what it sends.
+- HermitSDR's dial does not follow the outside program's dial.
+- WSPR Decode (message 10) is read past. HermitSDR's own sender does not
+  write that message, and its layout has not been taken from a public
+  description yet.
+- Outside decodes of modes other than FT8 and FT4 have no list of their own;
+  they are labels, Stations Heard pins, Needed DX sightings and a Decoder
+  Activity count.
+
 ### Not verified
 
 - Written from the message layout HermitSDR's own sender uses and from the
@@ -469,10 +561,30 @@ refuse from a file is refused here with the same reason.
   encoder on loopback. **Not yet run against WSJT-X, JTDX or MSHV
   themselves.** The shorter JTDX / MSHV Status is handled by rule (read what
   is present), not from captures of those programs.
+- The match between an outside decode and HermitSDR's own assumes both
+  programs print the message text the same way. That has not been compared
+  against a real WSJT-X, JTDX or MSHV session; a difference in how a hashed
+  callsign or a special message is printed would show the message as two
+  rows instead of one.
+- The decode panel badge, the Decoded by menu, the Decoder Activity row and
+  the Stations Heard layer have been compiled and their logic tested, not
+  looked at on screen.
 - The picture on the panadapter has been compiled and its arithmetic tested,
   not looked at on screen.
-- Multicast was tested only as far as two listeners sharing one group port
-  on this Mac.
+- Multicast was tested as far as two listeners sharing one group port on
+  this Mac, and, for "this Mac only", by sending the group through each of
+  this Mac's interfaces with a TTL of 0 (looped back, nothing on the wire):
+  only the datagram sent through the loopback interface was heard. **Not
+  tested:** a second computer sending to the group, a datagram with a forged
+  sender address (that needs a raw socket), and WSJT-X's, JTDX's or MSHV's
+  own group sending, including which interface each chooses when left alone.
+- What "this Mac only" with a group rests on: macOS delivering a group's
+  traffic to a socket only from the interfaces that socket joined on, and
+  reporting the arrival interface (`IP_RECVIF`) truthfully. Both were
+  measured on macOS 27.2, not taken from a specification. It is IPv4 only,
+  like the rest of this listener. It is a rule about the network, not about
+  this Mac: any program running on this Mac can send to the loopback
+  interface and is heard, as with plain listening on `127.0.0.1`.
 - Mode widths are from the User Guide's tables 7 and 10. JT4 sub-modes B to
   G, and FST4 / Q65 when the program does not send its T/R period, are drawn
   as a line.
@@ -504,10 +616,21 @@ refuse from a file is refused here with the same reason.
   `WSJTXFollowTable` of sessions (`WSJTXFollow.swift`, pure). The decoder is
   `WSJTXDecoder.decode(_:following: true)` in `WSJTXMessage.swift`, beside
   the encoder it mirrors. RadioState is the `WSJTXFollowPort`
-  (`App/RadioState+WSJTXFollow.swift`): three members, none of which tunes
+  (`App/RadioState+WSJTXFollow.swift`): four members, none of which tunes
   or transmits. Settings keys: `loggerFollowOn`, `loggerFollowPort`,
   `loggerFollowGroup`, `loggerFollowLAN`, `loggerFollowDecodes`,
-  `loggerFollowLog`.
+  `loggerFollowLog`, `loggerFollowPanel`.
+- Following, decode panel and Decoder Activity (#731):
+  `WSJTXFollowCenter.panelDecodes` holds the FT8 / FT4 decodes;
+  `WSJTXFollowPanel.merge` (`WSJTXFollowPanel.swift`, pure) works them into
+  the rows `FT8PresentationModel` builds, and nowhere else. `RadioState.ft8Log`
+  is never given an outside decode, so PSK Reporter, the logger broadcasts,
+  MQTT, the decode file log, the Control API and the sequencer cannot see
+  one. `FT8DecodeRow.source` (`FT8DecodeSource`) says who decoded a row;
+  `FT8DecodeListFilter.source` filters on it (`ft8List.source`).
+  `WSJTXFollowActivity` is the Decoder Activity session
+  (`DecoderSession.fromOutsideProgram`, `sourceName` = the program).
+  Stations Heard: `HeardSource.followed`, tick box `heardMap.layer.followed`.
 - Spectrum (#422): `LoggerSpectrumCenter` (`@MainActor`,
   `Integration/LoggerBroadcasts/LoggerSpectrumFeed.swift`) owns the
   settings, the status line and the plans; `N1MMSpectrumPlan`

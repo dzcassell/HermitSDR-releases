@@ -88,7 +88,7 @@ side, right is mid minus side, with the side scaled by Width (negated by Swap).
 | NRSC de-emphasis, auto-notch, audio EQ | The side signal runs through its own copy of each with the same settings |
 | AGC | One gain for both ears: computed from the mid by the normal AGC and applied to the side signal with the same look-ahead, so the image does not move with level. AGC Off applies the same fixed gain |
 | Squelch gate and setting-change duck | The same envelope on both |
-| Noise reduction (all four kinds), Audio Unit inserts | Mid only. They are single-channel processors with their own delay, so while one is on both ears get the processed Both audio |
+| Noise reduction (all four kinds), Audio Unit inserts | Mid only. They are single-channel processors with their own delay, so while one is on both ears get the processed Both audio. When one comes on the side signal fades out in 8 ms (before 2026-12-25 the spectral reducer cut it on one sample); it returns about 130 ms after the reducer goes off |
 | Per-ear peak limiter | New, Stereo only: one linked gain holds each ear at 0.95 full scale, because one-sided content can be 6 dB above the level the AGC set from the mid. Idle, it does not alter a sample |
 
 **Carrier loss.** A lock detector watches the loop's own output (carrier

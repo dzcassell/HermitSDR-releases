@@ -1,6 +1,6 @@
 # Carrier Sleuth
 
-**Decode → Carrier Sleuth** (#282) draws a narrow, sub-hertz waterfall of
+**Decode → Signal Analysis → Carrier Sleuth** (#282) draws a narrow, sub-hertz waterfall of
 every medium-wave channel in a Band DVR segment or any `.hiq` recording —
 one per 9 kHz or 10 kHz channel (or a list of your own), stacked in a
 scrollable grid. Over an hour, the carrier of a broadcast station is a

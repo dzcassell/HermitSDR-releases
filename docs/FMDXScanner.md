@@ -3,7 +3,7 @@
 RDS is the FM DXer's spotter: when Sporadic-E or tropospheric ducting
 opens the VHF band, a distant broadcaster's programme service name, PI
 code and RadioText identify it in a second or two, long before anyone
-could recognise the programme. **Radio → FM DX Catalog…** (also the list
+could recognise the programme. **Radio → Schedules & Guides → FM DX Catalog…** (also the list
 button beside the WFM chips) is a running log of every station whose RDS
 this receiver has decoded, most recent first, with a band scan that keeps
 it fresh. Receive only; the transmitter is never touched and nothing is

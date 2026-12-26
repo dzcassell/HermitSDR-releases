@@ -1,6 +1,6 @@
 # Uniden SDS100 USB receive control and RDF (development)
 
-Open **Radio → Uniden SDS100…**, or choose **Uniden SDS100 → Open controls…**
+Open **Radio → External Radios & Field → Uniden SDS100…**, or choose **Uniden SDS100 → Open controls…**
 in the connection panel, then **Connect**. The connection-panel entry remains
 visible when USB setup is needed and refreshes passive detection every two seconds. This independent scanner instrument can run
 alongside the primary SDR receiver; it does not replace its IQ/audio connection.

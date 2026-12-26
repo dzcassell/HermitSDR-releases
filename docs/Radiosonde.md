@@ -1,6 +1,6 @@
 # Radiosondes
 
-*Decode ▸ Radiosondes.* Issue #565. Receive only.
+*Decode ▸ VHF, Space & Utility ▸ Radiosondes.* Issue #565. Receive only.
 
 A radiosonde is the instrument package under a weather balloon. It sends
 its position and measurements about once a second on a frequency between
@@ -13,7 +13,7 @@ example). On other radios the window says so and the switch is disabled.
 
 ## Using it
 
-1. Open **Decode ▸ Radiosondes** and turn **Decode** on. The switch is
+1. Open **Decode ▸ VHF, Space & Utility ▸ Radiosondes** and turn **Decode** on. The switch is
    remembered.
 2. Put some of 400–406 MHz in the span. The **403.000** button centres the
    span on 403 MHz; at 6 MS/s that covers the whole band. A narrow span

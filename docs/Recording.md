@@ -24,7 +24,7 @@ recordings folder, and are named by UTC timestamp, dial and — for IQ — rate:
 
 ## Record only when open (gated recording, #430)
 
-**Radio → Gated Recordings…** has a switch, **Record only when open**. With it
+**Radio → Scanning & Recording → Gated Recordings…** has a switch, **Record only when open**. With it
 on, the next audio recording you start — header ♪ button, File → Start Audio
 Recording, the crab, or a Recording Schedule entry — writes audio only while
 the receiver's squelch is open. Eight hours on a net frequency, an HF aero
@@ -140,7 +140,7 @@ recorder.
 
 ## Recording Schedule (#289)
 
-**Radio → Recording Schedule…** records while you are away: a broadcast, a
+**Radio → Scanning & Recording → Recording Schedule…** records while you are away: a broadcast, a
 net or a band segment at a UTC time, on the days you choose, so the file
 is waiting in the morning. The window is one table of entries with
 Add / Edit / Delete, a **Next run** column, a **Last** column (the outcome of

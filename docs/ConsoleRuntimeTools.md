@@ -24,7 +24,8 @@ station-clock measurement. A frozen source keeps its labels with its rows.
 ## Named console layouts
 
 View → Console Layout Presets saves the current receiver/transmitter/workspace
-visibility, panel dimensions and selected workspace/decoder/transmitter tabs.
+visibility, panel dimensions and selected workspace/decoder/transmitter tabs,
+the signal and companion meter choices, and the two wide display instruments.
 Enter a unique name (1–60 characters), then Save current as new. Up to 30
 arrangements are retained. Select a row to Recall, Replace with current or Delete;
 replacement and deletion have native confirmation alerts. Recall enables Console

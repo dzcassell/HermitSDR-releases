@@ -121,6 +121,15 @@ signals in view). Like every command here they are refused while the
 transmitter is busy. "How do I read the band?" is answered with directions
 and the keys you have bound, without running anything.
 
+The RDF Session commands (#730) are in the same list: `rdf-sample-here`,
+`rdf-add-bearing` (value: degrees from north, 0 to 360, optionally followed
+by `magnetic` or `true`; empty saves what is typed in the window),
+`rdf-undo-bearing`, `rdf-start-stop`, `rdf-start-bearings`, `rdf-say-fix` and
+`rdf-clear-entry`. "Add a bearing of two seven five", "undo the last
+bearing" and "say the fix" reach them. They record, take back and speak;
+none tunes or keys. The receipt is the sentence that was spoken. See
+[RDFSession.md](RDFSession.md#without-the-pointer-keys-pads-the-palette-and-the-assistant).
+
 Every feature has a navigation destination. Opening controls does not start
 that feature. This bridge does **not** claim every button or every workflow is
 scriptable: experimental labs, credential editing, radio discovery/connection,

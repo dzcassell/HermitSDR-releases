@@ -1,6 +1,6 @@
 # 978 MHz UAT Receive (ADS-B, TIS-B, and FIS-B)
 
-HermitSDR includes a receive-only **978 MHz Universal Access Transceiver (UAT)** decoder (`Decode ▸ Text & Messaging ▸ UAT (978 MHz)`).
+HermitSDR includes a receive-only **978 MHz Universal Access Transceiver (UAT)** decoder (`Decode ▸ Aviation & Maritime ▸ UAT (978 MHz)`).
 
 > **Receive only.** HermitSDR never transmits on 978 MHz and sends nothing to external aggregators or weather services.
 

@@ -24,7 +24,7 @@ generated audio. [NRC statement on CHU](https://www.arrl.org/arrlletterissue?iss
 
 ## Where
 
-- **Decode ▸ Time Signal** opens the window (Feature catalog `time-signal`,
+- **Decode ▸ VHF, Space & Utility ▸ Time Signal** opens the window (Feature catalog `time-signal`,
   Decode category). Receive only: nothing here can arm or key.
 - The decoder runs while **Enable** is on (the dot is green). Pressing a
   frequency button tunes the radio and switches it on.

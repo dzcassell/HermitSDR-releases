@@ -147,16 +147,51 @@ it.
   note if its frequency or rate was held at a limit, the peak level and
   clipped samples, blocks dropped, and settings ignored.
 
+The same rows are shown in **Station → Control Devices → Station Devices**,
+in an **I/Q server** panel at the bottom of the window, for as long as the
+server's switch is on. The panel has a LISTENING / NOT LISTENING lamp and
+the number of programs connected. It is display only: it has no controls,
+and it takes no part in the TX interlock strip at the top of that window.
+With the switch off the panel is not shown.
+
+## 16-bit samples: looked into, not built
+
+Eight bits waste most of an HPSDR's dynamic range, and a 16-bit option was
+the second milestone of issue 746. It has not been built, because no 16-bit
+format was found that is both publicly documented and accepted by the
+programs this server is for. What was checked on 2026-12-25, from each
+project's own documentation and without reading any source code:
+
+- **rtl_tcp** itself has only the 8-bit format.
+- **SDRangel** (Remote TCP Input and Remote TCP Sink pages) has its own
+  "SDRA" protocol with 8, 16, 24 and 32-bit samples, but those pages name
+  the protocol without describing its bytes; they also say that rtl_tcp and
+  rsp_tcp servers "always use the RTL0 protocol", which is 8-bit.
+- **rsp_tcp** (SDRplay's server) has an "extended mode" with 16-bit samples.
+  Its README and user guide name the option and say a matching client is
+  needed; neither gives the format, and SDRangel's page says it uses only
+  the 8-bit mode with it.
+- **SDR++** lists a "network_source" module (beta) beside its rtl_tcp
+  source in its README; no document describing what it expects was found.
+- **GQRX** takes network samples through gr-osmosdr's rtl_tcp and RFSpace
+  device strings. The RFSpace NetSDR protocol is publicly specified and is
+  16-bit, but serving it would mean presenting HermitSDR as an RFSpace
+  receiver (a control connection, a fixed table of sample rates, UDP
+  samples): a different server, and an owner decision, in the same class as
+  the SpyServer and SoapyRemote emulation that issue 746 leaves out.
+
+A 16-bit stream that only an unpublished or source-only format could carry
+would be guesswork, so none is offered. The Station Devices status panel,
+the next item on the issue's list, was built instead.
+
 ## Not included
 
 - A 16-bit or floating-point sample format (the second milestone of issue
-  746): rtl_tcp itself has only the 8-bit format.
+  746): see "16-bit samples: looked into, not built" above.
 - SpyServer and SoapyRemote emulation.
 - A separately chosen slice centre and rate in HermitSDR's own settings:
   the default slice is the whole sampled span.
 - Mapping a program's gain slider to the output gain.
-- A status panel in Station Devices: the status is shown in Settings beside
-  the switch.
 
 ## Implementation notes
 
@@ -169,6 +204,9 @@ it.
   the main-actor `IQServerCenter`.
 - `HermitSDR/App/RadioState+IQServer.swift`: lends the baseband fan-out and
   reports the span centre. Nothing flows the other way.
+- `HermitSDR/Views/IQServerSettingsRows.swift`: the settings rows and
+  `IQServerStatusRows`; `HermitSDR/Views/IQServerStationPanel.swift`: the
+  Station Devices panel, which shows the same `IQServerStatusRows`.
 - `Tests/DSPTests/IQServerTests.swift`.
 - Settings keys: `iqServerOn`, `iqServerPort`, `iqServerAllowLAN`,
   `iqServerGainDb` (network section of a settings archive).

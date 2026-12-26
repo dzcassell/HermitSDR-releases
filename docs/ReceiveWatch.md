@@ -1,6 +1,6 @@
 # Receive Watch
 
-Open **Radio → Receive Watch → Recipe** to edit a draft or import a version
+Open **Radio → Scanning & Recording → Receive Watch → Recipe** to edit a draft or import a version
 1 watch recipe. Use **Export Recipe** to share its exact settings. A watch
 matches a peak that meets both the absolute dBFS floor and the requested
 prominence over the median bin in its watch range. Frequencies are RF

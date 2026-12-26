@@ -12,7 +12,7 @@ This is the first milestone. It is receive-side only.
 
 | Saved | Detail |
 | --- | --- |
-| Tool windows | Which Radio, Decode, Log and Display tool windows are open, and the main window, each with its position and size and the display it was on. |
+| Tool windows | Which Radio, Decode, Log and Display tool windows are open, and the main window, each with its position and size and the display it was on. For a tool window, also whether **Keep on Top** was on (Window → Keep on Top); a recall sets it back as saved and the preview has a line for each window it changes. A workspace saved before this existed leaves each window's choice alone. |
 | Main receiver | Frequency, mode, and the receive DSP settings a Receive Preset holds (filter, AGC, noise reduction, blankers, EQ, CW aids). If a named Receive Preset matched those settings when you saved, its name is remembered too. |
 | Audio output | The output device chosen for the main receiver, or "system default". |
 | Decoders | Which of these were switched on: FT8, FT4, CW, RTTY, SSTV, Weather Fax, ALE Monitor, Contestia, NAVTEX / SITOR, HFDL, ADS-B, UAT, Digital Modes. |

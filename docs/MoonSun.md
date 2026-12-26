@@ -1,6 +1,6 @@
 # Moon & Sun
 
-Open **Radio → Moon & Sun**. The window shows where the Moon and the Sun are
+Open **Radio → Schedules & Guides → Moon & Sun**. The window shows where the Moon and the Sun are
 from your station, when they next rise and set, and, for listening to signals
 reflected from the Moon (Earth–Moon–Earth, EME), the Doppler shift and echo
 delay for the frequency on the dial.
@@ -132,6 +132,21 @@ can be missed.
 
 No code or table from WSJT-X, MoonSked, PyEphem / libastro or any other
 program was used.
+
+## Saved preferences and settings backups
+
+The window remembers three things: the minimum elevation, the distant
+station's locator and the optical refraction switch (`moonSun.minimumElevation`,
+`moonSun.dxGrid`, `moonSun.refraction`). They are part of the **Display and
+appearance** section of a settings export or snapshot
+([SettingsBackup.md](SettingsBackup.md)), and a backup made by an older
+version, which filed them under "Other preferences", restores them with that
+section too.
+
+A restore checks them. A minimum elevation outside 0–80° is held to that
+range; one that is not a number, a locator that is not a short run of
+letters and digits, and a refraction value that is not a plain on or off are
+left out, and this Mac keeps the value it had.
 
 ## Not included
 

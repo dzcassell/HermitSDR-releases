@@ -162,7 +162,7 @@ stream that has stopped. The messages:
 
 ## Receiver Compare: a KiwiSDR beside your own radio
 
-**Radio ▸ Receiver Compare** plays your local receiver and one KiwiSDR or
+**Radio ▸ Multi-Receiver & Displays ▸ Receiver Compare** plays your local receiver and one KiwiSDR or
 Web-888 on the same signal, so you can tell local noise from band
 conditions. It is the first part of #602.
 
@@ -175,7 +175,7 @@ conditions. It is the first part of #602.
 > ever been given generated audio.
 
 1. Connect your own radio as usual.
-2. Open **Radio ▸ Receiver Compare**, type the remote receiver's address
+2. Open **Radio ▸ Multi-Receiver & Displays ▸ Receiver Compare**, type the remote receiver's address
    (`kiwi://host:port`, with a password the same way as in Connect) and
    press **Connect**. Nothing connects before that, and nothing reconnects
    afterwards.

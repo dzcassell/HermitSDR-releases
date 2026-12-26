@@ -439,7 +439,11 @@ when the overlay server's **Allow LAN** is on). *Copy link with access
 code* appends `#code=…`; a browser never sends the fragment to a server.
 The section lists every connected visitor — address, frequency and mode,
 whether they are listening, time left — with **Disconnect**, which ends
-that session at once. Switching **Public listening** off disconnects every
+that session at once. The visitor's page does not come back by itself
+afterwards, even when the goodbye never reaches the browser: the station
+refuses that page's next attempt once, saying the operator disconnected
+it. The visitor can press Connect or reload the page to listen again;
+Disconnect is not a ban. Switching **Public listening** off disconnects every
 visitor immediately with "public listening was closed by the station
 operator", stops serving the page and removes the IQ tap.
 
@@ -571,8 +575,8 @@ and can occupy a visitor seat for the time limit.
   on three carriers in one span each hear their own while the shack's state
   is unchanged and nothing is applied to the radio; silence while keyed;
   every out-of-role message refused on the wire and logged; time limit,
-  Disconnect within a second, the close switch, the visitor cap, the
-  processor budget.
+  Disconnect within a second, the one refusal of a disconnected page's
+  return, the close switch, the visitor cap, the processor budget.
 * `swift test --filter VisitorReceiverBankTests` — the receiver bank:
   silent until asked, drops instead of blocking, exact silence while keyed.
   `HERMITSDR_VISITOR_CPU=1` with an optimised build runs the eight-visitor
