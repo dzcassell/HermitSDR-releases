@@ -102,6 +102,12 @@ days kept; **Today** follows the current day past midnight).
   listed, at its peak.
 - **Dashed vertical line:** a candidate.
 
+The strips under the plot show daylight at each known path midpoint on
+the same UTC axis. **Stack days** adds available charts from the three
+preceding UTC dates. Compare times by lining up the hour marks. Read the
+level scale on each chart separately. Candidate markers belong to the
+selected day. CSV previews and playback stay separate from stored days.
+
 **Where the X-ray flux comes from.** The Space Weather window
 (`docs/SpaceWeather.md`) fetches NOAA's public GOES products at launch and
 then once an hour. The SID Monitor reuses what that fetch brought and
@@ -140,7 +146,18 @@ back when the flux turns out flat. The time given is good to a minute or
 two.
 
 With **Notify** on, a new candidate in what a live radio received in the
-last hour shows one notice in the main window.
+last hour shows one notice in the main window. Space Weather reads it
+aloud if spoken alerts are enabled and the transmitter is disarmed.
+Arming stops an announcement in progress.
+
+For each potential step, the detector compares the same station, units
+and UTC interval on the previous three days. Each comparison uses the
+change between the 20-minute baseline and the next five minutes to cancel
+fixed gain offsets. It ignores gaps with insufficient measurements,
+changes of setup in that interval and days without adequate quiet GOES
+coverage below C1. The step must differ from the median quiet change by
+at least the selected threshold. Without a usable comparison, the ordinary
+daylight, step and flux tests still apply.
 
 What also makes steps, and will sometimes get through: a transmitter
 switching off, on or to another frequency, local interference that starts
@@ -196,13 +213,10 @@ and are not obliged to tell anyone. Treat the list as a starting point.
 
 ## What this first version does not do
 
-- No stack of several days on one chart, and no comparison with a station's
-  own quiet-day curve: the detector looks for a step, not for a departure
-  from yesterday.
 - The short-channel X-ray flux and the proton flux are not drawn.
 - No great-circle paths on a map.
 - No automatic daily CSV: Export CSV writes the day you are looking at.
-- No watch in the crab watch list; the notice is a plain one.
+- Candidates do not add an entry to the crab watch list.
 - Sunrise and sunset are for a level horizon with standard refraction
   (the textbook solar position of Meeus, "Astronomical Algorithms"),
   checked within two minutes against the US Naval Observatory's figures

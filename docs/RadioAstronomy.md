@@ -259,7 +259,17 @@ stronger than cold, or a receiver temperature below zero).
 If the receiver's gain changes after the readings were taken they are no
 longer used, and the window asks for both again.
 
+With **Galactic coordinates** selected, enter the target longitude and
+latitude and set the station grid. **Mark next transit** adds the next
+upper meridian crossing in UTC. The estimate uses the grid centre and
+mean sidereal time. A target that never rises there has no marker. Future
+markers appear on the plot when the readings reach that time. They are
+also included in the CSV. This does not point or move the antenna.
+
 ## Files
+
+Choose **Save PNG** by the spectrum or total-power plot to save an image
+in the exports folder. Use CSV for numerical data and observing metadata.
 
 Both **Save CSV** buttons write to the exports folder (by default
 `~/Documents/HermitSDR Recordings`, or the folder chosen for exports in
@@ -306,10 +316,9 @@ to keep. Nothing starts by itself at launch.
 ## Not in this version
 
 - No fitted Gaussians, no survey profile overlaid for the pointed
-  direction, no sky map, no picture export.
+  direction, no sky map.
 - No rotator: the pointing is typed, and nothing reads or turns a rotator.
-- No computed transit times; use Moon & Sun for the Sun and the Moon and
-  add a marker.
+- Use Moon & Sun for moving targets and add a manual marker.
 - The integration is not written to disk as it runs.
 - No automatic frequency switching: the window never retunes.
 

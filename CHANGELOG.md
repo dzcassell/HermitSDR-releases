@@ -7,6 +7,29 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1227_001] — 2026-12-27
+
+### Added
+
+- **Console side panels (#787).** The Receiver panel follows the signal from the RF front end through DSP, audio and recording to a live EQ preview. Click NR or NB to recall your last algorithm. Use the arrow or right-click to choose another. The Transmitter panel keeps keying, safety messages and drive above four tabs. Input and Data follow mode changes. Proc and Keyer stay where you left them. A red tick shows the saved digital drive limit.
+- **SID Monitor (#740).** Compare up to four UTC days in a vertical stack. Colored strips show daylight at each known path midpoint. The detector checks changes against the same station on prior quiet days when available. Candidate notices respect the Space Weather speech setting.
+- **Symbol Inspector (#743).** See a two-symbol eye and estimated I/Q constellation. Save the filtered view as a time-stamped .hiq file and reopen it in IQ Analyser.
+- **Radio Astronomy (#747).** Save a spectrum or total-power plot as PNG. Mark the next transit of a visible galactic target using your station grid.
+
+### Fixed
+- The Proc tab keeps compressor, Platform AGC and CESSB controls. The Console reports pending data routing and warns if current drive exceeds the saved cap. Lower RF Drive before keying when that warning appears. VoiceOver can open the EQ preview.
+- Space Weather and SID spoken alerts stay silent while armed. Arming interrupts an alert in progress. Radio Astronomy uses elapsed UTC for transit markers and readings across pauses. Spectrum images retain the measured span after retuning.
+
+
+- The Console now shrinks back to the window width after resizing. SwiftUI installs the adaptive toggle style with the correct enabled state. Routine station saves skip unchanged preference writes, reducing main-thread work during mode changes. The release leaves transmitter authorizations and protocols unchanged.
+
+### Changed
+
+- Added offline checks for resize, preference saves, tab migration, quiet-day comparison, IQ round trips, symbol plots and transit timing. Updated the operating guides and German, Spanish and Japanese labels.
+- Recorded the public 2026.1226_001 download, independent verification, mirror and website checks in the December handoff and updated the project’s current state.
+
+- **More rules for agents working together (#783 follow-up).** `AGENTS.md` now says that a change is reviewed by a different agent from the one that wrote it, that a handoff is information and not the owner's decision, that only the agent the owner asked deploys to the project's servers, and that features are built from public documentation and not from the source of GPL programs. Documentation only; the app is unchanged.
+
 ## [2026.1226_001] — 2026-12-26
 
 ### Added

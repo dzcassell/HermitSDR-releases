@@ -82,8 +82,9 @@ event"). Beside the pre-existing callsign, station and **Kp ≥ n** watches
 A fire shows the usual watch toast, writes a line into Ask The Crab, and —
 when **Speak alerts** is on (off by default; also the crab control
 `spaceWeather.alertSound`) — reads the message aloud through the spoken
-status voice. That voice is its own system audio client: it never enters
-the receive chain, a recording, a stream or the transmitter.
+status voice. Automatic alerts, including SID Monitor candidates, are
+silent while armed or transmitting. Arming cuts off an alert in progress.
+The visual notice remains available.
 
 The crab's `band_conditions` tool reports the same readings (Kp, A-index,
 sunspot number, X-ray class and latest flare, R/S/G, solar wind, proton and

@@ -108,9 +108,27 @@ symbol grid put a line at the symbol rate.
 
 Count a few symbols between the cursors yourself before trusting it.
 
+## Eye and constellation
+
+Set the symbol rate and bracket the burst with the cursors. **Eye & I/Q…**
+overlays up to 96 two-symbol windows from the selected trace. An open eye
+helps locate a sampling point. The other plot shows up to 1,024 complex
+samples, normalized to the peak amplitude. It picks the strongest of 16
+sampling phases and estimates residual carrier from fourth-power phase
+differences. For BPSK or QPSK, center the selection within one eighth of
+the symbol rate. Outside that range the estimate can wrap. Rotation is
+arbitrary. The plots leave the cursors and bit decisions unchanged.
+
 ## The files
 
-All three are plain text in English whatever the interface language, so a
+**Filtered IQ…** writes the visible time interval as a complex .hiq
+recording. The header keeps the selected centre, UTC of the first sample
+and any transverter mapping. If the trace rate is not a native .hiq rate,
+the writer interpolates to the next supported rate. Zoom in for a shorter
+excerpt if the result exceeds 2,097,152 samples. Open it in IQ Analyser to
+inspect it again. Keep the original for the full bandwidth.
+
+The three text exports below use English regardless of interface language, so a
 script can read them.
 
 **Bits as Text** (`SymbolInspector-<UTC date>-<UTC time>-bits.txt`, named
@@ -168,17 +186,12 @@ in to save part of a long selection.
 ## Limits
 
 - One selection at a time; closing the sheet forgets it.
-- No eye diagram, no constellation, no carrier or timing recovery: the
-  phase trace is against the middle of the rectangle, and the symbol grid
-  is the one you set. A rate that is slightly off drifts across a long
-  burst; check the last symbols as well as the first.
+- The eye and I/Q plots are estimates. A small rate error drifts across
+  a long burst. Check the last symbols as well as the first.
 - Four-level symbols are listed in plain binary order with the lowest
   level as 00. Many signals use another mapping.
 - The suggested thresholds for four levels assume the four are used about
   equally and are evenly spaced.
-- The filtered samples themselves are not exported (no `.hiq` or SigMF
-  excerpt yet); use *Decode Selection…* or File → Export IQ Recording as
-  SigMF for that.
 - For a recording made through an inverting transverter the frequency
   trace has the recording's own sense, not the RF one.
 

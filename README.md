@@ -31,7 +31,17 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1226_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1227_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1227_001
+
+- **Console panels.** Follow the receive signal through RF, DSP, audio, recording and the live EQ preview. Click NR or NB to restore its previous method. Use the arrow to change it.
+- **Transmitter controls.** Keying, status and drive remain visible while you switch between Input, Data, Proc and Keyer. A red tick marks the saved data drive cap. If the current drive exceeds it, lower RF Drive before keying.
+- **SID Monitor.** Stack up to four UTC days, compare path daylight and use quiet-day measurements to filter recurring changes.
+- **Symbol Inspector.** See an eye diagram and I/Q constellation, then save a filtered, time-stamped IQ excerpt.
+- **Radio Astronomy.** Save spectrum and total-power plots as PNGs and mark the next transit of a galactic target.
+- **Responsiveness.** Mode changes write fewer preferences. The Console fits the window again after a resize. Spoken weather alerts stop when the transmitter is armed.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/74 detections for the DMG, SHA-256 `0906ad496d4250938b74adda5777c12e9c4bb8c3384be3080a4a81b3a52fb689`.
 
 ## New in 2026.1226_001
 
