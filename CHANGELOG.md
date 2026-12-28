@@ -7,6 +7,31 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [2026.1228_001] — 2026-12-28
+
+### Added
+
+- **Local TCI transmit (#693).** In Settings → CAT, the new transmit switch defaults to off. With permission enabled and TX armed in HermitSDR, any local program connected to TCI can request PTT, send audio or CW, use TUNE and read transmit sensors. Clients cannot arm the transmitter. Remote clients remain receive-only. A key request without an audio source uses the app input, which can be the microphone. See the [TCI guide](docs/TCI.md).
+- **WSJT-X Improved 3.2.1 audio.** A separate option handles the macOS client’s fixed-size audio packets for one connection. Select it while disarmed with LAN access off and WS alone receiving TCI audio. A reconnect clears it. The [bench record](docs/TCIBench.md) covers Tune and Halt Tx on an earlier Dev build. Full digital exchanges and other clients remain unverified.
+
+### Fixed
+
+- Station devices now dispatch actor jobs and transport callbacks through the same serial queue mechanism. The extended tests cover station devices and TCI transmission under the sanitizers (#657).
+- TCI server requests and network callbacks now use the same serial dispatch mechanism. A regression test verifies ordering under load (#663).
+- TCI rejects malformed key requests and browser handshakes on transmit-enabled listeners. Oversized command batches cannot discard a release. Drive limits reset on a change of client or operating context. Stop and disarm clear queued CW. Interrupting TCI Morse lets the keying session reset itself when the RF tail ends, even if no further audio arrives. A new key request waits for the TCI release tail.
+- The TCI listener releases its old transmitter owner before restart and retries a temporary port conflict. Shutdown prevents a delayed start. Misaddressed or oversized TX audio ends the transmission. Empty packets cannot extend the 500 ms audio timeout.
+- Settings reports when the operator or radio ends a TCI transmission. An ordinary client release leaves the stop reason clear.
+- TCI and CAT own their CW text separately. Competing clients cannot edit drive or keyer speed during an active transmission. TUNE respects the operator’s lower TUNE drive limit. Added virtual radio, keyer and listener tests and recorded the bench handoff.
+
+- The rtl_tcp FT8 test buffers its entire recording and reports incomplete input without indexing missing samples (#790).
+- Added offline checks for interruption during a Morse element and browser handshakes on transmit-enabled listeners.
+
+### Documentation
+
+- Added German, Spanish and Japanese translations for the local transmit switch, microphone warning, WS audio option and client status.
+- Updated the TCI permissions, client compatibility and hardware test guides. Restored the 2026.1225_003 handoff and synchronized the WS bench observations.
+- Recorded the verified 2026.1227_001 download, scan, website update and offline Console timing results (#787).
+
 ## [2026.1227_001] — 2026-12-27
 
 ### Added

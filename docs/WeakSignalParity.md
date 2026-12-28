@@ -10,10 +10,9 @@ Terms: **RX decode** = a native in-app decoder; **native TX** = HermitSDR's own
 waveform behind ARM/`TXCoordinator`; **external** = WSJT-X / JS8Call / fldigi
 driving the radio through HermitSDR's hamlib NET rigctl server (CAT PTT) and a
 virtual audio route (`docs/DigitalModes.md`, "WSJT-X setup"). The Kenwood/`ZZ`
-CAT emulation and the TCI server are receive-only — both refuse every keying
-command (`HermitSDR/Integration/CAT/KenwoodCATServer.swift`, `docs/TCI.md`), so
-an external program can decode and tune through them but must key through
-rigctl (`HermitSDR/Integration/RigctlServer.swift`, `\set_ptt` behind ARM).
+CAT emulation remains receive-only. Since 2026.1228_001 the [TCI server](TCI.md)
+can also accept PTT and transmit audio from local clients with separate
+permission and TX armed. The historical matrix below describes rigctl.
 
 ## 1. Matrix
 

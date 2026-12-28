@@ -31,7 +31,15 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1227_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1228_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1228_001
+
+- **Local TCI transmit is off by default.** Settings → CAT has a separate permission for PTT, audio, CW and TUNE. It stays enabled until you turn it off. While TX is armed in HermitSDR, any local program connected to TCI can request transmit. Clients cannot arm TX. Remote clients remain receive-only.
+- **Check the audio source.** A standard key request that omits its source can use the microphone. The [TCI guide](docs/TCI.md) explains client ownership, drive limits, audio timeouts and how to stop a transmission.
+- **WSJT-X Improved 3.2.1 on macOS.** A separate audio option applies to one connection. Select it while disarmed with LAN access off and WS alone receiving audio. Reconnecting clears the selection. The [bench record](docs/TCIBench.md) covers Tune and Halt Tx on an earlier Dev build. Full digital exchanges and other clients remain unverified.
+- **Station devices and TCI.** Station and TCI callbacks now run in order on their respective queues. Stop and disarm clear queued Morse text. A new TCI transmission must wait for the previous release tail to finish.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/74 detections for the DMG, SHA-256 `63d86889cd1f328b7b3c8cd3e1e12c15a3be3180a85ebadba9c350147ddcc5b7`.
 
 ## New in 2026.1227_001
 
