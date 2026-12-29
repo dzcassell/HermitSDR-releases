@@ -7,6 +7,22 @@ at `001` each day and increments. Earlier releases used `X.YZ` (`Y` =
 feature, `Z` = bugfix, `X` = major milestone; `2.00` was transmit). Every
 batch of improvements ships as a new version.
 
+## [Unreleased]
+
+## [2026.1229_001] — 2026-12-29
+
+### Added
+
+- **FSQCall conversations and heard stations (#742).** With FSQ / FSQCall selected in Digital Modes, the HEARD list has two more views. **Conversations** groups the verified sentences by the stations talking to each other, with `allcall` and `cqcqcq` traffic and each station's soundings apart, and tags each row MESSAGE, QUERY, REPORT, REPLY, RELAY, NET or SOUNDING. **Stations** lists each station once with its last time (UTC), signal-to-noise, the frequency its tones were on (sideband and transverter included, the same number as its map pin) and band, and its Maidenhead locator if it sent one in text. Those stations also appear on Stations Heard, on a new **FSQ** layer. These two lists last for the session, until **Clear Conversations & Stations**, and are not saved; the Sentences list is emptied by **Clear** at the top of the window and by a change of mode. Receive only: nothing is answered, relayed or sounded, and there is nothing to type. A REPLY tag is inferred from who asked whom within the ten minutes after a question, with live reception and replays kept apart and an `snr=` report answering only a signal-report request, and a locator is read only from the answer to a location or station-message question or after the word grid, loc, locator, QRA or QTH, because FSQ publishes no layout for either. Translated into German, Spanish and Japanese. Tested on generated sentences only; not seen in the running app or heard off the air.
+- **RX EQ profiles on the console (#792).** Click the profile name or **Custom** in the Receiver bank to switch curves. The checkmark shows the current match. Choose **CW Sidetone**, **Voice Rumble Cut** or **Gentle Speech** in either menu. A compact heading keeps the profile visible in narrow banks. Clicking the graph still opens the seven-band editor, where you can save and delete curves.
+- **Tune Back and Tune Forward (#781).** Use ⌘[ and ⌘] or the arrows beside the tuning step to revisit settled frequencies. The clock menu lists recent stops. The console restores the dial, available mode and filter width while preserving RIT and linked tuning. A refused move leaves history intact. A band, bookmark or speaker replay jump preserves the mode and width of the stop you left. Speaker replay and history recall are blocked while the transmitter is busy, including the release tail.
+- **RAW receive comparison (#781).** Hold RAW beside RX EQ to hear the receiver without blankers, noise reduction, auto-notch, Audio Units, the CW peak filter or RX EQ. Option-click or Shift-click to latch it. Click again to release. The channel filter, AGC settings and squelch stay in place.
+- **Streaming lamp in the main header (#793).** A lamp to the right of the antenna chips reads STREAMING LIVE in red while a Live Streaming broadcast is up and STREAMING OFF, dimmed, when nothing is being sent. While a broadcast starts or stops it reads STREAMING STARTING or STREAMING STOPPING in amber, because video and audio may already, or still, be leaving the Mac. It stays lit while a dropped connection is being restored, because the broadcast is still up. The lamp keeps one width in every state and language, so the chips beside it never move. A click opens the Live Streaming window and never starts or stops a broadcast. VoiceOver reads the state (Off, Starting, Live, Reconnecting, Stopping or Failed). Differentiate Without Color and Increase Contrast add a filled, half-filled or hollow mark, and Increase Contrast replaces the glow with a solid border. With Live Streaming hidden in Features the lamp stays in place and shows the state, but is not a button. Translated into German, Spanish and Japanese.
+
+### Fixed
+
+- **WFM live RDS tests.** The tests now wait for the decoder to drain each block so a busy host cannot cause spurious decoding failures.
+
 ## [2026.1228_001] — 2026-12-28
 
 ### Added

@@ -28,6 +28,42 @@ wider tone spacing and a slightly different alphabet, and no addressing.
     above but is not listed, because nothing verifies its call sign.
   - IFKP: a station is listed when the text contains "de" followed by a call
     sign.
+- **Sentences, Conversations and Stations** (FSQ only): three views of the
+  verified sentences, chosen with the control above the HEARD list.
+  - **Sentences** is the HEARD list described above. It belongs to the
+    Digital Modes panel, not to the session log: it holds the newest 300
+    rows, has no REPLAY mark, and is emptied by **Clear** at the top of the
+    window and by every change of mode.
+  - **Conversations** groups the sentences by exchange. An exchange is the
+    stations `FSQCallSentence.thread` names: the sender and the stations
+    addressed, or the final station of a relay request. Sentences to
+    `allcall` and `cqcqcq` are one exchange, **Net**. Each station's
+    soundings are an exchange of their own. Choose an exchange on the left
+    to read it on the right, oldest first by the time of each sentence
+    (rows from a rewind are put in their place, not at the end), each row with its time (UTC),
+    signal-to-noise and a tag: MESSAGE, QUERY, REPORT, REPLY, RELAY, NET or
+    SOUNDING.
+  - **Stations** lists each station once, most recently heard first: call
+    sign, locator if it sent one, last heard (UTC), signal-to-noise,
+    frequency and band, and how many sentences and soundings were heard.
+    The frequency is where the tones were on the air, to 10 Hz: the tuned
+    frequency moved by the audio offset of the tones (down on a lower
+    sideband) and then through the transverter profile, if one is active.
+    It is worked out once when the sentence arrives; the row, its band,
+    what VoiceOver reads and the map pin all show that number.
+  - **Open Map** opens Stations Heard. A station with a locator is on its
+    **FSQ** layer, at the centre of the four-character square.
+  - **Clear Conversations & Stations** forgets the session log behind
+    those two views. It sends nothing and leaves the text panel, the
+    Sentences list and Stations Heard as they are. **Clear** at the top of
+    the window (VoiceOver: "Clear Digital Modes panel") does the reverse:
+    it empties the text and the Sentences list and leaves Conversations
+    and Stations alone.
+  - Conversations and Stations are kept for the session only (up to 500
+    sentences and 256 stations) and are not written to disk. They survive
+    a change of mode; the Sentences list does not.
+  - There is nothing to type and nothing to send: no reply, relay, query or
+    sounding control exists.
 - **Meter strip**: LOCK while the squelch is open, S/N, the tuning error once
   most of the 33 tones have been heard, and the sending speed that was
   detected.
@@ -118,15 +154,72 @@ is read as a signal report. Each parsed sentence carries the stations of its
 exchange (`FSQCallSentence.thread`): the sender and the stations addressed,
 or the final station of a relay request, or the net for `allcall`.
 
+### Conversations and the heard roster
+
+`FSQConversationLog` (`HermitSDR/App/FSQConversationCenter.swift`) files each
+verified sentence under its exchange and keeps one roster row per sending
+station, compared without regard to case. Only the sender of a sentence was
+heard; a station that was merely addressed is not in the roster. A sentence
+decoded from a recording or a rewind is listed with a REPLAY mark and does
+not change the roster or the map. Live reception and replays are also kept
+apart when questions are paired with answers: a question heard in one is
+never answered by a sentence heard in the other, each has its own
+ten-minute window and its own allowance of 64 open questions.
+
+**Answers.** FSQCall's automatic answers have no published layout, apart
+from `snr=`. HermitSDR therefore does not parse one. It marks a plain
+message as REPLY when it comes from the station that was asked, is
+addressed to the station that asked, and arrives no earlier than the
+question and at most ten minutes after it; the text is shown as sent. This
+is an inference from the order of the sentences, not something the protocol
+states. Two limits follow from the one layout that is published:
+
+- An `snr=` report is the answer to a signal-report (`?`) request only. With
+  no such request open it is listed as an unsolicited REPORT, and it never
+  uses up another question (a pending `@`, say).
+- A plain message never uses up a signal-report request.
+
+**Locators.** FSQ has no published field for a locator. One is taken from
+text in two cases only:
+
+1. In a REPLY to a location (`@`) or station-message (`&`) question: the
+   first word that is a whole four- or six-character Maidenhead locator.
+   A locator is shaped like a call sign, so the sentence parser reads one
+   straight after the addressee (`zl2abc:2ezl1bpu RE78js near Wellington`)
+   as a second addressee. When such a question from an addressed station
+   is open, the log puts that word and any after it back into the text, so
+   the answer stays in its two-station exchange and the locator is read.
+   Without the question the parser's reading stands. A real call sign that
+   is also a valid locator (two letters A to R, two digits, optionally two
+   letters a to x) would be read as a locator there.
+2. In any message, net call or sounding payload: a locator that follows the
+   word `grid`, `gridsquare`, `loc`, `locator`, `qra` or `qth` (an `is`, `:`
+   or `=` may stand between).
+
+A locator-shaped word anywhere else is left alone, so `ab12` in ordinary
+chat does not move a station. The newest locator a station sent wins. A
+wrong pin is still possible: an operator can write another station's
+locator after one of those words.
+
 ## Limits
 
 - **No transmit.** Queries addressed to your call sign are shown, not
   answered. No sounding, relay, file or picture is sent.
 - **Pictures are not received** (FSQ and IFKP analogue image modes). The
   announcing sentence prints; the picture that follows is not painted.
-- **No conversations window and no map roster yet.** Sentences are listed in
-  the HEARD panel; they are not grouped into threads on screen, and FSQ
-  carries no locator in a published layout that could be mapped.
+- **Conversations and the roster are not saved.** They last until HermitSDR
+  quits or **Clear Conversations & Stations** is pressed, and they are not
+  written to a log file.
+- **The Sentences list reads differently from the other two views.** It
+  shows the decoder's own reading of each row (a locator after the
+  addressee appears there as a second addressee), marks no replays, and
+  has its own lifetime, described above.
+- **A station is mapped only if it wrote its locator in text** under the two
+  rules above. FSQ carries no locator in a published layout, so most
+  stations will have no pin.
+- **A REPLY tag is an inference** from who asked whom and when. A station
+  that happens to send an ordinary message to the asker within ten minutes
+  of a question is tagged the same way.
 - **Not parsed, because no public description of the layout was found:** the
   heard-list reply, the formatted sounding of FSQCall 0.42 (locator, power,
   checksum), and the form of a sentence relayed with `;`. These print as the
@@ -202,3 +295,21 @@ words at the designers' figures of −13 dB (6 baud) and −16 dB (3 baud), wher
 the last run copied 77 % and 95 %; mistuning of ±50 Hz; drift of 2 Hz a
 second; a change of speed; an FSQCall exchange with its heard rows; IFKP at
 its three speeds; and noise, RTTY and MFSK16 against the squelch.
+
+`Tests/DSPTests/FSQConversationCenterTests.swift` covers the conversations
+log: exchanges, the net and soundings as separate threads; call signs
+compared without case; questions and their answers, including the ten-minute
+window, an answer stamped before its question and an answer from the wrong
+station; live and replayed questions kept apart in both directions, with
+their separate allowances; sentences ordered by time with ties in order of
+arrival; a signal report matched only to a signal-report request, asked for
+or not; a locator straight after the addressee, with text after it and
+beside real further addressees, through `FSQCall.parse`; the role of every
+command character; both locator rules and what they refuse; one roster row
+per station with its newest reception; the one signal frequency on a
+fractional-kilohertz dial, on a lower sideband and through an inverting
+transverter, equal in the row and on the map pin; replays; unverified
+sentences; the caps; the FSQ layer of Stations Heard; the two Clear
+buttons' names; and a source check that the conversations
+code has no path to the transmitter, to a reply or relay, or to an upload.
+None of this was seen in the running app or heard off the air.
