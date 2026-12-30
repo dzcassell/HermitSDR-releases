@@ -5,9 +5,53 @@ from your station, when they next rise and set, and, for listening to signals
 reflected from the Moon (Earth–Moon–Earth, EME), the Doppler shift and echo
 delay for the frequency on the dial.
 
-It reads two things from the app: the grid locator in **Settings → Station**
-and the dial frequency. It changes nothing. It does not retune the receiver,
-it sends nothing to a rotator, and it has no transmit function.
+The sky view uses the grid locator in **Settings → Station** and the dial
+frequency. **Sun noise** uses receive channel power and, optionally, the solar
+flux already fetched by the app. The window never retunes the receiver,
+changes its gain, moves a rotator or transmits.
+
+## Sun noise, Y-factor and antenna G/T
+
+Expand **Sun noise** at the top of the window. The antenna is pointed by
+hand. You can take the measurements without a grid locator.
+
+1. Use a live receiver. Choose a wide, interference-free channel inside the
+   sampled span. Fix the RF gain and turn off hardware AGC and Auto
+   attenuation. Avoid overload. The audio AGC is downstream of this reading.
+2. With the Sun preferably above 30°, aim at quiet sky well clear of the
+   Sun and ground, at about the same elevation as the Sun. Let the antenna
+   settle and press **1. Cold (sky)**. Hold still for one second.
+3. Centre the Sun in the beam, let the antenna settle and press **2. Hot
+   (Sun)**. Keep the same gain, antenna, tuning and bandwidth. A new Cold
+   reading clears Hot. The two powers give the noise rise in dB and the
+   linear power ratio Y. If Hot does not exceed Cold, check the pointing,
+   interference and gain before repeating.
+4. For G/T enter a current solar flux density in solar flux units (sfu) at
+   the indicated RF. A decimal point or comma works. **Use F10.7** copies
+   the app’s [NOAA noon observation](https://www.spaceweather.gov/phenomena/f107-cm-radio-emissions)
+   when it is at most 48 hours old. This is the flux at **2800 MHz**.
+   There is no scaling to other bands. Using it elsewhere can give a large
+   error. Replace it with an observation for your band. A later refresh
+   never overwrites the field.
+
+Each button averages fresh, linear FFT powers for one second and uses the
+panadapter’s channel-power integral over the filter width, centred on the
+receive frequency including RIT. It ignores markers and display averaging.
+The levels are in dBm or dBFS, with the same reference for both readings.
+Only their difference matters. A completed pair keeps its original RF
+even after tuning. **Reset** clears both readings and the flux. These
+values are not saved in preferences.
+
+The [2010 ARRL Handbook, chapter 30, “System Evaluation”, equations 12 and 13](https://w4hhh.org/wp-content/uploads/2022/09/EME-2010.pdf#page=18)
+gives the single-polarisation estimate for an unpolarised Sun small
+compared with the antenna beam. With the hot and cold levels in dB,
+`Y = 10^((hot − cold) / 10)`. Antenna gain divided by cold-sky system
+temperature in dB/K is `10 log₁₀(8π k (Y − 1) / (λ² S))`, where k is
+Boltzmann’s constant, λ is the wavelength in metres at the receive RF
+(after transverter conversion) and S is the flux in W m⁻² Hz⁻¹
+(1 sfu = 10⁻²² W m⁻² Hz⁻¹). The estimate omits atmospheric loss,
+spillover changes and corrections for beams that resolve the solar disc.
+Small rises are particularly sensitive to noise and gain drift.
 
 ## What the window shows
 
@@ -91,7 +135,7 @@ receiver is not retuned.
 
 ## How it is computed, and how accurate it is
 
-Everything is computed on this Mac from published formulae and tables in
+The sky positions are computed on this Mac from published formulae and tables in
 Jean Meeus, *Astronomical Algorithms* (2nd edition, Willmann-Bell, 1998):
 
 | Quantity | Source | Stated accuracy |
@@ -157,7 +201,6 @@ left out, and this Mac keeps the value it had.
 - **Doppler tracking.** The receiver is not retuned from these values.
 - **Rotator pointing.** No "Point at Moon" or "Point at Sun"; the rotator
   link is not used by this window.
-- **Sun-noise measurements** (hot / cold readings, Y-factor, G/T).
 - **Echo testing.** That is transmitting and is not part of this window.
 - **Libration, spreading and polarisation** (Faraday rotation, spatial
   offset between stations).

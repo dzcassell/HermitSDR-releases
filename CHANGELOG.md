@@ -9,6 +9,12 @@ batch of improvements ships as a new version.
 
 ## [Unreleased]
 
+## [2026.1230_001] — 2026-12-30
+
+### Added
+
+- **Sun noise in Moon & Sun (#748).** Measure a quiet patch of sky and the Sun to see the noise rise and Y-factor. Enter solar flux at the receive frequency to estimate antenna G/T. You can also copy the latest 2800 MHz reading without frequency scaling. See the [measurement guide](docs/MoonSun.md).
+
 ## [2026.1229_002] — 2026-12-29
 
 ### Fixed
