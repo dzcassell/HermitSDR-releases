@@ -9,6 +9,17 @@ batch of improvements ships as a new version.
 
 ## [Unreleased]
 
+## [2026.1229_002] — 2026-12-29
+
+### Fixed
+
+- **Wave Editor recordings (#573).** If a disk disconnects just before a take starts, the editor reports the error and leaves the missing folder alone.
+- **SAM stereo (#573).** A brief change in audio block size when switching noise reduction can no longer cut the stereo fade short.
+
+### Documentation
+
+- Added Ulanzi D100H setup and troubleshooting to the [tuning guide](docs/Tuning.md#ulanzi-d100h-setup-and-troubleshooting), including what to report if the dial stays silent (#782).
+
 ## [2026.1229_001] — 2026-12-29
 
 ### Added

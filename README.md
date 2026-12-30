@@ -31,7 +31,12 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1229_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1229_002** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1229_002
+
+- Added Ulanzi D100H setup and troubleshooting to the [tuning guide](docs/Tuning.md#ulanzi-d100h-setup-and-troubleshooting), including what to report if the dial stays silent (#782).
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/74 detections for the DMG, SHA-256 `a2740066b76077700b60e2fa3f03747e80751569d177a3f4d8c04920d2feb854`.
 
 ## New in 2026.1229_001
 
