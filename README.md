@@ -31,7 +31,12 @@ ANAN-7000DLE MK2 — correct sideband both ways on each, clean key/unkey,
 hardware PA interlocks, keyboard **CW keying**, and a complete
 **WSJT-X FT8 cycle** validated end to end through CAT PTT.
 
-Current version: **2026.1230_001** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2026.1231_001** (see [CHANGELOG.md](CHANGELOG.md)).
+
+## New in 2026.1231_001
+
+- **Console clocks (#809).** UTC and local dates now stay turquoise in both clock layouts. With Futaba Mint-Teal time digits, the dates switch to ice blue to keep them distinct.
+- **Verified download.** Developer ID signed, notarized and stapled. VirusTotal reported 0/74 detections for the DMG, SHA-256 `c263d4ce622adb95d3d8f0b9e8b16005ee158c7c75f526872270f07a44dd49b0`.
 
 ## New in 2026.1230_001
 

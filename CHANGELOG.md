@@ -9,6 +9,16 @@ batch of improvements ships as a new version.
 
 ## [Unreleased]
 
+## [2026.1231_001] — 2026-12-31
+
+### Fixed
+
+- **Console clocks (#809).** UTC and local dates now stay turquoise in both clock layouts. With Futaba Mint-Teal time digits, the dates switch to ice blue to keep them distinct.
+
+### Tests
+
+- **Runtime statistics (#60).** New tests check that CPU and GPU updates preserve link counters and their reset baselines, and that link traffic and resets leave process statistics unchanged without republishing them.
+
 ## [2026.1230_001] — 2026-12-30
 
 ### Added
