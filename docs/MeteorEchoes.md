@@ -9,9 +9,9 @@ sky makes that transmitter audible for a fraction of a second, sometimes
 for several seconds. Counting those "pings" by the hour shows the daily
 rhythm of meteor activity and makes a shower stand out.
 
-This window does the counting. It does not tune the radio, change its mode
-or send it any command: it reads the dial and the samples the radio is
-already delivering.
+The counter reads the dial and the samples the radio is already delivering.
+Only **Tune Carrier** requests a dial change. Opening the window, choosing
+a preset, starting the counter and resuming it all leave the dial alone.
 
 **State of testing.** Every rule below has been tested on signals
 generated inside the test suite: noise, echoes of known length and
@@ -29,11 +29,35 @@ checked.
   150 MHz), some 500 to 2000 km away, so that it is below your horizon.
   People use distant FM broadcast stations on a frequency that is empty
   where they live, the remaining analogue TV carriers, beacons, and in
-  Europe a space-surveillance radar near 143 MHz. HermitSDR ships no list
-  of such transmitters: which one works depends entirely on where you are.
+  Europe a space-surveillance radar near 143 MHz. The editable examples
+  below give frequencies to investigate. Check current activity yourself.
 - A receiver for that frequency and a simple antenna pointed toward it.
 - A channel that is quiet where you are. A local station on the same
   frequency makes the method useless.
+
+## Choosing an illuminator
+
+An illuminator is the distant signal you want the trail to reflect. The
+initial list gives three editable examples. **No entry indicates that a
+station is on air or usable from your location.**
+
+| Example | Region | Frequency |
+| --- | --- | --- |
+| [GRAVES radar](https://www.camras.nl/en/use/astronomy/meteors/observing-meteors-with-radio/) | Europe | 143.050 MHz |
+| [FM channel 201](https://www.law.cornell.edu/cfr/text/47/73.501) | North America | 88.100 MHz |
+| [Analogue TV channel 2 video carrier](https://fcc.report/IBFS/SES-LIC-20190619-00794/1740895.pdf#page=1) | North America | 55.250 MHz |
+
+Use **Add…** or **Edit…** to enter a short name, optional region and
+carrier in MHz. A point or comma works as the decimal separator. Use up
+to six decimal places for whole hertz. **Delete** is in the editor. The
+list holds 64 entries and remembers the selection, even if you delete
+every example. Neither saving nor choosing an entry tunes the radio.
+
+To move the live receiver, select an entry and press **Tune Carrier**.
+This uses the active transverter, checks the receiver range and adjusts
+**Carrier from dial** for any tuning-grid rounding. It leaves Count Echoes
+as it was. Disconnects, replay, a locked dial, an armed or busy transmitter
+and out-of-range targets prevent this action. You can always tune manually.
 
 ## Using it
 
@@ -188,6 +212,37 @@ the hour in which the echo began.
 Changing a setting restarts the detector (one second of warm-up); the
 counts already made are kept.
 
+## Optional IQ clips
+
+Turn on **Save echo IQ clips** to save one local `.hiq` for each counted
+echo. The switch starts off on every launch and turns off when you stop
+counting. A saved counter preference never enables recording. Aircraft,
+broadband noise and steady carriers do not produce clips.
+
+The counter keeps a short history of the filtered complex signal around
+the carrier. It takes about 40 ms on either side of the echo and keeps
+the last three seconds when it is longer. The native IQ recorder saves
+this narrow channel at a 12 kHz replay rate with the clip's UTC start,
+carrier and any transverter mapping. The available bandwidth is the
+detector channel, roughly ±1 kHz in its flat passband. You can replay the
+file like any other IQ recording. The main IQ recorder remains independent.
+
+Above 6.144 MS/s, including the Airspy R2 at 10 MS/s, counting continues.
+With clip saving enabled, each counted echo adds one to **IQ clips
+skipped**. Select a lower sample rate to record clips.
+
+The **Meteor Echoes** subfolder of the Recordings location has 20 slots,
+`meteor-01.hiq` through `meteor-20.hiq`. **Show in Finder** reveals the
+most recent recording. Existing files are kept. If the slots fill, move
+some clips elsewhere and turn recording back on. A write error also
+stops recording. No clips are uploaded.
+
+At most two clips can be pending. An event can be counted without a clip
+if the writer falls behind, the channel changes, or the event falls
+outside the retained samples. The window reports skipped clips separately
+from skipped receiver samples. Clips already being written can finish
+when you turn the switch off.
+
 ## Files
 
 **Export Month** saves the month shown as two files in the exports folder
@@ -250,5 +305,5 @@ until switched on). Columns are in
 - An echo on the same frequency as steady interference is not seen.
 - The receiver's frequency error moves every offset by the same amount.
   The window does not measure or correct it.
-- Not built: a list of transmitters to choose from, an IQ clip of each
-  event, the RMOB file, and any upload.
+- The RMOB submission layout and automatic uploads remain outside this
+  version. Real echoes still need operator verification.

@@ -9,6 +9,23 @@ batch of improvements ships as a new version.
 
 ## [Unreleased]
 
+## [2027.0101_001] — 2027-01-01
+
+### Added
+
+- **Carrier Doppler Log (#741).** Mark a UTC interval for a frequency measuring test to see the mean offset, sample standard deviation and reading count with the recorded reference correction. The daily plot marks sunrise and sunset at your station. Open compressed `.csv.gz` logs directly, up to 64 MB after expansion.
+- **Meteor Echoes presets and IQ clips (#739).** Save up to 64 illuminator presets. The editable examples are starting points. Check local transmitter activity before counting. Only **Tune Carrier** moves the dial. **Save echo IQ clips** records up to three seconds per counted echo in 20 slots without replacing earlier recordings. Counting left on can resume with live reception. Clip recording starts off every launch. Above 6.144 MS/s, including 10 MS/s on the Airspy R2, echoes still count and the window reports skipped clips. See [Meteor Echoes](docs/MeteorEchoes.md).
+- **Console AF spectrum (#820, part of #809).** Choose from five spectrum palettes in the bay gear menu. Classic Hi-Fi VFD is the default. Frequency labels stay turquoise when you change colors. Falling bars fade for 300 ms. You can turn off Phosphor Afterglow independently of Peak Hold, and Reduce Motion skips the fade. The gear disappears at rest and returns on hover or keyboard focus.
+
+### Changed
+
+- **Release checks.** A commit that only bumps the version no longer repeats the full test run when its base commit already passed it on main. Any other change, and any doubt, still runs everything. The hosted test job may now run for up to two hours before it is stopped.
+- **Pull request checks.** A pull request now gets a short check: the package build, the smoke checks and the Debug app. The package test suite and the Release compile run on main after the merge, and a release still needs that run to pass. A release branch, any change to the CI workflow or its decision tools, and any change the decision tools cannot rule ordinary keep the whole job.
+
+### Tests
+
+- **Resampler at the 12 kHz to 8 kHz receive pair (#75).** New offline tests feed the existing resampler synthetic tones in uneven blocks: a 1 kHz tone keeps its level and phase, a 5 kHz tone is at least 60 dB down after startup, and a reset leaves exact silence and the output of a new instance. No modem and no app change.
+
 ## [2026.1231_001] — 2026-12-31
 
 ### Fixed

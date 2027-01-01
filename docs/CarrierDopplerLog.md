@@ -182,22 +182,52 @@ log sees.
 
 ## The plot
 
-Offset in hertz and level, against UTC, for one carrier at a time: the last
-10 minutes, hour or 6 hours, or the UTC day. Each column of the plot shows
-the mean and the lowest-to-highest range of its readings. A break in the line
-is time with no reading. Under the plot are the mean and spread (1σ) of the
-readings in the span shown — over a quiet stretch that is the measurement a
-frequency-measuring test wants, with the reference subtraction applied when
-one is chosen.
+Choose one carrier and a span of 10 minutes, 1 hour, 6 hours or a UTC day.
+The plots show offset in hertz and level against UTC. Each column shows the
+mean and the lowest-to-highest range of its readings. A break in the line
+is time with no reading.
 
-The plot holds the last 24 hours (86,400 lines a carrier) while the app runs
-and is empty after a restart. **Open Log File…** shows a log file written
-earlier in the same plot. A file that has been compressed (`.gz`) must be
-unpacked first.
-A file larger than 64 MB is not opened, and the window says so: the whole
-file is held in memory while it is shown. 64 MB is about a week of one
-carrier, or nearly two days of four; a longer single file has to be split
-first.
+On **UTC day**, dashed lines and sun symbols mark sunrise and sunset at the
+centre of your current station grid. Both times are in UTC, so sunset can
+come first. The calculation uses the same horizon as [Moon & Sun](MoonSun.md).
+An unset or invalid grid leaves the marks off. At high latitudes a day can
+have just one crossing or none. These are times at the receiver. The log
+cannot always tell which transmitter you heard to find a path midpoint.
+
+The live plot holds the last 24 hours (86,400 lines a carrier) and starts
+empty after a restart. **Open Log File…** reads a `.csv` or the single
+gzip stream in a `.csv.gz` directly, leaving the file alone. Both the file
+and the expanded text must fit within 64 MB (67,108,864 bytes). A truncated
+stream, bad checksum or trailing data rejects the whole file. For a file
+spanning several days the day plot uses the first day for that carrier.
+Shorter spans end at the last reading. **Back to Live** returns to the
+current history.
+
+### Measuring a frequency test
+
+1. Select the test carrier under **Plot**. If using a local **Reference**,
+   set it before the test so the log records the correction.
+2. Turn on **Measure interval (FMT)**. The fields start with up to a minute
+   ending at the latest visible line. Type the start and end in UTC, for
+   example `2026-12-19 23:59:30` to `2026-12-20 00:00:30`. The first instant
+   counts and the last is excluded. The visible part of that interval is
+   shaded on both plots. Changing the plot span leaves the marks fixed.
+3. Read the mean offset, sample standard deviation (1σ) and count. Add the
+   signed mean to the nominal frequency for the measured frequency. Turn
+   off **Measure interval (FMT)** to return to the whole span.
+
+The helper counts individual tracked readings whose centre timestamps fall
+inside the marks, including those outside the visible span if still in
+memory. A gap contributes nothing. One reading has no sample standard
+deviation. Adjacent readings can share samples, so the spread describes the
+scatter and does not measure the accuracy of the mean.
+
+Live measurements use only readings made with the selected reference.
+The reference carrier itself is measured against the radio's clock. An
+opened file uses its recorded reference regardless of the current settings.
+Where a reference was in use the helper takes `corrected_hz` once and
+skips missing corrections. If the file contains a change of reference,
+mark a shorter interval that uses just one.
 
 ## The file
 
@@ -228,11 +258,9 @@ about 9 MB before compression.
 
 ## Not yet done
 
-From issue #741, still open: sunrise and sunset at the path midpoint on the
-plot; marking an interval by hand for the mean and spread (the figure is over
-the span shown); the radio's reference state in the file (the app does not
-know it); reading `.gz` files and reloading today's file by itself after a
-restart.
+Issue #741 also discusses path-midpoint marks, recording the radio's
+reference state in the file and automatically reloading today's file after
+a restart. These remain open.
 
 ## What has and has not been checked
 
@@ -240,7 +268,9 @@ Checked: the estimator, the tap, the model, the reference subtraction, the
 CSV and the plot, by package tests on generated I/Q (drift, fading, noise
 down to 0 dB in 1 Hz, a weaker and a much stronger neighbour, loss of signal,
 retuning inside the span, a carrier leaving the span, transmit and stop), and
-a three-day run of the history for bounded memory.
+a three-day run of the history for bounded memory. The interval tests cover
+UTC midnight, missing corrections and changes of reference. Other fixtures
+cover station horizon crossings and bounded gzip import.
 
 Not checked: an off-air WWV or CHU carrier; the window on screen; a 24-hour
 run in the app; any radio's actual clock.
